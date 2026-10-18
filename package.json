@@ -17,7 +17,9 @@
     "blog": "node --env-file=.env.local --import tsx scripts/blog-pipeline.mts",
     "blog:prod": "node --env-file=.env --import tsx scripts/blog-pipeline.mts",
     "newsletter:sync": "node --env-file=.env.local --import tsx scripts/newsletter-sync.mts",
-    "newsletter:sync:prod": "node --env-file=.env --import tsx scripts/newsletter-sync.mts"
+    "newsletter:sync:prod": "node --env-file=.env --import tsx scripts/newsletter-sync.mts",
+    "newsletter:mail": "node --env-file=.env.local --import tsx scripts/newsletter-mail.mts",
+    "newsletter:mail:prod": "node --env-file=.env --import tsx scripts/newsletter-mail.mts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.2",

@@ -67,6 +67,7 @@ lockfile that ships.
 | `lib/forms.server.ts`      | IP hashing and the rate limiter. `server-only`                                    |
 | `lib/supabase.ts`          | The secret-key client. Server only, constructed lazily                            |
 | `lib/mail.ts`              | Resend notification for contact submissions. Best-effort by design                |
+| `lib/email.ts`             | The newsletter's HTML emails: layout, confirmation, issue                          |
 | `supabase/migrations/`     | Schema: the form tables, `reports`, and `case_studies` — grants and RLS posture   |
 | `components/brand/`        | `AsciiField` (animated), `AsciiMonogram` (still)                                 |
 | `components/Icon.tsx`      | The icon set. **The only module that may import `lucide-react`**                  |
@@ -489,6 +490,19 @@ the server console so it can be opened by hand.
 `pnpm newsletter:sync` lists confirmed subscribers; `--apply` adds any Resend is missing
 (the confirm-time sync is best-effort). `pnpm newsletter:sync:prod` does the same against
 production. Every signup links to `/privacy`, which describes what each form collects.
+
+The emails themselves are `lib/email.ts`: one layout (Void masthead, light card, the site's
+dark tokens for clients in dark mode) and two templates, the confirmation and the issue for a
+new post. `pnpm newsletter:mail` renders them to `.newsletter/` for a look in the browser:
+
+```
+pnpm newsletter:mail:prod confirm [--to <email>]          the confirmation, optionally to one inbox
+pnpm newsletter:mail:prod post <slug> [--to <email>]      the issue for a published post
+pnpm newsletter:mail:prod post <slug> --broadcast         send it to everyone in RESEND_SEGMENT_ID
+```
+
+A broadcast is named `post:<slug>` in Resend, which adds each contact's unsubscribe link, and
+the script refuses to send a second one of the same name without `--again`.
 
 ### Database migrations
 

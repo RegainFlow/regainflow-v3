@@ -1,4 +1,4 @@
-import { CONFIRM_WINDOW_DAYS } from "@/lib/content/newsletter";
+import { confirmEmail } from "@/lib/email";
 import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
 
 /**
@@ -22,6 +22,15 @@ import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
  */
 
 const ENDPOINT = "https://api.resend.com/emails";
+
+/**
+ * The `from` header. `RESEND_FROM` is normally a bare address and gets `name`
+ * here; one that already carries a display name (`RegainFlow <…>`) is used as
+ * it is, rather than wrapped in a second pair of brackets Resend would reject.
+ */
+export function sender(from: string, name: string): string {
+  return from.includes("<") ? from : `${name} <${from}>`;
+}
 
 export interface ContactSubmission {
   name: string;
@@ -68,7 +77,7 @@ export async function notifyContact(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: `${SITE_NAME} site <${from}>`,
+        from: sender(from, `${SITE_NAME} site`),
         to: [CONTACT_EMAIL],
         // So hitting reply in the inbox answers the person who wrote in, rather
         // than the sending domain. The whole point of the notification.
@@ -95,7 +104,8 @@ export async function notifyContact(
 const CONTACTS_ENDPOINT = "https://api.resend.com/contacts";
 
 /**
- * The double opt-in mail. Plain text, one link, nothing else.
+ * The double opt-in mail: `confirmEmail` in `lib/email.ts`, HTML with a plain
+ * text alternative, one button and the raw link under it.
  *
  * The link opens a page with a confirm button rather than confirming on load.
  * Corporate and government mail gateways (Outlook Safe Links, Mimecast) fetch
@@ -122,14 +132,7 @@ export async function sendNewsletterConfirm(
     return;
   }
 
-  const text = [
-    `Someone, hopefully you, asked to get the ${SITE_NAME} newsletter at this address.`,
-    "",
-    "Confirm here:",
-    confirmUrl,
-    "",
-    `The link works for ${CONFIRM_WINDOW_DAYS} days. If this wasn't you, ignore this email and nothing will be sent.`,
-  ].join("\n");
+  const message = confirmEmail({ email, confirmUrl });
 
   try {
     const response = await fetch(ENDPOINT, {
@@ -139,10 +142,11 @@ export async function sendNewsletterConfirm(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: `${SITE_NAME} <${from}>`,
+        from: sender(from, SITE_NAME),
         to: [email],
-        subject: `Confirm your ${SITE_NAME} newsletter subscription`,
-        text,
+        subject: message.subject,
+        html: message.html,
+        text: message.text,
       }),
     });
 
