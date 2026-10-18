@@ -41,6 +41,7 @@ supabase/.temp/
 # Blog intake, drafts, source images and previews (`pnpm blog`). Drafts can
 # carry client-adjacent notes and deny lists, and the images are large.
 /.blog/
+/.newsletter/
 
 .vercel
 .env*
