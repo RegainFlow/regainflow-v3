@@ -24,28 +24,28 @@ export const STAGES: Stage[] = [
     id: "discover",
     index: "01",
     name: "Discover",
-    promise: "Find the leverage",
+    promise: "Choose the first workflow",
     summary:
-      "We find the AI work that is actually worth doing, and stop the work that isn't.",
-    copy: "Assess the AI portfolio, operating model, active initiatives, talent, infrastructure, and business priorities. Stop or deprioritize low-value activity and define the measurable opportunity.",
+      "We trace one case from intake to resolution and measure where it waits.",
+    copy: "We sit with the people doing the work, follow a recent case and check what the systems recorded. You get a written recommendation, the data it depends on and a way to measure whether the change helps.",
     listLabel: "Outputs",
     items: [
-      "AI portfolio and ROI direction",
+      "Workflow costs and expected savings",
       "Readiness and operating-model audit",
       "Use-case prioritization",
       "Solution architecture",
       "Delivery roadmap",
     ],
-    transformation: "Uncertainty → focused delivery plan",
+    transformation: "A scoped project and a baseline",
   },
   {
     id: "implement",
     index: "02",
     name: "Implement",
-    promise: "Build the whole system",
+    promise: "Build and test the workflow",
     summary:
-      "We build and ship the production system — not a prototype you have to finish.",
-    copy: "Own qualified initiatives from architecture through engineering, integration, evaluation, deployment, and adoption. Build the model, data, application, platform, and workflow layers together.",
+      "We connect the records, build the interface and test it against cases your staff has already resolved.",
+    copy: "We build in your environment, connect the tools your staff use and run past cases through the new workflow. Your reviewers check the results and decide what needs a human decision before rollout.",
     listLabel: "Capabilities",
     items: [
       "GenAI and ML engineering",
@@ -55,16 +55,16 @@ export const STAGES: Stage[] = [
       "Cloud and platform engineering",
       "Evaluation, testing, and production deployment",
     ],
-    transformation: "Delivery plan → working production system",
+    transformation: "Software running in your environment",
   },
   {
     id: "scale",
     index: "03",
     name: "Scale",
-    promise: "Make it dependable—and yours",
+    promise: "Operate and hand off",
     summary:
-      "We build the operating layer that keeps it running, then hand you the keys.",
-    copy: "Build the operating capabilities required to run AI reliably, improve it with evidence, control cost and risk, and keep ownership flexible.",
+      "Your team learns to monitor results, handle failures and make the next change.",
+    copy: "We track accuracy, usage and cost once the system is live. Your engineers work through releases, failed imports and recovery with us. You choose when to take over.",
     listLabel: "Capabilities",
     items: [
       "Evaluation and quality systems",
@@ -75,7 +75,7 @@ export const STAGES: Stage[] = [
       "Model and vendor portability",
       "Managed operation, knowledge transfer, or structured handoff",
     ],
-    transformation: "Working system → dependable organizational capability",
+    transformation: "Operations your team can take over",
   },
 ];
 

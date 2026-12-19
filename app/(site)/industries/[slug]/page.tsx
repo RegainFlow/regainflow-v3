@@ -22,7 +22,7 @@ import {
 type Params = { slug: string };
 
 /**
- * The four groups still come from the repository, so the slugs are known at
+ * The groups still come from the repository, so the slugs are known at
  * build time, so all four are prerendered. The proof band's *content* does
  * not, which is why the route revalidates below.
  */
@@ -97,7 +97,7 @@ export default async function IndustryPage({
 
       <section className="rf-section">
         <div className="rf-shell py-12 md:py-16">
-          <p className="rf-utility">Sectors we work in</p>
+          <p className="rf-utility">Areas of focus</p>
           {/* `.rf-mech` styles its direct `span` children, the same way it does
               on the capability lists, so this stays a `p` rather than a `ul`. */}
           <p className="rf-mech mt-4">
@@ -112,16 +112,14 @@ export default async function IndustryPage({
         <div className="rf-shell py-14 md:py-18 lg:py-22">
           <div className="rf-grid gap-y-6">
             <div className="col-span-full lg:col-span-5">
-              <p className="rf-eyebrow">Where it stalls</p>
+              <p className="rf-eyebrow">Common problems</p>
               <h2 className="rf-h2 mt-5 max-w-[20ch]">
-                You have probably seen at least one of these.
+                Where work slows down.
               </h2>
             </div>
 
             <p className="rf-body col-span-full max-w-[52ch] lg:col-span-6 lg:col-start-7 lg:pt-3">
-              Each of these is a place where the data, the systems, and the
-              people who own them stopped lining up. The free assessment starts
-              by finding which one you are actually in.
+              Which of these held up the last case your team handled?
             </p>
           </div>
 
@@ -151,15 +149,14 @@ export default async function IndustryPage({
         <div className="rf-shell py-14 md:py-18 lg:py-22">
           <div className="rf-grid gap-y-6">
             <div className="col-span-full lg:col-span-5">
-              <p className="rf-eyebrow">What we install</p>
+              <p className="rf-eyebrow">Engineering</p>
               <h2 className="rf-h2 mt-5 max-w-[20ch]">
-                Four layers, engineered together.
+                What we build.
               </h2>
             </div>
 
             <p className="rf-body col-span-full max-w-[52ch] lg:col-span-6 lg:col-start-7 lg:pt-3">
-              The same four layers we build everywhere, described here in the
-              terms this work actually takes.{" "}
+              
               <Link href="/services" className="rf-text-link">
                 See every capability
               </Link>
@@ -204,7 +201,7 @@ export default async function IndustryPage({
               <div className="col-span-full lg:col-span-5">
                 <p className="rf-eyebrow">Proof</p>
                 <h2 className="rf-h2 mt-5 max-w-[20ch]">
-                  Systems already in production.
+                  Related projects.
                 </h2>
               </div>
 
@@ -215,8 +212,7 @@ export default async function IndustryPage({
                   nothing about anonymization, which is our rule to keep rather
                   than a caveat to hand the reader. */}
               <p className="rf-body col-span-full max-w-[52ch] lg:col-span-6 lg:col-start-7 lg:pt-3">
-                Where a study ran in a neighbouring sector, it is here because
-                the problem it solved is the problem this one brings us.
+                Each study names the setting, what we built and how the team evaluated it.
               </p>
             </div>
 

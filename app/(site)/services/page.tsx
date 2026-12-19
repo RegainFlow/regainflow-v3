@@ -10,7 +10,7 @@ import { breadcrumbJsonLd, pageMetadata, serializeJsonLd } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "AI engineering services",
   description:
-    "AI services in three stages: Discover sets the portfolio direction, Implement engineers the production system, and Scale runs it through managed AI operations.",
+    "RegainFlow engineers AI systems from assessment to handoff. See how we choose a workflow, test it against real cases and help your team operate it.",
   path: "/services",
 });
 
@@ -23,8 +23,8 @@ export default function ServicesPage() {
           leads. */}
       <PageHeader
         eyebrow="Services"
-        title="From the right decision to a production system your team can run."
-        lead="RegainFlow provides AI engineering services in three stages: Discover decides what is worth building, Implement builds the production system, and Scale runs it with your team until handoff. You can start or stop at any stage. We will not hand you something half-built and call it delivery."
+        title="From first case to handoff."
+        lead="Show us one case that took too long. We’ll follow it through your systems, build a better way to handle it and test the result against records your team has checked. You can start with an assessment or bring us into an existing build."
       />
 
       {/* The engagement sequence sits above the engineering layers, not below

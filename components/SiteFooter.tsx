@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import AskAi from "@/components/AskAi";
+import Wordmark from "@/components/brand/Wordmark";
 import NavItemLink from "@/components/NavItemLink";
 import NewsletterSignup from "@/components/NewsletterSignup";
 import { RF_EVENTS } from "@/lib/analytics/events";
@@ -15,7 +15,7 @@ export default function SiteFooter() {
         <div className="rf-grid gap-y-12 border-t border-rf-hairline pt-12">
           <div className="col-span-full lg:col-span-4">
             <Link href="/" className="flex items-center">
-              <span className="rf-wordmark rf-wordmark-3d">RegainFlow</span>
+              <Wordmark />
             </Link>
             <p className="rf-body mt-4 max-w-[34ch]">{TAGLINE}</p>
             <p className="rf-utility mt-8">Location</p>
@@ -38,7 +38,7 @@ export default function SiteFooter() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {profile.label} &#8599;
+                    {profile.label}
                   </a>
                 </li>
               ))}
@@ -76,13 +76,8 @@ export default function SiteFooter() {
           ))}
         </div>
 
-        {/* One closing block under a single rule — the assistant links and the
-            legal line read as the same shelf of the footer rather than two
-            stacked bands. */}
         <div className="mt-14 border-t border-rf-hairline pt-6">
-          <AskAi />
-
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="rf-utility">&copy; {year} RegainFlow</p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
               {/* Linked here rather than in the nav: it is written for machines,

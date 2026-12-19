@@ -64,7 +64,7 @@ export default function CompanyPage() {
     <>
       <PageHeader
         eyebrow="Company"
-        title="A small firm of senior operators, on purpose."
+        title="Meet the engineers behind RegainFlow."
         lead={MISSION_DETAIL}
       />
 

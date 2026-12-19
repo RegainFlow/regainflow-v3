@@ -189,7 +189,7 @@ export function organizationJsonLd() {
     logo: `${SITE_URL}/icon.png`,
     image: `${SITE_URL}/opengraph-image`,
     description:
-      "AI engineering and transformation partner for public agencies and complex organizations: AI portfolio direction, production engineering, and managed AI operations, through adoption and handoff.",
+      "RegainFlow builds AI systems for manufacturers, healthcare teams, franchise operators, distributors, public agencies and energy producers.",
     areaServed: "US",
     address: {
       "@type": "PostalAddress",

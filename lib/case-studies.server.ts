@@ -1,5 +1,7 @@
 import "server-only";
 
+import { studyArt } from "@/lib/content/study-art";
+
 import { supabase } from "@/lib/supabase";
 import type {
   Artifact,
@@ -100,6 +102,7 @@ function toCaseStudy(row: CaseStudyRow): CaseStudy {
     ...(row.next_label ? { nextLabel: row.next_label } : {}),
     ...(row.image_url ? { image: row.image_url } : {}),
     ...(row.image_alt ? { imageAlt: row.image_alt } : {}),
+    ...studyArt(row.slug),
     ...(row.cta ? { cta: row.cta } : {}),
     ...(row.at_a_glance?.length ? { atAGlance: row.at_a_glance } : {}),
     ...(row.deliverables?.length ? { deliverables: row.deliverables } : {}),

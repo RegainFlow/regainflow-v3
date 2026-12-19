@@ -1,9 +1,7 @@
 import type { IconName } from "@/components/Icon";
 
 /**
- * Company content. Mission and vision are taken from the RegainFlow model
- * canvas; the principle detail lines are RegainFlow-authored framing, pending
- * commercial review.
+ * Company positioning and team profiles.
  *
  * `IconName` is a type-only import, so this module still ships no runtime
  * dependency on the component layer — see `components/Icon.tsx` for why the
@@ -11,13 +9,13 @@ import type { IconName } from "@/components/Icon";
  */
 
 export const MISSION =
-  "RegainFlow helps organizations move at the speed of their ambition.";
+  "Give people the evidence they need to make the next decision.";
 
 export const MISSION_DETAIL =
-  "We focus AI investment on measurable business outcomes, deploy senior operators to execute, and build the secure production capabilities organizations need to scale.";
+  "We work with the people who inspect parts, process referrals, run locations and fill orders. We follow a case from the first request to the final sign-off, then build software for the steps that slow them down.";
 
 export const VISION =
-  "To be the most trusted AI engineering and transformation partner for public agencies and complex organizations — known for turning fragmented AI ambition into secure, scalable systems their own teams can operate.";
+  "A team should be able to explain what its software did, correct a mistake and change the workflow without calling the people who built it.";
 
 export interface TeamMember {
   /**

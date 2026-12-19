@@ -1,3 +1,5 @@
+import { AUDIENCE } from "@/lib/site";
+
 /**
  * The questions a buyer actually asks, answered in their own terms.
  *
@@ -21,12 +23,11 @@ export const FAQ: FaqItem[] = [
   {
     question: "What does RegainFlow do?",
     answer:
-      "RegainFlow is an AI engineering and transformation partner that builds production AI systems for public agencies and complex organizations. The engagement runs in three stages: Discover finds the AI work worth funding and stops the work that is not, Implement builds and ships the production system rather than a prototype you have to finish, and Scale engineers the controls that keep it running — evaluation, observability, security, cost, and handoff — and then transfers it to your team.",
+      "RegainFlow engineers software that helps staff find evidence in records, check exceptions and route work for review. We connect it to the systems the team already uses and train them to run it.",
   },
   {
     question: "Who does RegainFlow work with?",
-    answer:
-      "Public agencies and complex organizations: public safety, infrastructure and utilities, federal, state, and local government, and defense and aerospace. The common thread is high-consequence environments that do not hand you clean data, a clear brief, or spare time — settings where the work is scrutinized after the fact and the obstacle is rarely the model itself.",
+    answer: AUDIENCE,
   },
   {
     question: "How does an engagement start?",

@@ -1,7 +1,17 @@
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
+
+import "./marketing.css";
+
+const geist = localFont({
+  src: "./geist.woff2",
+  variable: "--flow-geist",
+  weight: "100 900",
+  display: "swap",
+});
 
 /**
  * The marketing site's chrome. A route group rather than the root layout so
@@ -10,7 +20,7 @@ import SiteHeader from "@/components/SiteHeader";
  */
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
-    <>
+    <div className={`marketing ${geist.variable}`}>
       <SiteHeader />
 
       {/* One `main` per layout, so the skip link resolves on every route.
@@ -18,6 +28,6 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
       <main id="main">{children}</main>
 
       <SiteFooter />
-    </>
+    </div>
   );
 }

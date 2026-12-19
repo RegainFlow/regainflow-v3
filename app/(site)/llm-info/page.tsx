@@ -167,7 +167,7 @@ export default async function LlmInfoPage() {
         <div className="rf-shell py-14 md:py-18">
           <p className="rf-eyebrow">Industries</p>
           <h2 className="rf-h2 mt-5 max-w-[26ch]">
-            Four groups, and what the work is in each.
+            Industries and specialties.
           </h2>
 
           <div className="mt-10 border-t border-rf-hairline">

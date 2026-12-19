@@ -1,3 +1,4 @@
+import { marketList } from "@/lib/content/markets";
 import { RF_EVENTS, type RfEvent } from "@/lib/analytics/events";
 
 export const SITE_NAME = "RegainFlow";
@@ -128,29 +129,12 @@ export const FOUNDED = "2025-01";
  * it, which turned the term into "ai engineering" and left one of them reading
  * "a ai". Render this constant as written; the eyebrow's own CSS handles caps.
  */
-export const POSITIONING = "AI engineering & transformation partner";
+export const POSITIONING = "AI engineering partner";
 
-export const TAGLINE = "AI transformation, from ambition to operation.";
+export const TAGLINE = "AI for critical operations.";
 
-/**
- * Who the site is written for. Rendered on `/llm-info` and in `llms.txt`.
- *
- * Public agencies lead; complex organizations follow. The firm is
- * engineering-led and focused on government and regulated environments, and
- * this sentence has to hold that focus without excluding the complex commercial
- * organizations the same engineering applies to.
- *
- * It deliberately no longer closes on "the same engineers behind aerospace,
- * defense, and federal systems". That framing came out of the hero, and leaving
- * it here would keep the defense-credibility pitch alive in a second constant
- * that two surfaces still render.
- *
- * The four named industries are the market, stated in the same order and words
- * as `INDUSTRY_GROUPS`. Say nothing here that reads as a client list — this
- * sentence describes who the work is for, not who has bought it.
- */
 export const AUDIENCE =
-  "Built for public agencies and complex organizations, across four industries: public safety; infrastructure and utilities; federal, state, and local government; and defense and aerospace.";
+  "Our main focus is manufacturing, especially aerospace and industrial gas turbines. We also build tools for healthcare teams, franchise operators, distributors, public agencies and energy producers.";
 
 export interface NavLink {
   label: string;
@@ -185,24 +169,7 @@ export interface NavGroup {
   items: NavLink[];
 }
 
-/**
- * Four routes, each with its own sections. The group label is a real link to
- * the landing route, so navigation works with the dropdown closed — or absent.
- *
- * Service hints mirror `STAGES[].promise` in `lib/content/stages.ts`; industry
- * items mirror `INDUSTRY_GROUPS[].hint`. Both are repeated rather than imported
- * so this module stays free of content imports, and both are short enough that
- * drift would be obvious.
- *
- * Industries sits second, ahead of Insights and Company, because it is the
- * group a visitor self-selects into and everything after it is evidence.
- *
- * Its items are the four **groups**, not the thirteen sectors underneath them.
- * The panel is single column by design (see `docs/DESIGN.md`), so thirteen
- * items with hints would run past the fold; the sectors are named on
- * `/industries` and on each group page, which is where someone searching for
- * "corrections" finds the word.
- */
+/** Shared across the desktop menu, phone menu and footer. */
 export const NAV: NavGroup[] = [
   {
     label: "Services",
@@ -212,24 +179,24 @@ export const NAV: NavGroup[] = [
         index: "01",
         label: "Discover",
         href: "/services#discover",
-        hint: "Find the AI work worth funding",
+        hint: "Find the work worth automating",
       },
       {
         index: "02",
         label: "Implement",
         href: "/services#implement",
-        hint: "Build and ship the real system",
+        hint: "Connect your data and test the workflow",
       },
       {
         index: "03",
         label: "Scale",
         href: "/services#scale",
-        hint: "Operate it, then hand you the keys",
+        hint: "Monitor performance and train your team",
       },
       {
         label: "Free assessment",
         href: "/services#assessment",
-        hint: "Start with a no-cost read",
+        hint: "Get a written plan",
         secondary: true,
       },
     ],
@@ -238,40 +205,19 @@ export const NAV: NavGroup[] = [
     label: "Industries",
     href: "/industries",
     items: [
+      ...marketList.map(({ slug, name, hint }) => ({
+        label: name,
+        href: `/industries/${slug}`,
+        hint,
+      })),
       {
-        label: "Public Safety",
-        href: "/industries/public-safety",
-        hint: "Law enforcement, fire & EMS, corrections, dispatch",
-      },
-      {
-        label: "Infrastructure & Utilities",
-        href: "/industries/infrastructure-utilities",
-        hint: "Power, water and wastewater, public works",
-      },
-      {
-        label: "Defense & Aerospace",
-        href: "/industries/defense-aerospace",
-        hint: "Aerospace, defense, federal contractors",
-      },
-      // Straight to gov.regainflow.com rather than the industry page: a reader
-      // choosing "government" from this menu is usually procuring, and wants
-      // the capability statement and past performance, not the pitch. The
-      // industry page still exists and links to gov from its own callout.
-      // Last, so the featured treatment closes the panel rather than breaking
-      // up the sector list.
-      {
-        label: "Federal, State & Local Government",
+        label: "Government contracting",
         href: GOV_SITE_URL,
-        hint: "Capability statement, codes, and past performance",
+        hint: "Capability statement and past performance",
         external: true,
+        secondary: true,
         event: RF_EVENTS.capabilityStatementOpened,
-        featured: "Gov ↗",
       },
-      // No free-assessment item here. It sits under Services and as the header's
-      // primary CTA, and a third copy in this panel made the offer read as the
-      // thing we lead with in every sector rather than the one route into the
-      // work. Removing it here takes it out of the footer column too, which is
-      // the same decision.
     ],
   },
   {
@@ -281,7 +227,7 @@ export const NAV: NavGroup[] = [
       {
         label: "Case studies",
         href: "/insights/case-studies",
-        hint: "Our own engagements",
+        hint: "What we built and how we tested it",
       },
       {
         label: "Reports",

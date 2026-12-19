@@ -21,11 +21,11 @@ const ibmPlexMono = IBM_Plex_Mono({
   variable: "--font-ibm-plex-mono",
 });
 
-const TITLE = "RegainFlow | AI Engineering & Transformation Partner";
+const TITLE = "RegainFlow | AI for Critical Operations";
 // Under 160 characters: it is the home page's search snippet and the fallback
 // for any page that sets none, and Google truncates past that.
 const DESCRIPTION =
-  "RegainFlow builds production AI systems for public agencies and complex organizations, from the first assessment through deployment, adoption and handoff.";
+  "AI engineering for manufacturing, healthcare, franchises and distribution. From aircraft engine inspections to order processing, we build tools your team can run.";
 
 /**
  * `viewportFit` is deliberately left at its default rather than set to
