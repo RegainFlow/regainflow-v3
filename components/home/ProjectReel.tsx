@@ -1,75 +1,76 @@
 "use client";
 
-import { Pause, Play, RotateCcw, X } from "lucide-react";
+import { Play, X } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import Wordmark from "@/components/brand/Wordmark";
+import Link from "next/link";
+import { useRef, useState } from "react";
 
-const scenes = [
-  ["glass.webp", "RegainFlow", "What happens when the person who knows is out?"],
-  ["rotor.svg", "Manufacturing", "Which part did the inspector measure?"],
-  ["rotor.svg", "Aerospace", "Keep the measurement with its part number. Test the answer against the inspection report."],
-  ["orders.svg", "Public safety", "Six deputies. 98 questions. Each answer cites an order."],
-  ["network.svg", "Energy", "Search agency records inside the agency network."],
-  ["glass.webp", "RegainFlow", "Bring us the case that took too long."],
-];
-const seconds = scenes.length * 4;
+export default function ProjectReel({ featured = false }: { featured?: boolean }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const player = useRef<HTMLVideoElement>(null);
 
-export default function ProjectReel() {
-  const ref = useRef<HTMLDialogElement>(null);
-  const [playing, play] = useState(false);
-  const [time, seek] = useState(0);
-  const chapter = Math.min(scenes.length - 1, Math.floor(time / 4));
-  const [image, category, title] = scenes[chapter];
-  const ended = time >= seconds;
-
-  useEffect(() => {
-    if (!playing || ended) return;
-    let last = performance.now();
-    const timer = window.setInterval(() => {
-      const now = performance.now();
-      const dt = (now - last) / 1000;
-      last = now;
-      seek(t => Math.min(seconds, t + dt));
-    }, 80);
-    const hide = () => { if (document.hidden) play(false); };
-    document.addEventListener("visibilitychange", hide);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", hide);
-    };
-  }, [playing, ended]);
+  function show() {
+    setFailed(false);
+    setEnded(false);
+    setOpen(true);
+    dialog.current?.showModal();
+  }
 
   return (
     <>
-      <button className="flow-play" type="button" aria-haspopup="dialog" onClick={() => {
-        seek(0); play(true); ref.current?.showModal();
-      }}>
-        <span><Play size={15} fill="currentColor" aria-hidden /></span>Play reel
-      </button>
-      <dialog className="flow-dialog flow-film" aria-label="RegainFlow project reel" ref={ref}
-        onClose={() => play(false)}>
-        <Image className="flow-film-image" src={`/flow/${image}`} unoptimized alt="" fill
-          style={{ transform: `scale(${1 + (time / 4 - chapter) * 0.13})` }} />
-        <Wordmark />
-        <button type="button" className="flow-close" aria-label="Close reel" onClick={() => ref.current?.close()}>
-          <X size={20} />
+      {featured ? (
+        <button className="rf-feature-film" type="button" aria-haspopup="dialog" onClick={show}>
+          <Image src="/work/engine.webp" alt="" fill unoptimized />
+          <span className="rf-film-title">
+            <span className="flow-kicker">Aerospace &nbsp; / &nbsp; Inspection</span>
+            <strong>Which blade did<br />they measure?</strong>
+          </span>
+          <span className="rf-film-play">
+            <span><Play fill="currentColor" size={18} aria-hidden /></span>
+            Watch film <small>00:12</small>
+          </span>
         </button>
-        <div className="flow-captions" key={chapter}>
-          <p>{category}</p><h2>{title}</h2>
-        </div>
-        <div className="flow-transport">
-          <button type="button" aria-label={ended ? "Replay" : playing ? "Pause" : "Play"}
-            onClick={() => {
-              if (ended) { seek(0); play(true); }
-              else play(!playing);
-            }}>
-            {ended ? <RotateCcw /> : playing ? <Pause /> : <Play />}
-          </button>
-          <input type="range" aria-label="Reel position" min={0} max={seconds} step="0.1" value={time}
-            onChange={e => seek(Number(e.target.value))} />
-          <span>0:{String(Math.floor(time)).padStart(2, "0")} / 0:{seconds}</span>
-        </div>
+      ) : (
+        <button className="flow-play" type="button" aria-haspopup="dialog" onClick={show}>
+          <span><Play size={15} fill="currentColor" aria-hidden /></span>Play reel
+        </button>
+      )}
+      <dialog className="flow-dialog flow-film" aria-label="Which blade did they measure?"
+        ref={dialog} onClose={() => setOpen(false)}>
+        <button type="button" className="flow-close" aria-label="Close film" onClick={() => dialog.current?.close()}>
+          <X size={20} aria-hidden />
+        </button>
+        {open && !failed && (
+          <video ref={player} controls autoPlay playsInline muted
+            onEnded={() => setEnded(true)} onPlay={() => setEnded(false)}
+            src="/flow/inspection.mp4" poster="/work/engine.webp"
+            aria-label="An engine inspection and a check of the part revision" onError={() => setFailed(true)}>
+            <track default kind="subtitles" srcLang="en" label="English" src="/flow/inspection.vtt" />
+          </video>
+        )}
+        {ended && !failed && (
+          <div className="rf-film-end">
+            <Link className="flow-pill flow-primary" href="/insights#lab" onClick={() => dialog.current?.close()}>
+              Check the reading
+            </Link>
+            <button type="button" onClick={() => {
+              const video = player.current;
+              if (!video) return;
+              video.currentTime = 0;
+              video.focus();
+              void video.play().catch(() => setEnded(false));
+            }}>Replay</button>
+          </div>
+        )}
+        {failed && (
+          <p role="status">
+            The inspection film couldn’t load.{" "}
+            <Link href="/insights#lab" onClick={() => dialog.current?.close()}>Try the inspection exercise</Link>
+          </p>
+        )}
       </dialog>
     </>
   );

@@ -61,13 +61,26 @@ function DesktopGroup({
   onClose: () => void;
 }) {
   const panelId = useId();
+  const toggle = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLUListElement>(null);
 
   return (
     <div
       className="rf-menu"
-      onMouseEnter={onOpen}
-      onMouseLeave={onClose}
-      onFocus={onOpen}
+      onPointerLeave={event => {
+        if (event.pointerType === "mouse") onClose();
+      }}
+      onKeyDown={event => {
+        if (event.key === "Escape" && open) {
+          onClose();
+          toggle.current?.focus();
+        }
+        if (event.key === "ArrowDown" && !panel.current?.contains(event.target as Node)) {
+          event.preventDefault();
+          onOpen();
+          requestAnimationFrame(() => panel.current?.querySelector("a")?.focus());
+        }
+      }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
           onClose();
@@ -77,9 +90,17 @@ function DesktopGroup({
       {/* `inline-flex`, so the box hugs the label and the chevron rather than
           stretching to the column — the hover scope below is this element, and
           a wider box would light the group from empty space beside it. */}
-      <span className="rf-menu-head inline-flex items-center gap-1">
+      <span
+        className="rf-menu-head inline-flex items-center gap-1"
+        onPointerEnter={event => {
+          // Only entering the trigger can open a menu. Removing the panel
+          // under a stationary pointer must never retrigger its entrance.
+          if (event.pointerType === "mouse") onOpen();
+        }}
+      >
         <Link
           href={group.href}
+          onClick={onClose}
           className="rf-nav-link"
           data-current={current || undefined}
         >
@@ -87,6 +108,7 @@ function DesktopGroup({
         </Link>
         <button
           type="button"
+          ref={toggle}
           className="rf-menu-toggle"
           aria-expanded={open}
           aria-controls={panelId}
@@ -104,7 +126,7 @@ function DesktopGroup({
         </button>
       </span>
 
-      <ul id={panelId} className="rf-menu-panel" data-open={open}>
+      <ul id={panelId} ref={panel} className="rf-menu-panel" data-open={open} inert={!open}>
         {group.items.map((item, i) => (
           <li
             key={item.href}

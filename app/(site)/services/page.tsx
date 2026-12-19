@@ -27,8 +27,8 @@ export default function ServicesPage() {
       </header>
       <RegainFlowSystem />
       <aside className="flow-wrap rf-crosslinks">
-        <Link href="/insights/aerospace-rag-evaluation" className="flow-link">Read the aerospace case study</Link>
-        <Link href="/work" className="flow-link">Explore other projects</Link>
+        <Link href="/insights#lab" className="flow-link">Test an inspection answer</Link>
+        <Link href="/work" className="flow-link">Browse field guides</Link>
       </aside>
       <EngagementPath />
       <CapabilityLayers />

@@ -11,7 +11,6 @@ import ReportAudio from "@/components/ReportAudio";
 import ReportGate from "@/components/ReportGate";
 import ShareButton from "@/components/ShareButton";
 import { getPostsLinkingTo } from "@/lib/blog.server";
-import { getCaseStudies } from "@/lib/case-studies.server";
 import { reportDate } from "@/lib/content/reports";
 import { getReport, getReports } from "@/lib/reports.server";
 import {
@@ -104,10 +103,9 @@ export default async function ReportPage({
   const path = `/insights/reports/${report.slug}`;
   const url = `${SITE_URL}${path}`;
 
-  const [citing, reports, studies] = await Promise.all([
+  const [citing, reports] = await Promise.all([
     getPostsLinkingTo(path, RELATED_COUNT),
     getReports(),
-    getCaseStudies(),
   ]);
 
   const related: RelatedItem[] = [
@@ -115,7 +113,6 @@ export default async function ReportPage({
     ...reports
       .filter((other) => other.slug !== report.slug)
       .map((other) => ({ kind: "report" as const, report: other })),
-    ...studies.map((study) => ({ kind: "study" as const, study })),
   ].slice(0, RELATED_COUNT);
 
   const facts = [

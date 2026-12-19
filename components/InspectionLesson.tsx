@@ -42,7 +42,7 @@ export default function InspectionLesson() {
           <li><strong>Include a near miss.</strong> Keep a neighboring row with the same number or an earlier revision. A clean sample hides this failure.</li>
           <li><strong>Remove the correct row.</strong> Repeat the search. The system should flag missing evidence. A plausible substitute counts as an error.</li>
         </ol>
-        <Link className="flow-link" href="/insights/aerospace-rag-evaluation">Inside the aerospace evaluation</Link>
+        <Link className="flow-link" href="/work#engine">Try another aircraft record check</Link>
       </div>
     </section>
   );

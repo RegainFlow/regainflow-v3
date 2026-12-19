@@ -1,7 +1,9 @@
+import localFont from "next/font/local";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
 import { GovFooter, GovHeader } from "@/components/gov/GovChrome";
+import "./government.css";
 import { GOV_THEME_KEY } from "@/lib/content/gov";
 import { GOV_DESCRIPTION, GOV_SITE_URL, SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -9,6 +11,8 @@ import { GOV_DESCRIPTION, GOV_SITE_URL, SITE_NAME, SITE_URL } from "@/lib/site";
  * Everything under here is served at gov.regainflow.com (see `proxy.ts`), so
  * relative canonicals resolve against the subdomain rather than `SITE_URL`.
  */
+const geist = localFont({src:"../(site)/geist.woff2", variable:"--public-geist", weight:"100 900",display:"swap"});
+
 const GOV_TITLE = `${SITE_NAME} for Government | Capability Statement & Past Performance`;
 
 /**
@@ -21,7 +25,7 @@ const GOV_CARD = {
   width: 1200,
   height: 630,
   type: "image/png",
-  alt: `${SITE_NAME}, AI engineering & transformation partner`,
+  alt: `${SITE_NAME}, software and AI engineering`,
 };
 
 export const metadata: Metadata = {
@@ -70,7 +74,7 @@ export default function GovLayout({ children }: { children: ReactNode }) {
   return (
     // The pre-paint script can change `data-theme` before hydration, which is
     // the one mismatch React should ignore here.
-    <div className="rf-gov" data-theme="light" suppressHydrationWarning>
+    <div className={`rf-gov ${geist.variable}`} data-theme="light" suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       <GovHeader />
       <main id="main">{children}</main>

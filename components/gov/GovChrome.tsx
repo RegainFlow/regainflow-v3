@@ -1,3 +1,4 @@
+import Wordmark from "@/components/brand/Wordmark";
 import Link from "next/link";
 
 import GovThemeToggle from "@/components/gov/GovThemeToggle";
@@ -17,10 +18,15 @@ export function GovHeader() {
     <header className="rf-gov-chrome sticky top-0 z-50 border-b border-rf-hairline bg-rf-void/90 backdrop-blur-[2px]">
       <div className="rf-shell flex h-16 items-center justify-between gap-4 lg:h-20 lg:gap-10">
         <Link href="/" className="flex items-baseline gap-3" aria-label="RegainFlow government — home">
-          <span className="rf-wordmark rf-wordmark-3d">RegainFlow</span>
+          <Wordmark/>
           <span className="rf-utility hidden sm:inline">Government</span>
         </Link>
 
+        <nav aria-label="Government sections" className="gov-links">
+          <a href="#experience">Past performance</a>
+          <a href="#statement">Capability statement</a>
+          <a href="#codes">Contract codes</a>
+        </nav>
         <div className="flex items-center gap-4">
           <GovThemeToggle />
           <a

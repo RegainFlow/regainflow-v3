@@ -1,8 +1,6 @@
 import Link from "next/link";
-import CaseStudyCard from "@/components/CaseStudyCard";
 import PageHeader from "@/components/PageHeader";
 import { IndustryIndex, Assessment } from "@/components/home/Sections";
-import { getCaseStudies } from "@/lib/case-studies.server";
 import { breadcrumbJsonLd, pageMetadata, serializeJsonLd } from "@/lib/seo";
 import { GOV_SITE_URL } from "@/lib/site";
 import { RF_EVENTS } from "@/lib/analytics/events";
@@ -16,7 +14,6 @@ export const metadata = pageMetadata({
 export const revalidate = 60;
 
 export default async function IndustriesPage() {
-  const studies = await getCaseStudies();
   return (
     <>
       <PageHeader
@@ -30,14 +27,6 @@ export default async function IndustriesPage() {
         <Link href="/industries/public-safety" className="rf-text-link">Public safety</Link>
         <a href={GOV_SITE_URL} className="rf-text-link" data-rf-event={RF_EVENTS.capabilityStatementOpened} data-rf-location="industries_hub">Government contracting</a>
       </div>
-      {studies.length > 0 && (
-        <section id="engagements" className="rf-shell rf-band">
-          <h2 className="rf-h2">Selected work</h2>
-          <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {studies.map(study => <li key={study.slug}><CaseStudyCard study={study} surface="industries_hub" /></li>)}
-          </ul>
-        </section>
-      )}
       <Assessment industry />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd("Industries", "/industries")) }} />
     </>

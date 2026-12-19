@@ -231,14 +231,9 @@ export const NAV: NavGroup[] = [
     href: "/insights",
     items: [
       {
-        label: "Case studies",
-        href: "/insights/case-studies",
-        hint: "What we built and how we tested it",
-      },
-      {
-        label: "Project notes",
+        label: "Field guides",
         href: "/work",
-        hint: "Inside the engineers’ work",
+        hint: "Practical checks to try on your own systems",
       },
       {
         label: "Comparisons",
@@ -311,7 +306,6 @@ export const ROUTES = [
   "/assessment",
   "/compare",
   "/insights",
-  "/insights/case-studies",
   "/insights/reports",
   "/insights/blog",
   "/company",

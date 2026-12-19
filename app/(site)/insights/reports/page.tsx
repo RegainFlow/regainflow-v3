@@ -101,13 +101,10 @@ export default async function ReportsPage() {
           <div className="rf-shell rf-band">
             <div className="max-w-[52ch]">
               <h2 className="rf-h3">The first one is being written.</h2>
-              <p className="rf-body mt-4">
-                Nothing is published here yet. The case studies and the blog
-                are the better read in the meantime.
-              </p>
+              <p className="rf-body mt-4">Explore our field guides and posts while the next report is in progress.</p>
               <p className="mt-8 flex flex-wrap gap-6">
-                <Link href="/insights/case-studies" className="rf-nav-link">
-                  Case studies &rarr;
+                <Link href="/work" className="rf-nav-link">
+                  Field guides &rarr;
                 </Link>
                 <Link href="/insights/blog" className="rf-nav-link">
                   Blog &rarr;

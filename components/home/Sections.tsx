@@ -1,10 +1,10 @@
-import { CalendarCheck, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import Link from "next/link";
 
 import { RF_EVENTS } from "@/lib/analytics/events";
 import { marketList } from "@/lib/content/markets";
 import { STAGES } from "@/lib/content/stages";
-import { FREE_ASSESSMENT_HREF } from "@/lib/site";
+import ClosingCTA from "@/components/ClosingCTA";
 import Example from "./Example";
 
 export function IndustryIndex({ standalone = false }: { standalone?: boolean }) {
@@ -52,19 +52,5 @@ export function Approach() {
 }
 
 export function Assessment({ industry = false }: { industry?: boolean } = {}) {
-  return (
-    <section id="assessment" className="flow-assessment">
-      <div className="flow-wrap flow-segment">
-        <h2 className="flow-title">Where does work<br />slow down?</h2>
-        <p className="flow-copy">Get an engineer’s written assessment of one workflow, free. Start with a cost estimate or book a conversation. Keep the report whether or not you hire us.</p>
-        <div className="flow-actions">
-          <a className="flow-pill flow-light" href={FREE_ASSESSMENT_HREF}
-            data-rf-event={RF_EVENTS.bookingClicked} data-rf-location={industry ? "industry_assessment" : "home_assessment"}>
-            <CalendarCheck size={19} aria-hidden />Book a free assessment
-          </a>
-          <Link className="flow-link" href="/assessment">Estimate the cost</Link>
-        </div>
-      </div>
-    </section>
-  );
+  return <ClosingCTA id="assessment" industry={industry} />;
 }

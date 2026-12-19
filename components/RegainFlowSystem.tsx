@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import StageModel from "@/components/stage-models/StageModel";
+import Viewer from "@/components/industry/Viewer";
 import { STAGES } from "@/lib/content/stages";
+
+const assemblies=["rotor","records","decision","transfer"] as const;
+const action=["Find the source","Check the reading","Catch the conflict","Repeat the test"];
 
 // Native anchors still work on direct visits, with the keyboard or without JS.
 // Only the drawing follows scroll. Never capture the wheel or move the reader.
@@ -37,17 +40,17 @@ export default function RegainFlowSystem() {
             </a>
           ))}
         </nav>
-        <div className="rf-rail-plate" aria-hidden="true">
-          <StageModel key={index} model={STAGES[index].id} />
+        <div className="rf-rail-plate">
+          <Viewer key={index} kind={assemblies[index]} label={action[index]} />
         </div>
-        <p className="rf-rail-label">Illustrative case <span>RF-621 / {STAGES[index].name}</span></p>
+        <p className="rf-rail-label">RF-621 <span>{action[index]}</span></p>
       </div>
       <div>
-        {STAGES.map(s => (
+        {STAGES.map((s,i) => (
           <article id={s.id} key={s.id}>
             <p className="rf-sequence"><span>{s.index}</span> {s.name}</p>
             <h2>{s.promise}</h2>
-            <StageModel className="rf-inline-plate" model={s.id}/>
+            <div className="rf-inline-plate"><Viewer kind={assemblies[i]} label={action[i]}/></div>
             <p className="flow-copy">{s.copy}</p>
             <h3>{s.listLabel}</h3>
             <ul>{s.items.map(t => <li key={t}>{t}</li>)}</ul>

@@ -10,13 +10,12 @@ The approved glass stays on the homepage. RF is the interlocking mark traced fro
 
 | Route family | What the visitor can do |
 | --- | --- |
-| Home | Choose glass or particles, watch the reel, check an example against a source, or get an assessment. |
-| Services | Follow the same case across Discover, Build, Implement and Handoff. The last step keeps the original scale fragment. Trace the free review to the report. |
+| Home | Transform the glass into the RF monogram, play the inspection film, explore industries or get an assessment. |
+| Services | Follow the same case across Discover, Build, Implement and Handoff. Rotate each stage model and open the four engineering layers. Trace the free review to the report. |
 | Assessment | Estimate annual handling time, change the assumptions, print a brief and book a human review. No lead form is required for the calculation. |
 | Industries | Navigate six markets and two specialty URLs. Compare the operational question to the baseline on each detail page. |
-| Insights | Test a near miss on an inspection table. Jump to a working lesson, the published studies, reports and blog or subscriber form. |
-| Project notes | Read anonymous examples from current and prior engineering roles. Workshop scenarios are separate. |
-| Case studies | Keep the CMS feed and article pages. The named awebound launch is a separate editorial page. The studio simulation is a design exercise only. |
+| Insights | Watch the engine inspection, test a near miss on an inspection sheet, or explore field guides, reports and the blog. |
+| Field guides | Use illustrated exercises at `/work`. Retired study URLs redirect to related lessons. Keep archived records out of public feeds and navigation. |
 | Reports | Retain summaries, access controls, citation links and existing audio playback. |
 | Blog | Preserve posts, topic and author pages, pagination and draft preview protections. |
 | Compare | Review the Cyient and Quest Global guides, sources and questions for a side-by-side evaluation. |
@@ -27,8 +26,10 @@ The approved glass stays on the homepage. RF is the interlocking mark traced fro
 
 ## Interaction and publishing
 
-The service drawings follow normal scroll and native anchors. On mobile each drawing sits beside its explanation. The review path is selected by keyboard or tap. Motion can be reduced, and the original content is readable without completing an animation.
+Each stage has a stable anchor. The service and industry pages share the layer explorer. Users can read, select and rotate illustrations with reduced motion. The homepage and Insights share a single inspection film. Start playback only on request and keep instructional copy in the subtitle track and accessible exercise.
 
-Six procedural models serve eight detail routes. The defense page shares the aircraft engine. Public safety shares the field radio. The models illustrate context and are not engineering specifications. If geometry changes, render a 1200 × 840 transparent WebP using the same stage at time zero, default yaw and pitch and no separation. Test the still with WebGL disabled and confirm pause, rotation and assembly work with WebGL enabled.
+The build caches the approved MP4 at `public/flow/inspection.mp4` and checks its size and container. A local copy takes priority over the remote fallback. Run `node scripts/cache-inspection.mjs` to keep an archival copy when moving the film to permanent storage. The media URL and byte count live in `lib/inspection-film.json`.
+
+Six procedural models serve eight detail routes. The defense page shares the aircraft engine. Public safety shares the field radio. The models illustrate context and are not engineering specifications. If geometry changes, render a 1200 × 840 transparent WebP using the same stage at time zero, default yaw and pitch with the complete model in frame. Test the still with WebGL disabled. Check pointer drag, keyboard rotation and reduced motion with WebGL enabled.
 
 Use written permission for named work. Separate design studies from connected systems, engagements through partners from named clients, and recovered time from money collected. Keep all customer records and pricing arrangements out of examples. When revisiting a comparison, review the linked vendor material, date the revision and remove any unsupported claims.

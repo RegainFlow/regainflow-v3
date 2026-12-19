@@ -1,12 +1,12 @@
 import * as T from "three";
 
-export type ObjectKind = "turbofan" | "scanner" | "store" | "conveyor" | "radio" | "wind";
+export type ObjectKind = "turbofan" | "scanner" | "store" | "conveyor" | "radio" | "wind" | "optics" | "archive" | "routing" | "platform" | "rotor" | "records" | "decision" | "transfer";
 export type Mechanism = {
   object: T.Group;
   width: number;
   yaw: number;
   pitch: number;
-  move: (seconds: number, spread: number) => void;
+  move: (seconds: number) => void;
 };
 
 const pi = Math.PI;
@@ -26,6 +26,30 @@ function workshop() {
     return g;
   };
   const cube = new T.BoxGeometry();
+  // Rounded injection-moulded housings and ball-milled metal edges.
+  function bevel(g:T.Group,p:Vec,size:Vec,r:number,mat:Surface) {
+    const shape = new T.BoxGeometry(...size, 10,10,10);
+    const pos=shape.getAttribute("position");
+    const inner=new T.Vector3(...size).multiplyScalar(.5).addScalar(-r);
+    const min=inner.clone().negate(), a=new T.Vector3(), b=new T.Vector3();
+    for(let i=0;i<pos.count;i++){
+      a.fromBufferAttribute(pos,i);
+      b.copy(a).clamp(min,inner);
+      a.sub(b).normalize().multiplyScalar(r).add(b);
+      pos.setXYZ(i,a.x,a.y,a.z);
+    }
+    shape.computeVertexNormals();
+    return part(g,shape,mat,p);
+  }
+  function bolts(g:T.Group,y:number,radius:number,n:number,size:number,mat:Surface) {
+    const m=new T.InstancedMesh(new T.CylinderGeometry(size,size,size,6),mat,n);
+    for(let i=0;i<n;i++){
+      const a=2*Math.PI*i/n;
+      m.setMatrixAt(i,new T.Matrix4().makeRotationY(a).setPosition(Math.cos(a)*radius,y,Math.sin(a)*radius));
+    }
+    g.add(m);
+    return m;
+  }
   function part(g: T.Group, geo: T.BufferGeometry, mat: Surface, p: Vec) {
     const m = new T.Mesh(geo,mat);
     m.position.set(...p);
@@ -51,7 +75,7 @@ function workshop() {
     m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),end.sub(start).normalize());
     return m;
   }
-  return {silver,navy,dark,white,blue,light,gold,box,cyl,rod,group,ring,part};
+  return {silver,navy,dark,white,blue,light,gold,box,cyl,rod,group,ring,part,bevel,bolts};
 }
 
 type Kit = ReturnType<typeof workshop>;
@@ -133,15 +157,27 @@ function engine(k: Kit): Mechanism {
     rod(tube,[.86,-.56,0],[.84,.52,.16],.023,i%3?(i%2?navy:silver):gold);
     rod(tube,[.84,.52,.16],[.65,.65,.13],.021,silver);
   }
-  return {object,width:5.85,yaw:.66,pitch:.18,move(t,e){
+  k.bolts(intake,-1.993,1.241,64,.016,navy);
+  k.bolts(rotor,-1.87,.35,24,.014,silver);
+  ring(rotor,-1.852,.349,.028,dark);
+  ring(intake,-1.62,1.365,.033,blue);
+  const spiral:T.Vector3[]=[];
+  for(let j=0;j<=64;j++){
+    const u=j/64, a=3.6*pi*u;
+    spiral.push(new T.Vector3((.084+.17*u)*Math.cos(a),-2.2+.35*u,(.084+.17*u)*Math.sin(a)));
+  }
+  part(rotor,new T.TubeGeometry(new T.CatmullRomCurve3(spiral),72,.011,7,false),silver,[0,0,0]);
+  for(let j=0;j<8;j++)ring(exhaust,1.7+j*.073,.776-j*.019,.011,j===3?gold:navy);
+  for(let j=0;j<12;j++){
+    const conduit=group(core);
+    conduit.rotation.y=1.06+j*.36;
+    k.box(conduit,[.853,-.21,0],[.09,.24,.107],j%3?navy:silver);
+    k.box(conduit,[.85,.28,.124],[.069,.12,.089],blue);
+  }
+  return {object,width:5.43,yaw:.71,pitch:.21,move(t){
     rotor.rotation.y=t*.65;
     stages.forEach(m=>{m.rotation.y=1.4*t;});
     turbine.forEach(m=>{m.rotation.y=1.4*t;});
-    intake.position.y=-.92*e;
-    core.position.y=-.16*e;
-    hot.position.y=.59*e;
-    exhaust.position.y=1.28*e;
-    axis.scale.setScalar(1-.205*e);
   }};
 }
 
@@ -154,19 +190,29 @@ function scanner(k:Kit): Mechanism {
   ring(gantry,.36,.90,.099,navy);
   ring(gantry,.375,.785,.032,light);
   ring(gantry,-.13,1.44,.063,blue);
-  box(object,[0,-.97,-.62],[2.28,.65,.97],white);
+  k.bevel(object,[0,-.97,-.62],[2.28,.65,.97],.19,white);
   box(object,[0,-1.32,-.62],[2.42,.09,1.1],navy);
   const sled=group(object,0,0,.8);
   box(object,[0,-.89,1.38],[.68,.83,1.7],silver);
   box(object,[0,-1.32,1.35],[.96,.11,2.12],navy);
   box(sled,[0,-.315,0],[.84,.13,3.83],white);
   box(sled,[0,-.217,0],[.74,.075,3.72],blue);
-  box(sled,[0,-.13,-1.42],[.61,.1,.47],white);
+  k.bevel(sled,[0,-.13,-1.42],[.61,.14,.47],.064,white);
   for (const d of [-1,1]) {
     box(object,[1.15*d,.25,-.145],[.35,.31,.13],navy);
     box(object,[1.15*d,.27,-.075],[.28,.14,.012],light);
   }
-  return {object,width:5.7,yaw:-.67,pitch:.32,move(t,e){sled.position.z=.75+.55*Math.cos(t*.62);gantry.position.z=-.55-.36*e;}};
+  ring(gantry,.443,.876,.021,light);
+  ring(gantry,.27,1.335,.012,silver);
+  ring(gantry,.433,1.14,.015,blue);
+  k.bolts(gantry,.437,1.085,54,.012,navy);
+  for(const side of [-1,1]){
+    box(object,[side*.32,-.79,1.37],[.09,.6,1.64],navy);
+    box(object,[side*.375,-.66,1.37],[.031,.053,1.53],blue);
+    for(let i=0;i<4;i++)box(object,[side*1.15-.115+.073*i,.173,-.067],[.044,.021,.01],i===3?light:blue);
+    for(let i=0;i<14;i++)box(sled,[side*.378,-.211,.15+i*.109],[.03,.05,.016],white);
+  }
+  return {object,width:5.54,yaw:-.65,pitch:.29,move(t){sled.position.z=.77+.56*Math.cos(t*.8);}};
 }
 
 function storefront(k:Kit): Mechanism {
@@ -187,10 +233,27 @@ function storefront(k:Kit): Mechanism {
     box(facade,[i*.711,-.26,.902],[.53,.66,.024],navy);
     box(facade,[i*.711,.086,.925],[.51,.022,.02],light);
   }
-  const sign=box(facade,[0,.77,.996],[1.42,.065,.025],light);
+  box(facade,[0,.77,.996],[1.42,.04,.025],light);
+  for(let i=0;i<15;i++)box(object,[-1.75+i*.25,1.21,-.17],[.18,.042,1.86],silver);
+  for(let i=0;i<10;i++)box(object,[-1.905,0,-.98+i*.187],[.036,1.94,.053],silver);
+  for(let i=-2;i<3;i++){
+    const x=i*.711;
+    if(i===1){
+      box(facade,[x-.18,-.43,.954],[.038,.31,.052],k.gold);
+      continue;
+    }
+    box(facade,[x,-.55,.95],[.61,.035,.15],silver);
+    for(let j=0;j<3;j++){
+      const hanger=group(facade,x-.178+.18*j,-.21,.95);
+      box(hanger,[0,0,0],[.128,.221,.034],j===1?blue:white);
+      box(hanger,[0,.066,0],[.181,.064,.036],j===1?blue:white);
+      k.rod(hanger,[0,.102,0],[0,.21,0],.006,silver);
+    }
+  }
+  for(let j=0;j<10;j++) box(facade,[-1.89+j*.42,-.952,1.148],[.012,.04,.47],navy);
   for (const x of [-1.68,1.68]) box(facade,[x,-.65,1.16],[.27,.62,.34],silver);
-  return {object,width:5.6,yaw:-.49,pitch:.41,move(t,e){
-    sign.scale.x=1.25+.32*Math.sin(t*1.7); facade.position.z=e*.54;
+  return {object,width:5.3,yaw:-.5,pitch:.28,move(t){
+    light.color.setHSL(.56,.98,.68+.16*Math.cos(t*1.6));
   }};
 }
 
@@ -207,16 +270,27 @@ function conveyor(k:Kit): Mechanism {
   }
   box(gate,[.34,1.185,0],[.41,.26,1.99],blue);
   box(gate,[.34,1.038,0],[.28,.071,1.5],light);
+  for(const d of [-1,1]){
+    for(let i=-10;i<=10;i++){
+      cyl(object,[i*.206,-.35,d*.859],.028,.045,navy,.028,8).rotation.x=pi/2;
+    }
+    for(const x of [-1.95,0,1.95]){
+      k.rod(object,[x,-1.28,d*.78],[x+.42,-.43,d*.78],.045,silver);
+      box(object,[x,-1.39,d*.78],[.29,.07,.27],silver);
+    }
+  }
+  k.bevel(gate,[.34,.63,.998],[.45,.38,.13],.042,k.dark);
+  box(gate,[.34,.65,1.069],[.35,.23,.015],light);
   const crates=[0,1,2].map(i=>{
     const g=group(object);
-    box(g,[0,.14,0],[.94,.69,.91],i===0?blue:white);
+    k.bevel(g,[0,.14,0],[.94,.69,.91],.04,i===0?blue:white);
+    box(g,[0,.486,0],[.918,.011,.026],silver);
     box(g,[0,.14,0],[.165,.704,.919],navy);
     box(g,[.25,.12,.464],[.243,.196,.012],silver);
     for(let j=0;j<8;j++)box(g,[.165+j*.024,.125,.476],[j%3?.009:.018,.139,.008],dark);
     return g;
   });
-  return {object,width:6.2,yaw:-.51,pitch:.44,move(t,e){
-    gate.position.y=e*.35;
+  return {object,width:6.2,yaw:-.51,pitch:.44,move(t){
     crates.forEach((g,i)=>{const x=((i*1.87+.42+t*.54)%5.61)-2.805;
       g.position.x=x;g.scale.setScalar(Math.min(1,Math.max(.001,(2.8-Math.abs(x))*2)));});
   }};
@@ -225,8 +299,8 @@ function conveyor(k:Kit): Mechanism {
 function radio(k:Kit): Mechanism {
   const {group,box,cyl,silver,navy,dark,light,blue}=k;
   const object=new T.Group(), front=group(object);
-  box(object,[0,-.38,0],[1.63,2.55,.77],navy);
-  box(front,[0,-.45,.392],[1.39,2.21,.13],dark);
+  k.bevel(object,[0,-.38,0],[1.63,2.55,.77],.21,navy);
+  k.bevel(front,[0,-.45,.392],[1.39,2.21,.13],.06,dark);
   cyl(object,[-.54,1.67,0],.086,1.63,navy,.045);
   cyl(object,[-.54,1.06,0],.132,.48,silver);
   for(const x of [.12,.55])cyl(object,[x,1.04,0],.157,.28,dark,.137,16);
@@ -235,9 +309,15 @@ function radio(k:Kit): Mechanism {
   for(let i=0;i<5;i++) box(front,[0,-.22-i*.094,.47],[1.01,.043,.064],navy);
   for(let i=-1;i<=1;i++) for(let j=0;j<2;j++) box(front,[i*.38,-.947-j*.324,.47],[.294,.23,.103],j+i===2?blue:silver);
   box(object,[-.841,.22,0],[.13,.75,.44],blue);
+  for(const x of [-.57,.57])for(const y of [.546,-1.41])cyl(front,[x,y,.466],.045,.036,silver,.045,6).rotation.x=pi/2;
+  for(let j=0;j<14;j++)box(object,[-.795,-.37-j*.073,0],[.092,.034,.51],dark);
+  for(let i=0;i<11;i++)cyl(object,[-.54,1.21+i*.026,0],.103,.015,dark);
+  for(const x of [.12,.55]) {
+    cyl(object,[x,1.192,0],.115,.018,blue);
+    box(object,[x,1.205,.06],[.025,.02,.095],k.white);
+  }
   object.position.y=-.34;
-  return {object,width:6.7,yaw:-.57,pitch:.22,move(t,e){
-    front.position.z=e*.64;
+  return {object,width:6.38,yaw:-.57,pitch:.22,move(t){
     bars.forEach((b,i)=>{b.scale.y=.07+.2*Math.abs(Math.sin(t*2.1+i*.7));});
   }};
 }
@@ -251,21 +331,191 @@ function wind(k:Kit): Mechanism {
     cyl(tower,[0,1.26,0],.108,2.52,white,.061);
     cyl(tower,[0,.08,0],.45,.16,navy);
     cyl(tower,[0,.35,0],.119,.41,blue,.106);
-    box(tower,[0,2.57,0],[.27,.29,.58],silver);
+    k.bevel(tower,[0,2.57,0],[.29,.31,.63],.09,silver);
+    k.bolts(tower,.17,.29,24,.02,white);
+    k.ring(tower,.17,.35,.014,blue);
+    for(let j=0;j<5;j++)k.ring(tower,1+j*.31,.088-j*.006,.006,silver);
+    for(let j=0;j<7;j++)box(tower,[.144,2.565,-.22+j*.036],[.021,.12,.012],navy);
+    box(tower,[0,.38,.122],[.10,.25,.04],navy);
     const hub=group(tower,0,2.57,.36);
     cyl(hub,[0,0,0],.16,.37,blue,.043).rotation.x=pi/2;
     for(let j=0;j<3;j++){
       const blade=group(hub);
       blade.rotation.z=j*pi*2/3;
-      cyl(blade,[0,.767,0],.092,1.31,white,.014,10).scale.z=.28;
+      cyl(blade,[0,.195,0],.063,.19,silver,.055);
+      const airfoil=new T.Shape();
+      airfoil.moveTo(-.049,.22);
+      airfoil.bezierCurveTo(-.15,.48,-.069,.95,.065,1.44);
+      airfoil.lineTo(.095,1.44);
+      airfoil.bezierCurveTo(.089,1.01,.114,.46,.051,.22);
+      airfoil.closePath();
+      k.part(blade,new T.ExtrudeGeometry(airfoil,{depth:.032,bevelSize:.008,bevelThickness:.01,bevelSegments:3}),white,[0,0,-.016]);
+      box(blade,[.073,1.394,0],[.045,.041,.061],blue);
     }
     return hub;
   });
-  return {object,width:6.75,yaw:-.19,pitch:.12,move(t,e){
-    hubs.forEach((h,i)=>{h.rotation.z=.45+i*.53+t*(.42+i*.05);h.position.z=.36+.5*e;});
+  return {object,width:6.75,yaw:-.19,pitch:.12,move(t){
+    hubs.forEach((h,i)=>{h.rotation.z=.45+i*.53+t*(.42+i*.05);});
   }};
 }
 
-export function model(kind: ObjectKind) {
-  return { turbofan: engine, scanner, conveyor, store: storefront, radio, wind }[kind](workshop());
+// A common vocabulary of machined optics, stamped records, and signal paths.
+// These are actual assemblies. The exact same camera also renders their posters.
+function optics(k:Kit):Mechanism {
+  const {box,group,bevel,navy,blue,light,silver,dark,ring,cyl,bolts}=k;
+  const object=new T.Group(),lens=group(object);
+  bevel(object,[0,-1.03,0],[2.49,.22,2.49],.103,navy);
+  bevel(object,[0,-.84,0],[2.16,.19,2.16],.087,blue);
+  for(let i=0;i<12;i++){
+    const x=(i-5.5)*.19;
+    for(const s of [-1,1]) {
+      box(object,[x,-1.044,s*1.32],[.075,.088,.29],silver);
+      box(object,[s*1.32,-1.044,x],[.29,.088,.075],silver);
+    }
+  }
+  cyl(lens,[0,-.54,0],1,.43,navy);
+  for(let j=0;j<6;j++) ring(lens,-.71+.065*j,1.002,.02,j===3?light:silver);
+  cyl(lens,[0,.08,0],.7,.74,blue,.95);
+  ring(lens,.47,.94,.07,silver);
+  cyl(lens,[0,.63,0],1,.32,dark);
+  bolts(lens,.808,.91,38,.026,silver);
+  ring(lens,.775,.996,.026,silver);
+  ring(lens,.82,.797,.031,light);
+  const glass=new T.MeshPhysicalMaterial({color:0x205bfc,metalness:.6,roughness:.125,clearcoat:1,iridescence:.62});
+  const dome=k.part(lens,new T.SphereGeometry(.77,56,32),glass,[0,.8,0]);
+  dome.scale.y=.39;
+  for(let i=0;i<4;i++)ring(lens,.8+i*.08,.76-i*.098,.009,blue);
+  return {object,width:5.2,yaw:-.62,pitch:.54,move(t){lens.position.y=.08*Math.sin(t*1.45);lens.rotation.y=t*.22;}};
+}
+
+function archive(k:Kit,paper=false):Mechanism {
+  const {box,group,bevel,navy,blue,light,silver,dark,white}=k;
+  const object=new T.Group(),layers:T.Group[]=[];
+  for(let i=0;i<4;i++){
+    const tray=group(object,0,(i-1.5)*.595,0);
+    layers.push(tray);
+    const w=paper?2.12:2.84,d=paper?2.82:2.03;
+    bevel(tray,[0,0,0],[w,.165,d],.078,i===2?blue:navy);
+    bevel(tray,[0,.099,0],[w-.14,.049,d-.15],.022,i===2?blue:paper?white:silver);
+    for(let j=0;j<9;j++){
+      if(paper){
+        const width=j===0?.71:j===7?.92:1.51;
+        box(tray,[-.8+width/2,.131,-1+j*.245],[width,.012,j===4?.12:.037],j===4?blue:navy);
+      }else{
+        box(tray,[-1.07+j*.134,0,d/2+.001],[.07,.052,.012],i===2||j<3?light:dark);
+        box(tray,[.68,.131,-.61+j*.15],[.89,.008,.047],navy);
+      }
+    }
+    if(!paper){
+      const disk=group(tray,-.54,.141,0);
+      k.cyl(disk,[0,0,0],.614,.028,dark);
+      for(let j=0;j<6;j++)k.ring(disk,.028,.235+j*.071,.009,blue);
+      k.cyl(disk,[0,.05,0],.144,.08,silver);
+      k.bolts(disk,.092,.086,6,.012,dark);
+    }
+  }
+  return {object,width:5.76,yaw:paper?.49:-.58,pitch:.5,move(t){
+    layers.forEach((tray,i)=>{
+      tray.position.y=(i-1.5)*(.59+.067*Math.sin(t*1.4));
+      if(i===2)tray.position.z=.47+.42*Math.sin(t*1.19);
+    });
+  }};
+}
+
+function routing(k:Kit,review=false):Mechanism {
+  const {box,group,bevel,navy,blue,light,silver,dark,white}=k;
+  const object=new T.Group();
+  const blocks=[[-1.47,-.84],[-1.47,.84],[0,0],[1.47,.84],[1.47,-.84]];
+  blocks.forEach(([x,z],i)=>{
+    const chip=group(object,x,0,z);
+    const center=i===2;
+    bevel(chip,[0,0,0],[1.021,.42,1.021],.119,navy);
+    bevel(chip,[0,.235,0],[.94,.11,.94],.048,center?blue:silver);
+    bevel(chip,[0,.313,0],[.812,.073,.812],.032,center?light:dark);
+    if(center){
+      bevel(chip,[0,.405,0],[.72,.18,.72],.086,blue);
+      k.ring(chip,.501,.215,.033,white);
+    } else {
+      for(let j=0;j<4;j++)box(chip,[-.038,.362,-.207+.14*j],[j===0?.47:.513,.018,.038],i===3?light:silver);
+    }
+    for(let j=0;j<5;j++)box(chip,[j*.124-.252,.035,.509],[.065,.091,.028],i===2?light:blue);
+  });
+  const routes=blocks.filter(([x])=>x!==0).map(([x,z])=>{
+    const line=new T.CatmullRomCurve3([[x,0,z],[x*.53,0,z],[x*.43,0,z*.75],[x*.34,0,z*.15],[0,0,0]]
+      .map(([a,b,c])=>new T.Vector3(a,b,c)));
+    k.part(object,new T.TubeGeometry(line,38,.082,10,false),silver,[0,0,0]);
+    k.part(object,new T.TubeGeometry(line,38,.035,8,false),blue,[0,.066,0]);
+    const pulse=k.part(object,new T.SphereGeometry(.09,14,10),light,[0,0,0]);
+    return {pulse,line,x};
+  });
+  if(review){
+    const reviewBoard=group(object,.58,.88,-1.04);
+    bevel(reviewBoard,[0,0,0],[2.02,1.18,.12],.059,blue);
+    bevel(reviewBoard,[0,0,.067],[1.92,1.08,.04],.019,navy);
+    for(let j=0;j<5;j++)box(reviewBoard,[-.37,.345-j*.168,.098],[.94,.047,.026],j===2?light:silver);
+    k.rod(reviewBoard,[.325,0,.12],[.503,-.174,.12],.047,light);
+    k.rod(reviewBoard,[.503,-.174,.12],[.805,.219,.12],.047,light);
+  }
+  return {object,width:5.83,yaw:.42,pitch:review?.48:.74,move(t){
+    routes.forEach(({pulse,line,x},i)=>{
+      const u=(t*.52+i*.21)%1;
+      pulse.position.copy(line.getPointAt(x<0?u:1-u));pulse.position.y=.135;
+    });
+  }};
+}
+
+function gimbal(k:Kit,paired=false):Mechanism {
+  const {ring,navy,silver,blue,light,group,cyl,bolts}=k;
+  const object=new T.Group();
+  const dials=(paired?[-1,1]:[0]).map((side)=>{
+    const stand=group(object,side*1.06,0,0);
+    if(paired)stand.scale.setScalar(.71);
+    cyl(stand,[0,-1.23,0],1.236,.157,navy,1.163);
+    ring(stand,-1.16,1.158,.021,silver);
+    ring(stand,-1.198,1.201,.022,blue);
+    const frame=group(stand,0,.13,0);
+    frame.rotation.x=1.28;
+    ring(frame,0,1.26,.053,silver);
+    bolts(frame,.018,1.208,90,.022,blue);
+    const inner=group(frame);
+    ring(inner,0,1.061,.1,navy);
+    ring(inner,.056,1.133,.014,light);
+    const cage=group(inner);
+    ring(cage,0,.82,.062,blue);
+    ring(cage,.026,.706,.019,silver);
+    k.part(cage,new T.IcosahedronGeometry(.495,1),new T.MeshStandardMaterial({color:0x214fff,metalness:.6,roughness:.18,flatShading:true}),[0,0,0]);
+    k.rod(inner,[-1,0,0],[-.82,0,0],.065,silver);
+    k.rod(inner,[1,0,0],[.82,0,0],.065,silver);
+    return {inner,cage};
+  });
+  return {object,width:paired?5.3:4.96,yaw:-.32,pitch:.24,move(t){
+    dials.forEach(({inner,cage},i)=>{
+      inner.rotation.z=.47*Math.cos(t*.82+i*.3);
+      cage.rotation.x=.55+t*.73;
+      cage.rotation.y=t*.4;
+    });
+  }};
+}
+
+function rotor(k:Kit):Mechanism {
+  const object=new T.Group(), wheel=k.group(object);
+  wheel.rotation.x=1.57;
+  const vanes=fan(wheel,0,1.68,36,k.silver);
+  k.ring(wheel,0,1.72,.029,k.blue);
+  k.cyl(wheel,[0,0,0],.61,.75,k.navy,.52);
+  k.ring(wheel,.38,.45,.073,k.silver);
+  k.bolts(wheel,.405,.42,21,.042,k.navy);
+  k.cyl(wheel,[0,.48,0],.348,.243,k.blue,.302);
+  k.cyl(wheel,[0,.613,0],.23,.085,k.dark);
+  k.ring(wheel,.664,.206,.018,k.light);
+  return {object,width:5.56,yaw:-.62,pitch:.25,move(t){vanes.rotation.y=t*.28;}};
+}
+
+export function model(kind:ObjectKind) {
+  const factories:Record<ObjectKind,(k:Kit)=>Mechanism>={
+    turbofan:engine,scanner,conveyor,store:storefront,radio,wind,
+    optics,archive,routing,platform:gimbal,rotor,
+    records:k=>archive(k,true),decision:k=>routing(k,true),transfer:k=>gimbal(k,true),
+  };
+  return factories[kind](workshop());
 }

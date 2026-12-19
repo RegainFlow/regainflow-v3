@@ -1,33 +1,33 @@
+import Image from "next/image";
 import Link from "next/link";
 import { projects, scenarios } from "@/lib/content/projects";
 import { pageMetadata } from "@/lib/seo";
 import { Assessment } from "@/components/home/Sections";
 
 export const metadata=pageMetadata({
-  title:"Engineering project notes",
-  description:"Read short accounts of our engineers’ work in engine overhaul, payroll, retail, live events and energy. Try a check from each project on your own systems.",
+  title:"Engineering field guides",
+  description:"Hands-on checks for inspection records, payroll, retail, fulfillment and energy. Try them with sample data before investing in new software.",
   path:"/work",
 });
 
 export default function WorkPage() {
   return <>
     <header className="flow-wrap rf-spread">
-      <div><Link className="flow-kicker" href="/insights">Insights</Link><h1>Project notes<span>.</span></h1></div>
-      <p className="flow-deck">Selected work from RegainFlow and our founders’ earlier roles, including work through partners. We’ve left out customer names and included a check you can try yourself.</p>
+      <div><Link className="flow-kicker" href="/insights">Insights</Link><h1>Field guides<span>.</span></h1></div>
+      <p className="flow-deck">Use these quick checks to find weak spots in a workflow. Start with a record you trust, change one detail and see what the system does.</p>
     </header>
     <div className="flow-wrap rf-notebook">
-      <nav aria-label="Project notes">
+      <nav aria-label="Field guides">
         {projects.map(p=><a key={p.id} href={`#${p.id}`}>{p.category}</a>)}
         <a href="#scenarios">Practice cases</a>
       </nav>
       <div>
         {projects.map(p=><article className="rf-project" id={p.id} key={p.id}>
+          <Image className="rf-guide-photo" alt="" src={`/work/${p.id}.webp`} width={1024} height={488} unoptimized />
           <p className="flow-kicker">{p.category}</p>
           <h2>{p.title}</h2>
-          <p className="flow-copy">{p.record}</p><p className="flow-copy">{p.work}</p>
+          <p className="flow-copy">{p.record}</p>
           <aside><h3>Try this check</h3><p>{p.check}</p></aside>
-          {p.id === "storefront" && <Link className="flow-link" href="/insights/case-studies/awebound">Read the awebound case study</Link>}
-          {p.study && <Link className="flow-link" href={`/insights/${p.study}`}>Read the published study</Link>}
         </article>)}
         <section id="scenarios" className="rf-editorial">
           <h2 className="flow-title">Practice cases<span>.</span></h2>

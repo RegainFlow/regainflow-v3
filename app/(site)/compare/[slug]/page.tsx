@@ -26,7 +26,7 @@ export default async function Comparison(props:Props) {
     <section className="rf-split rf-brief">
       <div><h2>When to consider {c.name}</h2><p className="flow-copy">{c.offering}</p><p className="flow-copy">{c.scope}</p></div>
       <div><h2>When to consider RegainFlow</h2><p className="flow-copy">{c.ourScope}</p>
-        <Link href="/insights/aerospace-rag-evaluation" className="flow-link">Read our aerospace study</Link></div>
+        <Link href="/insights#lab" className="flow-link">Try the inspection exercise</Link></div>
     </section>
     <section className="rf-split rf-brief">
       <div><h2>Run the same test.</h2><p className="flow-copy">{c.test}</p></div>

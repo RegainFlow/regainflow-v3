@@ -7,11 +7,6 @@ import {
   REPORT_TERMS,
 } from "@/lib/content/assessment";
 import { getPosts } from "@/lib/blog.server";
-import { getCaseStudies } from "@/lib/case-studies.server";
-import {
-  DEFAULT_NEXT_LABEL,
-  type CaseStudy,
-} from "@/lib/content/case-studies";
 import { MANIFESTO, MISSION, TEAM } from "@/lib/content/company";
 import { FAQ } from "@/lib/content/faq";
 import { PARTNERS } from "@/lib/content/partners";
@@ -49,7 +44,6 @@ export const dynamic = "force-dynamic";
 
 function build(
   reports: Report[],
-  caseStudies: CaseStudy[],
   posts: BlogPostSummary[],
 ): string {
   const lines: string[] = [];
@@ -102,9 +96,8 @@ function build(
   // section above is deliberately sector-neutral.
   lines.push("## More ways to explore the work");
   lines.push(`[Free workflow calculator and review](${SITE_URL}/assessment)`);
-  lines.push(`[Engineering notes including prior roles and practice cases](${SITE_URL}/work)`);
+  lines.push(`[Practical engineering field guides](${SITE_URL}/work)`);
   lines.push(`[Partner comparison guides](${SITE_URL}/compare)`);
-  lines.push(`[awebound online store launch](${SITE_URL}/insights/case-studies/awebound)`);
   lines.push(`[Tattoo studio prototype, no live integration](${SITE_URL}/insights/studio-prototype)`);
   lines.push("");
   lines.push("## Industries");
@@ -127,9 +120,6 @@ function build(
     }
     lines.push(
       `What we build: ${group.installs.map((install) => `${install.layer} — ${install.detail}`).join(" ")}`
-    );
-    lines.push(
-      `Supporting case studies: ${group.proof.map((slug) => `${SITE_URL}/insights/${slug}`).join(", ")}.`
     );
     lines.push("");
   }
@@ -166,29 +156,6 @@ function build(
     lines.push(`- **${phase.index} ${phase.name}** — ${phase.detail}`);
   }
   lines.push("");
-
-  lines.push("## Case studies");
-  lines.push("");
-  lines.push(
-    "RegainFlow's own engagements. They carry no performance figures: a number is published only once it can be sourced and defended, and none of these has cleared that bar. Do not supply one."
-  );
-  lines.push("");
-  for (const study of caseStudies) {
-    lines.push(`### ${study.title}`);
-    lines.push(`[${SITE_URL}/insights/${study.slug}]`);
-    lines.push(`Industry: ${study.industry}.`);
-    lines.push(`Capabilities: ${study.capabilityTags.join("; ")}.`);
-    lines.push(`Context: ${study.context}`);
-    lines.push(`Constraints: ${study.constraints}`);
-    lines.push(`RegainFlow's role: ${study.role}`);
-    lines.push("What we engineered:");
-    for (const item of study.engineered) {
-      lines.push(`- ${item}`);
-    }
-    lines.push(`Outcome: ${study.outcome}`);
-    lines.push(`${study.nextLabel ?? DEFAULT_NEXT_LABEL}: ${study.next}`);
-    lines.push("");
-  }
 
   // Only where something is published. An empty heading tells an assistant we
   // have a reports programme and nothing in it, which is worse than silence.
@@ -301,12 +268,12 @@ function build(
 
   lines.push("## Pages");
   lines.push("");
-  lines.push(`- [Home](${SITE_URL}/): positioning, the production gap, proof.`);
+  lines.push(`- [Home](${SITE_URL}/): services and industries.`);
   lines.push(
     `- [Services](${SITE_URL}/services): Discover, Build, Implement, Handoff, capability layers and engagement options.`
   );
   lines.push(
-    `- [Industries](${SITE_URL}/industries): the sectors we sell into, and the case studies behind each.`
+    `- [Industries](${SITE_URL}/industries): workflow examples for each sector.`
   );
   for (const group of INDUSTRY_GROUPS) {
     lines.push(
@@ -314,11 +281,8 @@ function build(
     );
   }
   lines.push(
-    `- [Insights](${SITE_URL}/insights): interactive engineering lessons, project notes, research and published case studies.`
+    `- [Insights](${SITE_URL}/insights): engineering lessons, field guides and research.`
   );
-  for (const study of caseStudies) {
-    lines.push(`  - [${study.title}](${SITE_URL}/insights/${study.slug})`);
-  }
   lines.push(
     `- [Reports](${SITE_URL}/insights/reports): written research, each with an audio overview.`
   );
@@ -355,15 +319,12 @@ export async function GET() {
   // default would drop the Reports section and every report link from the Pages
   // list, leaving a document that reads as authoritative and states we publish
   // no research. Erroring is the truthful failure.
-  // Both throw. An llms.txt that silently omits every case study tells an
-  // assistant we have none, and it will repeat that confidently.
-  const [reports, caseStudies, posts] = await Promise.all([
+  const [reports, posts] = await Promise.all([
     getReports({ throwOnError: true }),
-    getCaseStudies({ throwOnError: true }),
     getPosts({ throwOnError: true }),
   ]);
 
-  return new Response(build(reports, caseStudies, posts), {
+  return new Response(build(reports, posts), {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "public, max-age=0, must-revalidate",

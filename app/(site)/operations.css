@@ -59,12 +59,6 @@
 .rf-engage h3 { font-size:clamp(1.6rem,2.2vw,2.6rem); line-height:1.12; letter-spacing:-.05em; }
 .rf-engage li p:first-of-type { color:var(--muted); }
 .rf-engage li p:last-child { color:var(--ice); }
-.rf-services #layers { background:#090e17; padding-block:24px; }
-.rf-services #layers .rf-shell { width:calc(100% - 2 * var(--gutter)); max-width:none; padding-inline:0; }
-.rf-services #layers h2 { font-size:clamp(2.15rem,4vw,4.9rem); }
-.rf-machine-ring { transition:opacity .32s, transform .32s; }
-.rf-lathe:has([data-lit="true"]) [data-lit="false"] .rf-machine-ring { opacity:.36; }
-.rf-lathe [data-lit="true"] .rf-machine-ring { transform:translateY(-11px); }
 .rf-consult { background:radial-gradient(ellipse at 85% 47%,#0a236344,transparent 53%); }
 .rf-consult .flow-wrap { align-items:center; }
 .rf-consult .flow-title { font-size:clamp(2.6rem,4.55vw,5.8rem); }
@@ -122,16 +116,8 @@
 .rf-view[data-ready="true"] img { opacity:0; }
 .rf-view[data-ready="true"] canvas { touch-action:pan-y; cursor:grab; }
 .rf-view[data-ready="true"] canvas:active { cursor:grabbing; }
-.rf-view figcaption { font-size:.87rem; color:var(--muted); }
-.rf-view-actions:not([hidden]) { display:flex; align-items:center; gap:6px; }
-.rf-view-actions { position:absolute; top:calc(100% + 12px); }
-.rf-view { margin-bottom:61px; }
-.rf-view-actions button {
-  display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; min-width:44px;
-  border-radius:99px; background:#0b111d; border:1px solid #ffffff2e; font-size:.87rem;
-}
-.rf-view-actions button:nth-child(3) { padding-inline:17px; }
-.rf-view-actions button:hover,.rf-view-actions button[aria-pressed=true] { border-color:#80aaff; background:#10265d; }
+.rf-stage canvas:focus-visible { border-radius:22px; }
+.rf-view { min-width:0; }
 .rf-baseline,.rf-brief { padding-block:clamp(43px,5vw,97px); border-top:1px solid var(--line); }
 .rf-baseline>p,.rf-baseline h2,.rf-takeaway h3,.rf-playbook a {
   font-size:clamp(1.45rem,2.12vw,2.6rem); line-height:1.25; letter-spacing:-.041em; text-wrap:pretty;
@@ -240,7 +226,7 @@ button.rf-columns[aria-pressed=true] { background:#2456db; }
   .rf-stage { width:100%; }
   .rf-invite { flex-direction:column; align-items:start; }
   .rf-controls label { gap:10px; }
-  .rf-lathe { max-height:29svh; }
+
   .rf-lesson .rf-columns { font-size:.86rem; padding-inline:5px; }
   .rf-lesson div.rf-columns { font-size:.76rem; }
 }
@@ -251,7 +237,6 @@ button.rf-columns[aria-pressed=true] { background:#2456db; }
 @media (max-width:410px) {
   .rf-rail nav { gap:5px; }
   .rf-rail nav a { font-size:.8rem; }
-  .rf-view-actions button:nth-child(3) { padding-inline:10px; }
 }
 @media print {
   body:has(.rf-assessment-page) :is(.flow-header,footer,.rf-spread,.rf-controls,.rf-invite,.rf-consult,button,.rf-estimate .flow-pill) { display:none; }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { comparisons } from "@/lib/content/comparisons";
 import Wordmark from "@/components/brand/Wordmark";
 import NavItemLink from "@/components/NavItemLink";
 import NewsletterSignup from "@/components/NewsletterSignup";
@@ -72,6 +73,18 @@ export default function SiteFooter() {
                   </li>
                 ))}
               </ul>
+              {group.href === "/company" && (
+                <div className="mt-8">
+                  <Link href="/compare" className="rf-utility rf-nav-link">Compare</Link>
+                  <ul className="mt-3 flex flex-col gap-1.5">
+                    {comparisons.map(({ name, slug }) => (
+                      <li key={slug}>
+                        <Link className="rf-nav-link" href={`/compare/${slug}`}>RegainFlow vs. {name}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </nav>
           ))}
         </div>

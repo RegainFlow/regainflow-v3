@@ -9,10 +9,10 @@ import type { IconName } from "@/components/Icon";
  */
 
 export const MISSION =
-  "Give the people doing the work a direct line to the engineers who can fix it.";
+  "The person who knows the workaround should be in the room with the engineer who can fix it.";
 
 export const MISSION_DETAIL =
-  "We’ve spent months building exactly what someone asked for, only to see a colleague go back to a spreadsheet on Monday. We started RegainFlow so we could ask why, sit with that colleague and stay until the work actually changed.";
+  "We once spent months building exactly what a team asked for. On Monday, someone went back to their spreadsheet. We started RegainFlow to sit with that person before writing the first line of code.";
 
 export const VISION =
   "A team should be able to explain what its software did, correct a mistake and change the workflow without calling the people who built it.";
@@ -61,10 +61,9 @@ export const TEAM: TeamMember[] = [
     slug: "leo-ramirez",
     name: "Leonardo J. Ramirez",
     role: "Co-founder & CEO",
-    bio: "Staff full-stack engineer and AI/ML technical lead before he was a founder. Builds AI systems inside environments that do not hand you clean data, a clear brief, or spare time — law enforcement, aerospace, defense, and complex enterprise.",
+    bio: "Leonardo works with your operators to trace where a request stalls. He brings a full-stack and applied AI background to the job, from checking a payroll migration to finding the right inspection record for an engine part.",
     detail: [
-      "An Army officer before he was an engineer, which is most of how he reads an unfamiliar organization quickly. He served to Captain across three specialties — Engineer, then Signal supporting Space and Missile Defense, then Cyber Warfare running defensive operations at the national level.",
-      "Outside the work he tracks where technology is heading rather than where it is, writes and publishes what he learns, and mentors engineers from first job through principal. The instinct is entrepreneurial: find the problem worth solving, then find the way through that nobody has tried yet.",
+      "Leonardo served as a U.S. Army officer in engineering, signal and cyber warfare roles. His engineering work spans aerospace, defense and enterprise software.",
     ],
     credentials: ["Captain, U.S. Army"],
     image: "/brand/team/leo.png",
@@ -74,10 +73,9 @@ export const TEAM: TeamMember[] = [
     slug: "will-baltus",
     name: "William J. Baltus",
     role: "Co-founder & CTO",
-    bio: "Engineering leadership across data, platform, and applied AI. Focused on the layer most AI work skips: making a deployed system dependable, observable, and affordable enough to keep.",
+    bio: "William works through how the system will run once your team takes over. He designs the data paths, access controls and tests that let an engineer catch a bad result before it reaches an operator.",
     detail: [
-      "A software engineer by training and by temperament, working the part of the problem that decides whether a system survives contact with production — the data path, the platform underneath it, and the instrumentation that tells you the truth about both. Most AI work treats that as someone else's job afterwards. He treats it as the design.",
-      "Continues to work at the research edge of robotics and machine learning, which keeps the architecture decisions honest: what is actually ready to deploy, what is a paper, and what will cost more to operate than it returns.",
+      "William’s background spans software engineering, platform architecture and applied machine learning. His work includes search across complex document collections and infrastructure for AI systems.",
     ],
     credentials: ["B.E. Software Engineering, Stevens Institute"],
     image: "/brand/team/will.jpg",

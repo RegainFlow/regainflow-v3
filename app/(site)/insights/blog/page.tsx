@@ -72,7 +72,7 @@ export default async function BlogPage() {
             <div className="max-w-[52ch]">
               <h2 className="rf-h3">The first post is being written.</h2>
               <p className="rf-body mt-4">
-                Nothing is published here yet. The reports and case studies are
+                Nothing is published here yet. Our reports and field guides are
                 the better read in the meantime.
               </p>
               <p className="mt-8">

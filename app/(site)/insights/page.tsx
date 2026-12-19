@@ -2,15 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PostList } from "@/components/BlogArchive";
-import CaseStudyCard from "@/components/CaseStudyCard";
 import ClosingCTA from "@/components/ClosingCTA";
 import DitherReveal from "@/components/DitherReveal";
 import NewsletterSignup from "@/components/NewsletterSignup";
+import ProjectReel from "@/components/home/ProjectReel";
 import InspectionLesson from "@/components/InspectionLesson";
 import Pills from "@/components/Pills";
 import ReportCard, { ReportFeatured } from "@/components/ReportCard";
 import { getPosts } from "@/lib/blog.server";
-import { getCaseStudies } from "@/lib/case-studies.server";
 import { getReports } from "@/lib/reports.server";
 import {
   breadcrumbJsonLd,
@@ -21,7 +20,7 @@ import {
 import { RF_EVENTS } from "@/lib/analytics/events";
 
 const DESCRIPTION =
-  "Free engineering walkthroughs, field-tested checks, case studies and research from the people building software for manufacturing and other operations.";
+  "Free engineering walkthroughs, field guides and research from the people building software for manufacturing and other operations.";
 
 export const metadata: Metadata = pageMetadata({
   title: "Insights from our engineers",
@@ -37,32 +36,17 @@ export const revalidate = 60;
 /** Posts shown in the blog band: two rows of the two-column list. */
 const HUB_POSTS = 4;
 
-/**
- * The Insights hub: one page that shows all three libraries and says what each
- * is, in the shape the blog index set (plain header, pills, space instead of
- * rules, `.rf-soft`).
- *
- * - The pills jump to each band. They are anchors, not filters: each library
- *   has its own index, and a band ends with the link to it.
- * - Case studies lead, as before: they are the evidence the rest argues from.
- * - Reports on Navy, the newest one featured with its findings.
- * - Blog posts as the blog's own rows, so a post looks the same everywhere.
- *
- * Every fetch degrades to `[]` and its band disappears with it; the pills are
- * built from the same data, so no pill points at a band that is not there.
- */
 export default async function InsightsPage() {
-  const [studies, reports, posts] = await Promise.all([
-    getCaseStudies(),
+  const [reports, posts] = await Promise.all([
     getReports(),
     getPosts({ limit: HUB_POSTS }),
   ]);
   const [latestReport, ...otherReports] = reports;
 
   const sections = [
-    {label: "Hands-on lesson", href: "#lab"},
-    {label: "Project notes", href: "/work"},
-    studies.length > 0 && { label: "Case studies", href: "#case-studies" },
+    { label: "Watch the film", href: "#film" },
+    { label: "Hands-on lesson", href: "#lab" },
+    {label: "Field guides", href: "/work"},
     reports.length > 0 && { label: "Reports", href: "#reports" },
     posts.length > 0 && { label: "Blog", href: "#blog" },
   ].filter((section) => section !== false);
@@ -76,12 +60,14 @@ export default async function InsightsPage() {
           <div className="mt-6"><Pills label="Insights sections" items={sections} /></div>
         </div>
       </header>
+      <div className="flow-wrap rf-screening" id="film">
+        <ProjectReel featured />
+      </div>
       <InspectionLesson />
       <div className="flow-wrap rf-playbook">
         <h2 className="flow-title">From the field<span>.</span></h2>
         {[
-          ["Launch","How Richard took over his own apparel store","/insights/case-studies/awebound"],
-          ["Design study","Who gets the booking? Try the five-artist simulation","/insights/studio-prototype"],
+          ["Booking exercise","Who gets the booking? Try the five-artist simulation","/insights/studio-prototype"],
           ["Payroll","Why matching totals can hide two errors","/work#payroll"],
           ["Manufacturing","How to find a part by its symptoms","/work#engineering-search"],
           ["Retail","What changes when the customer doubles a custom order?","/work#estimates"],
@@ -89,48 +75,6 @@ export default async function InsightsPage() {
           ["Engineering partners","Which questions to ask before you sign","/compare"],
         ].map(([tag,title,url])=><Link key={url} href={url}><span>{tag}</span>{title}</Link>)}
       </div>
-
-      {studies.length > 0 ? (
-        <section
-          id="case-studies"
-          className="rf-section rf-section-open scroll-mt-24"
-          aria-labelledby="case-studies-title"
-        >
-          <div className="rf-shell rf-band">
-            <div className="rf-grid gap-y-4">
-              <h2 id="case-studies-title" className="rf-h2 col-span-full lg:col-span-5">
-                Case studies
-              </h2>
-              <p className="rf-body col-span-full max-w-[52ch] lg:col-span-6 lg:col-start-7 lg:pt-2">
-                What the problem was, what we owned, what we built, and what it
-                produced.
-              </p>
-            </div>
-
-            <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {studies.map((study, i) => (
-                <li key={study.slug} className="h-full">
-                  <DitherReveal className="h-full" delay={(i % 3) * 90}>
-                    <CaseStudyCard study={study} surface="featured" />
-                  </DitherReveal>
-                </li>
-              ))}
-            </ul>
-
-            <p className="mt-10">
-              <Link
-                href="/insights/case-studies"
-                className="rf-nav-link"
-                data-rf-event={RF_EVENTS.secondaryClicked}
-                data-rf-location="insights_hub"
-                data-rf-target="case_studies"
-              >
-                All case studies &rarr;
-              </Link>
-            </p>
-          </div>
-        </section>
-      ) : null}
 
       {latestReport ? (
         <section
@@ -247,11 +191,6 @@ export default async function InsightsPage() {
               name: "Insights",
               description: DESCRIPTION,
               items: [
-                ...studies.map((study) => ({
-                  type: "CreativeWork" as const,
-                  path: `/insights/${study.slug}`,
-                  name: study.title,
-                })),
                 ...reports.slice(0, 4).map((report) => ({
                   type: "Report" as const,
                   path: `/insights/reports/${report.slug}`,
