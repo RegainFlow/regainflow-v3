@@ -11,7 +11,7 @@ export default function CapabilityLayers() {
           <div className="col-span-full lg:col-span-7">
             <p className="rf-eyebrow">What we engineer</p>
             <h2 className="rf-h2 mt-5">
-              The layers that make AI useful in production.
+              What fits inside your existing systems?
             </h2>
           </div>
         </div>

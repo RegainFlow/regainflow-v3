@@ -100,6 +100,13 @@ function build(
   // in the navigation. An assistant asked "does RegainFlow work with water
   // utilities" has to reach an answer that names the sector, and the services
   // section above is deliberately sector-neutral.
+  lines.push("## More ways to explore the work");
+  lines.push(`[Free workflow calculator and review](${SITE_URL}/assessment)`);
+  lines.push(`[Engineering notes including prior roles and practice cases](${SITE_URL}/work)`);
+  lines.push(`[Partner comparison guides](${SITE_URL}/compare)`);
+  lines.push(`[awebound online store launch](${SITE_URL}/insights/case-studies/awebound)`);
+  lines.push(`[Tattoo studio prototype, no live integration](${SITE_URL}/insights/studio-prototype)`);
+  lines.push("");
   lines.push("## Industries");
   lines.push(`[${SITE_URL}/industries]`);
   lines.push("");
@@ -144,7 +151,7 @@ function build(
   lines.push("");
 
   lines.push("## The free assessment");
-  lines.push(`[${SITE_URL}/services#assessment]`);
+  lines.push(`[${SITE_URL}/assessment]`);
   lines.push("");
   lines.push(
     `A real mini-engagement, not a free first conversation. ${ASSESSMENT_PROOF.map((item) => `${item.label}: ${item.value}`).join(". ")}.`
@@ -296,7 +303,7 @@ function build(
   lines.push("");
   lines.push(`- [Home](${SITE_URL}/): positioning, the production gap, proof.`);
   lines.push(
-    `- [Services](${SITE_URL}/services): Discover, Implement, Scale, capability layers, engagement path, free assessment.`
+    `- [Services](${SITE_URL}/services): Discover, Build, Implement, Handoff, capability layers and engagement options.`
   );
   lines.push(
     `- [Industries](${SITE_URL}/industries): the sectors we sell into, and the case studies behind each.`
@@ -307,7 +314,7 @@ function build(
     );
   }
   lines.push(
-    `- [Insights](${SITE_URL}/insights): selected enterprise AI and platform experience.`
+    `- [Insights](${SITE_URL}/insights): interactive engineering lessons, project notes, research and published case studies.`
   );
   for (const study of caseStudies) {
     lines.push(`  - [${study.title}](${SITE_URL}/insights/${study.slug})`);

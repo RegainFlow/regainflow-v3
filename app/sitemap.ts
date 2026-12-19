@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { comparisons } from "@/lib/content/comparisons";
 import { getPosts } from "@/lib/blog.server";
 import { BLOG_TOPICS } from "@/lib/content/blog-topics";
 import { TEAM } from "@/lib/content/company";
@@ -11,6 +12,12 @@ import { GOV_SITE_URL, SITE_URL } from "@/lib/site";
 const PRIORITY: Record<string, number> = {
   "/": 1,
   "/services": 0.8,
+  "/work": 0.8,
+  "/insights/case-studies/awebound": 0.7,
+  "/insights/studio-prototype": 0.7,
+  "/assessment": 0.9,
+  "/compare": 0.7,
+  ...Object.fromEntries(comparisons.map(c => [`/compare/${c.slug}`, 0.6])),
   // Level with `/services`. An inbound search from this audience is far more
   // likely to name a sector than a service — "AI for county government" rather
   // than "AI implementation" — so the industry hub is a landing route, not a

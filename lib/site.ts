@@ -129,9 +129,9 @@ export const FOUNDED = "2025-01";
  * it, which turned the term into "ai engineering" and left one of them reading
  * "a ai". Render this constant as written; the eyebrow's own CSS handles caps.
  */
-export const POSITIONING = "AI engineering partner";
+export const POSITIONING = "Software & AI engineering";
 
-export const TAGLINE = "AI for critical operations.";
+export const TAGLINE = "We fix the work your team holds together by hand.";
 
 export const AUDIENCE =
   "Our main focus is manufacturing, especially aerospace and industrial gas turbines. We also build tools for healthcare teams, franchise operators, distributors, public agencies and energy producers.";
@@ -179,24 +179,30 @@ export const NAV: NavGroup[] = [
         index: "01",
         label: "Discover",
         href: "/services#discover",
-        hint: "Find the work worth automating",
+        hint: "Trace a case and measure the delay",
       },
       {
         index: "02",
-        label: "Implement",
-        href: "/services#implement",
-        hint: "Connect your data and test the workflow",
+        label: "Build",
+        href: "/services#build",
+        hint: "Connect the records and test the fix",
       },
       {
         index: "03",
-        label: "Scale",
+        label: "Implement",
+        href: "/services#implement",
+        hint: "Roll out the change with your team",
+      },
+      {
+        index: "04",
+        label: "Handoff",
         href: "/services#scale",
-        hint: "Monitor performance and train your team",
+        hint: "Verify the result and transfer ownership",
       },
       {
         label: "Free assessment",
-        href: "/services#assessment",
-        hint: "Get a written plan",
+        href: "/assessment",
+        hint: "Estimate time lost and get a written plan",
         secondary: true,
       },
     ],
@@ -228,6 +234,16 @@ export const NAV: NavGroup[] = [
         label: "Case studies",
         href: "/insights/case-studies",
         hint: "What we built and how we tested it",
+      },
+      {
+        label: "Project notes",
+        href: "/work",
+        hint: "Inside the engineers’ work",
+      },
+      {
+        label: "Comparisons",
+        href: "/compare",
+        hint: "RegainFlow, Cyient and Quest Global",
       },
       {
         label: "Reports",
@@ -291,6 +307,9 @@ export const ROUTES = [
   "/",
   "/services",
   "/industries",
+  "/work",
+  "/assessment",
+  "/compare",
   "/insights",
   "/insights/case-studies",
   "/insights/reports",

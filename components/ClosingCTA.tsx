@@ -35,15 +35,15 @@ export default function ClosingCTA({
           is it the main event. */}
       <div className="rf-shell rf-grid gap-y-12 rf-band">
         <div className="col-span-full lg:col-span-7">
-          <p className="rf-eyebrow">Start with the opportunity</p>
+          <p className="rf-eyebrow">Free assessment</p>
 
           <h2 className="rf-h2 mt-5">
-            {override?.heading ?? "Bring us the opportunity."}
+            {override?.heading ?? "Where did your team lose time this week?"}
           </h2>
 
           <p className="rf-lead mt-6 max-w-[50ch]">
             {override?.body ??
-              "We’ll help determine whether it is worth funding and what it will take."}
+              "Bring one example. We’ll tell you what we’d change first and put the recommendation in writing."}
           </p>
 
           {/* Both routes, ranked. Booking is still the primary conversion; the

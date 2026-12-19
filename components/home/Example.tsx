@@ -33,16 +33,28 @@ const samples: Record<Market, Sample[]> = {
     },
   ],
   healthcare: [{
+    record: "Claim · CL-208", question: "Does the authorization cover this visit?",
+    source: "Authorization and claim log", answer: "The authorization ends [April 2]. The visit is dated [April 3]. Flag the mismatch for billing review.",
+    quote: "Authorization through [April 2]. Claim CL-208, date of service [April 3].",
+  }, {
     record: "Referral · IN-182", question: "Which document is missing?",
     source: "Intake checklist IN-182", answer: "The office has the [referral form]. The [authorization letter] is still missing.",
     quote: "Received [referral form] on Monday. Waiting for the referring office to upload the [authorization letter].",
   }],
   franchises: [{
+    record: "Custom order · 48 shirts", question: "Does the revised quote include all the work?",
+    source: "Customer change and estimate", answer: "The buyer requested [two print locations]. The estimate includes [front only]. Revise the quote before sending it.",
+    quote: "Email amendment, 48 shirts, [two print locations]. Last estimate, 48 shirts, [front only].",
+  }, {
     record: "Store 28 · Northeast", question: "When does this promotion end at Store 28?",
     source: "Regional bulletin 16, section 2", answer: "Stores in the [Northeast] can run the promotion through [May 31].",
     quote: "National offer closes May 17. Extension for [Northeast] locations only, through [May 31].",
   }],
   distribution: [{
+    record: "Rebate · RB-501", question: "Did the full rebate come through?",
+    source: "Claim and supplier credit", answer: "The claim was [$940]. The posted credit was [$810]. Reconcile the $130 difference before closing the claim.",
+    quote: "Claim submitted [$940]. Credit memo CM-45, posted [$810].",
+  }, {
     record: "Order · PO-033", question: "Does the draft match the order?",
     source: "Purchase order and item master", answer: "The buyer ordered [12 cases] at [6 units per case]. The draft lists only [12 units]. Check the quantity before release.",
     quote: "Customer line 4, [12 cases]. Catalog pack size, [6 units per case]. Draft order line 4, [12 units].",

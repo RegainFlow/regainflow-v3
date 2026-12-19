@@ -146,7 +146,7 @@ export default function ContactForm({ source }: Props) {
             maxLength={LIMITS.message}
             rows={6}
             className="rf-textarea"
-            placeholder="The problem, roughly where it stands, and any timeline you are working to."
+            placeholder="For example, our team opens three systems to verify every repair. Each check takes about 20 minutes."
             value={message}
             onChange={(event) => setMessage(event.target.value)}
             aria-invalid={errors.message ? true : undefined}

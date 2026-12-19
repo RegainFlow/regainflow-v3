@@ -19,7 +19,7 @@ export default function PageHeader({
   open?: boolean;
 }) {
   return (
-    <section className={open ? "rf-section rf-section-open" : "rf-section"}>
+    <section className={open ? "rf-opening rf-section rf-section-open" : "rf-opening rf-section"}>
       <div className="rf-shell rf-grid gap-y-6 py-12 md:py-16 lg:py-20">
         <div className="col-span-full lg:col-span-7">
           <p className="rf-eyebrow">{eyebrow}</p>

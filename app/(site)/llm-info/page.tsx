@@ -91,13 +91,9 @@ export default async function LlmInfoPage() {
                   definition has to survive being lifted out of the page alone. */}
               <h2 className="rf-h2 mt-5">{MISSION}</h2>
               <p className="rf-body mt-6 max-w-[56ch]">
-                {SITE_NAME} is an {POSITIONING} that takes AI work from
-                opportunity through to a running production system. The
-                engagement runs in three stages —{" "}
-                {STAGES.map((stage) => stage.name).join(", ")} — covering
-                portfolio direction, production engineering, and the operating
-                layer that keeps a system dependable once it carries real load.{" "}
-                {TAGLINE}
+                {SITE_NAME} is a US-based software and AI engineering firm. {TAGLINE}{" "}
+                The four stages are {STAGES.map(stage => stage.name).join(", ")}.
+                We agree on a baseline and test the result with the people who do the work.
               </p>
               <p className="rf-body mt-4 max-w-[56ch]">{VISION}</p>
             </div>
@@ -122,7 +118,7 @@ export default async function LlmInfoPage() {
           <div className="col-span-full lg:col-span-5">
             <p className="rf-eyebrow">Who it works with</p>
             <h2 className="rf-h2 mt-5">
-              Complex environments, not clean ones.
+              Who we work with.
             </h2>
           </div>
 
@@ -227,7 +223,7 @@ export default async function LlmInfoPage() {
         <div className="rf-shell py-14 md:py-18">
           <p className="rf-eyebrow">Services</p>
           <h2 className="rf-h2 mt-5 max-w-[24ch]">
-            Three stages, each with a defined outcome.
+            Four stages, each with a defined outcome.
           </h2>
 
           <ol className="mt-10 border-t border-rf-hairline">
@@ -300,7 +296,7 @@ export default async function LlmInfoPage() {
           <div className="rf-grid gap-y-10">
             <div className="col-span-full lg:col-span-5">
               <p className="rf-eyebrow">How an engagement runs</p>
-              <h2 className="rf-h2 mt-5">It starts free, and it can end.</h2>
+              <h2 className="rf-h2 mt-5">How engagements work.</h2>
               <p className="rf-body mt-6 max-w-[46ch]">
                 Scope, price, and success measures belong to a specific
                 engagement and are agreed there. What is fixed is the shape.

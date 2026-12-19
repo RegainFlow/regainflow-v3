@@ -2,6 +2,8 @@
 
 ## Commercial site
 
+See [the website plan and page inventory](WEBSITE.md) for the current commercial routes. The diagram and positioning sections below also document earlier layouts retained in the shared system.
+
 Use `app/(site)/marketing.css` and `components/home` for the commercial layout and homepage.
 The `.marketing` wrapper scopes the near-black canvas, Geist type and pill controls to this route group.
 The government site and shared publishing tools retain the base system below.
@@ -37,9 +39,9 @@ are **not defined**, and are listed as gaps at the end rather than invented here
 |---|---|
 | **Name** | RegainFlow |
 | **Category** | AI engineering partner |
-| **Tagline** | AI for critical operations. |
+| **Tagline** | We fix the work your team holds together by hand. |
 | **Audience** | Our main focus is manufacturing, especially aerospace and industrial gas turbines. We also build tools for healthcare teams, franchise operators, distributors, public agencies and energy producers. |
-| **Mission** | Give people the evidence they need to make the next decision. |
+| **Mission** | Give the people doing the work a direct line to the engineers who can fix it. |
 
 Source of truth: `lib/site.ts` and `lib/content/company.ts`. These are constants, not prose —
 import them, never retype them. `app/llms.txt/route.ts` generates from the same modules, so

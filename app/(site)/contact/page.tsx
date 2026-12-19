@@ -13,7 +13,7 @@ import {
 } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Contact us about an AI project",
+  title: "Talk to an engineer",
   description:
     "Tell RegainFlow what you are trying to move into production. We reply to everything, usually within one business day, or you can book a call directly.",
   path: "/contact",
@@ -36,8 +36,8 @@ export default function ContactPage() {
     <>
       <PageHeader
         eyebrow="Contact"
-        title="Bring us your ambitions."
-        lead="We will help you clarify where to focus, what it will take, and whether RegainFlow is the right partner for it."
+        title="What held up the last case?"
+        lead="Tell us where work stopped, who stepped in and how often it happens. Leave out patient information, customer records and confidential files."
       />
 
       <section className="rf-section">
@@ -49,10 +49,10 @@ export default function ContactPage() {
           <div className="col-span-full lg:col-span-4 lg:col-start-9">
             <p className="rf-eyebrow">Or skip the form</p>
             <h2 className="rf-h3 mt-5 max-w-[24ch]">
-              Put thirty minutes on the calendar instead.
+              Book 30 minutes with us.
             </h2>
             <p className="rf-body mt-4 max-w-[38ch]">
-              Same conversation, sooner. No preparation needed on your side.
+              Walk through one example with a founder. No slides or documents needed.
             </p>
 
             <div className="mt-7">

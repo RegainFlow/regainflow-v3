@@ -91,20 +91,20 @@ export const INDUSTRY_GROUPS: IndustryGroup[] = [
   },
   {
     ...markets.healthcare,
-    metaTitle: "AI for healthcare administration and referral intake",
+    metaTitle: "Healthcare automation for denials and referrals",
     metaDescription:
-      "Connect referrals, intake documents and authorization requests so healthcare staff can spot missing paperwork before patients have to call back.",
+      "Link denials to authorization records and referral documents, flag missing paperwork and help billing teams follow a claim through resubmission.",
     answer:
-      "RegainFlow builds intake tools that help healthcare staff check referral packets, find missing documents and route follow-up work.",
+      "We bring the denial, authorization and referral into one review so billing staff can see what’s missing and who can fix it.",
     lead:
-      "A referral arrives by fax. The authorization comes two days later through a portal. The patient calls before anyone has put the two together. The work starts with matching those records for staff review.",
+      "A payer says an authorization is missing. The referral team has it in a different portal. We connect the two records and route uncertain matches to staff before anyone resubmits the claim.",
     industries: [
       { name: "Specialty practices", detail: "Track referrals and missing paperwork." },
       { name: "Outpatient networks", detail: "Coordinate intake across locations." },
       { name: "Revenue cycle teams", detail: "Reconcile requests with payer correspondence." },
     ],
     stalls: [
-      { icon: "fileSearch", text: "Two offices work the same referral because each received a different attachment." },
+      { icon: "fileSearch", text: "A biller spends half an hour reconstructing a denial from portal messages and notes." },
       { icon: "compare", text: "A scheduler has to open several portals to find one authorization status." },
       { icon: "clock", text: "A missing order comes to light when the patient calls to book." },
       { icon: "handoff", text: "A payer requests more information, but nobody owns the follow-up." },
@@ -117,67 +117,67 @@ export const INDUSTRY_GROUPS: IndustryGroup[] = [
     ],
     proof: [],
     assessmentHook:
-      "Walk us through a referral using a blank form. Please leave patient information out of the conversation.",
+      "Bring a sample denial or a blank referral form. Leave patient information out of the conversation.",
   },
   {
     ...markets.franchises,
-    metaTitle: "AI for franchise support and multi-location operations",
+    metaTitle: "Custom quotes and operations for franchise networks",
     metaDescription:
-      "Help franchise operators find current standards, route store issues and see recurring support requests across locations without losing local exceptions.",
+      "Help franchisees quote custom jobs, apply current pricing and route exceptions to an owner while keeping each store’s rules and records separate.",
     answer:
-      "RegainFlow builds tools that help franchisees find the right operating procedure for their location and get unresolved issues to the right person.",
+      "We connect the order, pricing rules and store exceptions so staff can quote a custom job while the customer is still there.",
     lead:
-      "A store manager asks whether a promotion applies at their location. The answer depends on the market, the date and a change sent out last week. We put that context next to the question.",
+      "A buyer changes the shirt count and asks for a second print location. Staff copy the details from an email and rebuild the estimate. We keep the changes together and flag the price breaks that need a second look.",
     industries: [
       { name: "Franchisors", detail: "Publish operating standards and handle exceptions." },
       { name: "Multi-unit operators", detail: "Track recurring issues across locations." },
       { name: "Field support", detail: "Route requests with location and equipment details attached." },
     ],
     stalls: [
-      { icon: "fileSearch", text: "A new manager finds last year’s handbook first." },
+      { icon: "fileSearch", text: "A change to a custom order means retyping every line of an estimate." },
       { icon: "compare", text: "A franchisee has to repeat the store number and issue every time a ticket changes hands." },
       { icon: "clock", text: "Support answers the same question for a dozen locations without seeing the pattern." },
       { icon: "handoff", text: "A temporary regional exception stays in circulation after it expires." },
     ],
     installs: [
-      { layer: "L1", detail: "Find the applicable procedure by market and effective date. Cite the section the manager can check." },
+      { layer: "L1", detail: "Read a custom order and identify the price list, quantity breaks and local exceptions." },
       { layer: "L2", detail: "Connect the location directory, operating manuals and support history without mixing franchisees’ private records." },
       { layer: "L3", detail: "Hand unresolved questions to field support with the location, source material and prior replies attached." },
       { layer: "L4", detail: "Track repeat requests and unanswered questions so the operations team knows which procedure to revise." },
     ],
     proof: [],
     assessmentHook:
-      "Bring a question your field team answers every week. We’ll trace how the answer changes across locations.",
+      "Bring a sample custom quote. We’ll trace what happens when the customer changes the quantity.",
   },
   {
     ...markets.distribution,
-    metaTitle: "AI for distribution, order entry and fulfillment",
+    metaTitle: "Distribution software for supplier rebates and orders",
     metaDescription:
-      "Turn purchase orders into reviewable order drafts, match customer part numbers to your catalog and flag fulfillment exceptions before the pick ticket.",
+      "Match supplier programs to invoices and credit memos, reconcile pack sizes and flag order exceptions while your distribution team can still correct them.",
     answer:
-      "RegainFlow connects incoming orders to your catalog, inventory and warehouse records so staff can resolve exceptions before a shipment leaves.",
+      "We match supplier terms to order lines, shipments and invoices so your team can document each claim and check the credit that arrives.",
     lead:
-      "A customer orders twelve cases. Your catalog lists individual units, and the purchase order uses the customer’s own item code. We flag that mismatch while the order is still a draft.",
+      "A distributor buys in cases, sells in units and gets a rebate on eligible shipments. One item appears under three codes. We reconcile the units and preserve the invoice line that supports each claim.",
     industries: [
       { name: "Industrial distributors", detail: "Match buyer codes to internal SKUs and units." },
       { name: "Wholesale operations", detail: "Check contract pricing and availability." },
       { name: "Warehouse teams", detail: "Reconcile pick tickets, shipment records and returns." },
     ],
     stalls: [
-      { icon: "fileSearch", text: "Order entry retypes line items from PDFs into the ERP." },
+      { icon: "fileSearch", text: "A buyer rebuilds a rebate claim from invoices every quarter." },
       { icon: "compare", text: "A buyer’s part number matches two active SKUs." },
       { icon: "clock", text: "An order promises stock that another location has already allocated." },
       { icon: "handoff", text: "A short shipment turns into a search through delivery receipts and emails." },
     ],
     installs: [
-      { layer: "L1", detail: "Read line items and suggest catalog matches with the original order next to each one." },
+      { layer: "L1", detail: "Read supplier terms and suggest eligible invoice lines with the source document attached." },
       { layer: "L2", detail: "Tie customer aliases and pack sizes to ERP items, warehouse availability and account terms." },
       { layer: "L3", detail: "Send uncertain units, pricing differences and substitutions to the order desk before posting." },
       { layer: "L4", detail: "Record approvals and compare drafts with the orders staff actually released to catch repeat errors." },
     ],
     proof: [],
     assessmentHook:
-      "Choose a purchase order that needed a second pass. We’ll trace the mismatch from the inbox to the pick ticket.",
+      "Choose one supplier claim. We’ll trace a line from the original order through to the credit memo.",
   },
   {
     ...markets.agencies,

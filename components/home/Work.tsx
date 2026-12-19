@@ -66,7 +66,10 @@ export default function Work({ entries }: { entries: Entry[] }) {
             );
           })}
         </div>
-        <Link href="/insights/case-studies" className="flow-link flow-all">All case studies</Link>
+        <div className="flow-actions">
+          <Link href="/insights/case-studies" className="flow-link">All case studies</Link>
+          <Link href="/work" className="flow-link">Engineering project notes</Link>
+        </div>
       </div>
     </section>
   );

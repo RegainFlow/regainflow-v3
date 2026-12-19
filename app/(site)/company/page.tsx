@@ -39,7 +39,7 @@ import {
 export const metadata: Metadata = pageMetadata({
   title: "About the company and its founders",
   description:
-    "RegainFlow is an AI engineering and transformation partner based in Orlando, Florida. Who we are, what we believe about AI in production, and how to reach us.",
+    "Meet RegainFlow’s founders in Orlando, Florida. See how we scope, build and measure improvements alongside the people who run your operation.",
   path: "/company",
 });
 
@@ -64,7 +64,7 @@ export default function CompanyPage() {
     <>
       <PageHeader
         eyebrow="Company"
-        title="Meet the engineers behind RegainFlow."
+        title="Why we started RegainFlow."
         lead={MISSION_DETAIL}
       />
 
@@ -88,11 +88,10 @@ export default function CompanyPage() {
           <div className="mt-14 border-t border-rf-hairline pt-10">
             <p className="rf-eyebrow">Founders</p>
             <h2 className="rf-h2 mt-5 max-w-[26ch]">
-              Two operators, both still in the code.
+              The founders still write the code.
             </h2>
             <p className="rf-body mt-5 max-w-[54ch]">
-              There is no bench behind us. The people described here are the
-              people who show up.
+              Leonardo and William work directly with the people who know the process. Meet the engineers responsible for the build.
             </p>
           </div>
 
@@ -387,10 +386,9 @@ export default function CompanyPage() {
         <div className="rf-shell rf-grid gap-y-10 py-14 md:py-20">
           <div className="col-span-full lg:col-span-6">
             <p className="rf-eyebrow">Contact</p>
-            <h2 className="rf-h2 mt-5">Bring us your ambitions.</h2>
+            <h2 className="rf-h2 mt-5">Show us where work stops.</h2>
             <p className="rf-lead mt-6 max-w-[46ch]">
-              We will help you clarify where to focus, what it will take, and
-              whether RegainFlow is the right partner for it.
+              Tell us about the last case, who stepped in and what it cost. We’ll tell you where we would start.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">

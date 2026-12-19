@@ -10,7 +10,7 @@ import Example from "./Example";
 export function IndustryIndex({ standalone = false }: { standalone?: boolean }) {
   return (
     <section className="flow-wrap flow-segment flow-industries" aria-labelledby="industry-title">
-      <h2 id="industry-title" className="flow-title">{standalone ? "Explore a workflow" : "Industries"}<span>.</span></h2>
+      <h2 id="industry-title" className="flow-title">{standalone ? "Try a sample case" : "Where work stalls"}<span>.</span></h2>
       <ul>
         {marketList.map(({ slug, name, hint }) => (
           <li key={slug}>
@@ -33,9 +33,9 @@ export function Approach() {
       <div className="flow-wrap flow-segment">
         <div>
           <p className="flow-kicker">Services</p>
-          <h2 className="flow-title">From first case<br />to handoff<span>.</span></h2>
-          <p className="flow-copy">The engineers who scope your project stay through deployment. We work in your repositories and teach your team to run what we ship.</p>
-          <Link href="/company#about" className="flow-link">Meet the team</Link>
+          <h2 className="flow-title">One team, from<br />case to handoff<span>.</span></h2>
+          <p className="flow-copy">If a change to an approval rule solves it, we’ll tell you. If it takes software, the engineers who found the problem build it and prove it works with your team.</p>
+          <Link href="/services" className="flow-link">Follow an inspection case</Link>
         </div>
         <div className="flow-steps">
           {STAGES.map(stage => (
@@ -56,13 +56,13 @@ export function Assessment({ industry = false }: { industry?: boolean } = {}) {
     <section id="assessment" className="flow-assessment">
       <div className="flow-wrap flow-segment">
         <h2 className="flow-title">Where does work<br />slow down?</h2>
-        <p className="flow-copy">Bring one workflow to a free assessment. You’ll get a written report on what’s causing delays, what a fix would take and where to start.</p>
+        <p className="flow-copy">Get an engineer’s written assessment of one workflow, free. Start with a cost estimate or book a conversation. Keep the report whether or not you hire us.</p>
         <div className="flow-actions">
           <a className="flow-pill flow-light" href={FREE_ASSESSMENT_HREF}
             data-rf-event={RF_EVENTS.bookingClicked} data-rf-location={industry ? "industry_assessment" : "home_assessment"}>
             <CalendarCheck size={19} aria-hidden />Book a free assessment
           </a>
-          <Link className="flow-link" href="/services#assessment">How it works</Link>
+          <Link className="flow-link" href="/assessment">Estimate the cost</Link>
         </div>
       </div>
     </section>

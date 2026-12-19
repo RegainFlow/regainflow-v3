@@ -7,7 +7,8 @@ import CaseStudyCard from "@/components/CaseStudyCard";
 import DitherReveal from "@/components/DitherReveal";
 import GovCallout from "@/components/GovCallout";
 import Icon from "@/components/Icon";
-import PageHeader from "@/components/PageHeader";
+import Viewer from "@/components/industry/Viewer";
+import { equipment } from "@/lib/content/equipment";
 import { getCaseStudies } from "@/lib/case-studies.server";
 import { studiesForIndustry } from "@/lib/content/case-studies";
 import { INDUSTRY_GROUPS, groupBySlug } from "@/lib/content/industries";
@@ -75,6 +76,7 @@ export default async function IndustryPage({
   // that stays in the repository, because it is an editorial call. Everything
   // else on the page is every published study whose `industries` names this
   // group, which is what lets a study publish onto this page without a commit.
+  const scene = equipment[group.slug];
   const studies = studiesForIndustry(group, await getCaseStudies());
   const layers = LAYERS.map((layer) => ({
     ...layer,
@@ -87,27 +89,30 @@ export default async function IndustryPage({
 
   return (
     <>
-      {/* The plain answer first, then the sector's own problem. */}
-      <PageHeader
-        eyebrow="Industries"
-        title={group.name}
-        lead={group.answer}
-        meta={<p className="rf-body mt-5 max-w-[52ch]">{group.lead}</p>}
-      />
-
-      <section className="rf-section">
-        <div className="rf-shell py-12 md:py-16">
-          <p className="rf-utility">Areas of focus</p>
-          {/* `.rf-mech` styles its direct `span` children, the same way it does
-              on the capability lists, so this stays a `p` rather than a `ul`. */}
-          <p className="rf-mech mt-4">
-            {group.industries.map((industry) => (
-              <span key={industry.name}>{industry.name}</span>
-            ))}
-          </p>
+      <header className="flow-wrap rf-entry">
+        <div>
+          <Link href="/industries" className="flow-kicker">{group.name}</Link>
+          <h1>{scene.question}</h1>
+          <p className="flow-copy">{group.answer}</p>
+          <div className="flow-actions">
+            <Link className="flow-pill flow-primary" href="/assessment">Get a free assessment</Link>
+            <Link className="flow-link" href={`/work#${scene.example}`}>Explore the work</Link>
+          </div>
         </div>
+        <Viewer key={scene.kind} kind={scene.kind} label={scene.label}/>
+      </header>
+      <section className="flow-wrap rf-split rf-baseline">
+        <p>{group.lead}</p>
+        <div><h2>What we’d measure</h2><p className="flow-copy">{scene.measure}</p></div>
       </section>
+      <div className="flow-wrap rf-focus">
+        {group.industries.map(industry => <p key={industry.name}><strong>{industry.name}</strong>{industry.detail}</p>)}
+      </div>
 
+      {group.slug === "franchises" && <div className="rf-crosslinks flow-wrap">
+        <Link href="/insights/case-studies/awebound" className="flow-link">The awebound store launch</Link>
+        <Link href="/insights/studio-prototype" className="flow-link">Five-artist booking prototype</Link>
+      </div>}
       <section className="rf-section bg-rf-navy">
         <div className="rf-shell py-14 md:py-18 lg:py-22">
           <div className="rf-grid gap-y-6">

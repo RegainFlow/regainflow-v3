@@ -22,7 +22,7 @@ export default async function IndustriesPage() {
       <PageHeader
         eyebrow="Industries"
         title="What’s holding up the next job?"
-        lead="An engine is waiting on a repair decision. A referral is waiting on a fax. We start with the record someone needs to move the work forward."
+        lead="An engine is waiting for a repair decision. A claim comes back denied. A store has to redo a quote. Pick a workflow to explore the records and the decision behind it."
       />
       <IndustryIndex standalone />
       <div className="rf-shell flex flex-wrap gap-6 pb-12">

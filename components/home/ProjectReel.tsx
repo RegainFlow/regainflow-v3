@@ -6,9 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import Wordmark from "@/components/brand/Wordmark";
 
 const scenes = [
-  ["glass.webp", "RegainFlow", "AI for critical operations."],
+  ["glass.webp", "RegainFlow", "What happens when the person who knows is out?"],
   ["rotor.svg", "Manufacturing", "Which part did the inspector measure?"],
-  ["rotor.svg", "Aerospace", "Keep the measurement with the part number and drawing revision."],
+  ["rotor.svg", "Aerospace", "Keep the measurement with its part number. Test the answer against the inspection report."],
   ["orders.svg", "Public safety", "Six deputies. 98 questions. Each answer cites an order."],
   ["network.svg", "Energy", "Search agency records inside the agency network."],
   ["glass.webp", "RegainFlow", "Bring us the case that took too long."],

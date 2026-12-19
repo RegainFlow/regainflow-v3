@@ -32,17 +32,17 @@ export const FAQ: FaqItem[] = [
   {
     question: "How does an engagement start?",
     answer:
-      "With a free assessment, which is a real mini-engagement rather than a free first conversation. It runs in four phases: an initial qualification and discovery call, a deeper working assessment, a short written opportunity report, and a focused follow-up audit or scoping session if one is needed to validate the recommendation. The 30-minute call is qualification, not the assessment itself. There is no cost and no obligation, and the report is yours to keep and act on, with or without us.",
+      "Start with a 30-minute conversation about one case. We then review the workflow, give you a written recommendation and include a focused follow-up if it would change the decision.",
   },
   {
     question: "What does it cost to start?",
     answer:
-      "Nothing. The assessment is free through the written opportunity report, and through a focused follow-up session where one is needed to validate the recommendation. It carries no obligation and involves no sales decks. Scope, price, and success measures belong to a specific engagement and are agreed there — quoting them before we have seen the problem would be promising something we cannot yet know.",
+      "The assessment and report are free. You can use the recommendation yourself. If you want us to investigate further or implement it, we agree on scope, price and a test before that work starts.",
   },
   {
     question: "How is RegainFlow different from a typical AI consultancy?",
     answer:
-      "The same senior operators assess the portfolio, write the code, and run it in production — there is no handoff between the person who promised the work and the person who owes it. The focus is deliberately on the layer most AI work skips: retrieval, data quality, evaluation, observability, and cost control, which is what separates a demo from a system your business runs on Monday.",
+      "The engineers who trace the delay with your team also build the fix and measure the result. If the issue is an unclear approval rule, we’ll say so before recommending software.",
   },
   {
     question: "Can our team take over the system afterwards?",

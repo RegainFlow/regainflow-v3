@@ -9,10 +9,10 @@ import type { IconName } from "@/components/Icon";
  */
 
 export const MISSION =
-  "Give people the evidence they need to make the next decision.";
+  "Give the people doing the work a direct line to the engineers who can fix it.";
 
 export const MISSION_DETAIL =
-  "We work with the people who inspect parts, process referrals, run locations and fill orders. We follow a case from the first request to the final sign-off, then build software for the steps that slow them down.";
+  "We’ve spent months building exactly what someone asked for, only to see a colleague go back to a spreadsheet on Monday. We started RegainFlow so we could ask why, sit with that colleague and stay until the work actually changed.";
 
 export const VISION =
   "A team should be able to explain what its software did, correct a mistake and change the workflow without calling the people who built it.";
@@ -125,61 +125,9 @@ export const PRINCIPLES: {
   },
 ];
 
-/**
- * The manifesto. Written as commitments, because that is what they are.
- *
- * It also carries the company's core values, which are these, as stated:
- *
- * 1. Carrying our clients' values, virtues, and vision.
- * 2. Always learning and striving to innovate.
- * 3. Never exploiting a single human being — we all deserve what we are worth.
- * 4. Leading by example and paying it forward.
- *
- * They are folded into the list rather than published beside it as a second
- * panel of abstract nouns. A value that is not stated as something you would
- * refuse to do is decoration, and this site's register is a flat claim followed
- * by the reasoning that earns it. Entries 04, 06, and 07 are where the four
- * land; the delivery commitments still open and close the list.
- */
 export const MANIFESTO = [
-  {
-    claim: "A pilot is not a result.",
-    detail:
-      "Demos are cheap and plentiful. The work that matters is everything between a thing that impresses a room and a thing your business runs on Monday.",
-  },
-  {
-    claim: "The boring layer is where the value is.",
-    detail:
-      "Retrieval, data quality, evaluation, observability, cost control. The market is chasing what is entertaining. We build what holds.",
-  },
-  {
-    claim: "Senior operators, not layers.",
-    detail:
-      "The same people assess the portfolio, write the code, and run it in production. No handoff between the person who promised it and the person who owes it.",
-  },
-  {
-    claim: "We carry your values, not just your requirements.",
-    detail:
-      "A system inherits the judgment of whoever built it. We learn what your organization protects — its mission, its standards, the things it will not trade away — and build those in, rather than handing back something technically correct and culturally foreign.",
-  },
-  {
-    claim: "We measure what we claimed we would.",
-    detail:
-      "Numbers are agreed before a pilot starts, not selected after it ends. Where we cannot measure the return, we say so rather than imply one.",
-  },
-  {
-    claim: "Standing still is a decision.",
-    detail:
-      "We track where the technology is heading, not only where it is this quarter. New stacks get learned and then adopted or ruled out on evidence — so what we recommend is what the problem needs, not the last thing we happened to be good at.",
-  },
-  {
-    claim: "Nobody gets used.",
-    detail:
-      "Not our people, not yours, not a subcontractor two layers down. Paid what the work is worth, credited where it was earned, and taught what we know — the engineers we mentor are supposed to outgrow needing us.",
-  },
-  {
-    claim: "You should be able to leave.",
-    detail:
-      "Documentation, runbooks, and portability are built in from the start. Dependency is a failure mode, not a business model.",
-  },
+  { claim: "Walk through the last case.", detail: "Start with the person everyone calls when work stops. Ask them to show the exception that the procedure leaves out." },
+  { claim: "Say when a smaller fix will do.", detail: "If an approval needs an owner, assigning one may solve the problem. We’ll tell you before we quote a build." },
+  { claim: "Agree on the test first.", detail: "Write down today’s delay, what counts as an error and who will judge the change. Run the same test after rollout." },
+  { claim: "Leave the controls with your team.", detail: "We document the decisions, walk through recovery and let your team run a release. You decide how much support to keep." },
 ];

@@ -51,6 +51,9 @@ export default async function CaseStudiesPage() {
         lead="Work we delivered. Each one says what the problem was, what we owned, what we built, and what it produced."
       />
 
+      <div className="flow-wrap rf-playbook rf-feature-link">
+        <Link href="/insights/case-studies/awebound"><span>Retail · awebound</span>A store Richard can run himself.</Link>
+      </div>
       {studies.length > 0 ? (
         <section className="rf-section rf-section-open" aria-label="Case studies">
           <div className="rf-shell rf-band-tight">
@@ -69,10 +72,9 @@ export default async function CaseStudiesPage() {
         <section className="rf-section rf-section-open">
           <div className="rf-shell rf-band">
             <div className="max-w-[52ch]">
-              <h2 className="rf-h3">The first one is being written.</h2>
+              <h2 className="rf-h3">More from the engineering team.</h2>
               <p className="rf-body mt-4">
-                Nothing is published here yet. The reports and the blog are the
-                better read in the meantime.
+                Explore our research and the decisions behind our software.
               </p>
               <p className="mt-8 flex flex-wrap gap-6">
                 <Link href="/insights/reports" className="rf-nav-link">
@@ -89,6 +91,10 @@ export default async function CaseStudiesPage() {
 
       {/* The research behind the work: the reason a reader who trusts a study
           has somewhere to go next that is not the booking form. */}
+      <aside className="flow-wrap rf-crosslinks">
+        <Link href="/work" className="flow-link">Read the engineering team’s project notes</Link>
+        <Link href="/compare" className="flow-link">Compare engineering partners</Link>
+      </aside>
       <RelatedReading
         title="The research behind the work"
         items={reports.slice(0, 3).map((report) => ({ kind: "report" as const, report }))}

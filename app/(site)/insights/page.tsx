@@ -6,7 +6,7 @@ import CaseStudyCard from "@/components/CaseStudyCard";
 import ClosingCTA from "@/components/ClosingCTA";
 import DitherReveal from "@/components/DitherReveal";
 import NewsletterSignup from "@/components/NewsletterSignup";
-import PageHeader from "@/components/PageHeader";
+import InspectionLesson from "@/components/InspectionLesson";
 import Pills from "@/components/Pills";
 import ReportCard, { ReportFeatured } from "@/components/ReportCard";
 import { getPosts } from "@/lib/blog.server";
@@ -17,14 +17,14 @@ import {
   collectionJsonLd,
   pageMetadata,
   serializeJsonLd,
-} from "@/lib/seo";
+} from "@/lib/seo";
 import { RF_EVENTS } from "@/lib/analytics/events";
 
 const DESCRIPTION =
-  "Case studies, research reports and blog posts from RegainFlow's AI engineering work in government, aerospace and regulated enterprise.";
+  "Free engineering walkthroughs, field-tested checks, case studies and research from the people building software for manufacturing and other operations.";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Insights",
+  title: "Insights from our engineers",
   description: DESCRIPTION,
   path: "/insights",
   feed: true,
@@ -60,6 +60,8 @@ export default async function InsightsPage() {
   const [latestReport, ...otherReports] = reports;
 
   const sections = [
+    {label: "Hands-on lesson", href: "#lab"},
+    {label: "Project notes", href: "/work"},
     studies.length > 0 && { label: "Case studies", href: "#case-studies" },
     reports.length > 0 && { label: "Reports", href: "#reports" },
     posts.length > 0 && { label: "Blog", href: "#blog" },
@@ -67,19 +69,26 @@ export default async function InsightsPage() {
 
   return (
     <div className="rf-soft">
-      <PageHeader
-        open
-        eyebrow="RegainFlow"
-        title="Insights"
-        lead="What we have learned putting AI into production: the work itself, the research behind it, and shorter posts from the engineers."
-        meta={
-          sections.length > 1 ? (
-            <div className="mt-6">
-              <Pills label="Insights sections" items={sections} />
-            </div>
-          ) : null
-        }
-      />
+      <header className="flow-wrap rf-spread">
+        <div><p className="flow-kicker">Insights</p><h1>Notes from the engineers<span>.</span></h1></div>
+        <div>
+          <p className="flow-deck">Take a test we use, see where a system broke down or read the research behind a decision. Start with something you can try at work today.</p>
+          <div className="mt-6"><Pills label="Insights sections" items={sections} /></div>
+        </div>
+      </header>
+      <InspectionLesson />
+      <div className="flow-wrap rf-playbook">
+        <h2 className="flow-title">From the field<span>.</span></h2>
+        {[
+          ["Launch","How Richard took over his own apparel store","/insights/case-studies/awebound"],
+          ["Design study","Who gets the booking? Try the five-artist simulation","/insights/studio-prototype"],
+          ["Payroll","Why matching totals can hide two errors","/work#payroll"],
+          ["Manufacturing","How to find a part by its symptoms","/work#engineering-search"],
+          ["Retail","What changes when the customer doubles a custom order?","/work#estimates"],
+          ["Distribution","When a rebate is actually money in the bank","/work#rebates"],
+          ["Engineering partners","Which questions to ask before you sign","/compare"],
+        ].map(([tag,title,url])=><Link key={url} href={url}><span>{tag}</span>{title}</Link>)}
+      </div>
 
       {studies.length > 0 ? (
         <section

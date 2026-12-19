@@ -9,17 +9,17 @@ export const markets = {
   healthcare: {
     slug: "healthcare",
     name: "Healthcare",
-    hint: "Referrals, intake and authorizations",
+    hint: "Claim denials, referrals and authorizations",
   },
   franchises: {
     slug: "franchises",
     name: "Franchises",
-    hint: "Location support and operating standards",
+    hint: "Custom quotes, store support and standards",
   },
   distribution: {
     slug: "distribution",
     name: "Distribution",
-    hint: "Order entry, inventory and fulfillment",
+    hint: "Supplier rebates, inventory and fulfillment",
   },
   agencies: {
     slug: "federal-state-local",

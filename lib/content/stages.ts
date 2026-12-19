@@ -1,6 +1,6 @@
 import type { StageModelId } from "@/components/stage-models/StageModel";
 
-export type StageId = Extract<StageModelId, "discover" | "implement" | "scale">;
+export type StageId = Extract<StageModelId, "discover" | "build" | "implement" | "scale">;
 
 export interface Stage {
   id: StageId;
@@ -15,100 +15,60 @@ export interface Stage {
   transformation: string;
 }
 
-/**
- * The three services, shared by the home summary and the full `/services`
- * panels so the two can never drift.
- */
+// IDs double as permanent deep links. Keep #scale for existing handoff links.
 export const STAGES: Stage[] = [
   {
-    id: "discover",
-    index: "01",
-    name: "Discover",
-    promise: "Choose the first workflow",
-    summary:
-      "We trace one case from intake to resolution and measure where it waits.",
-    copy: "We sit with the people doing the work, follow a recent case and check what the systems recorded. You get a written recommendation, the data it depends on and a way to measure whether the change helps.",
-    listLabel: "Outputs",
-    items: [
-      "Workflow costs and expected savings",
-      "Readiness and operating-model audit",
-      "Use-case prioritization",
-      "Solution architecture",
-      "Delivery roadmap",
-    ],
-    transformation: "A scoped project and a baseline",
+    id: "discover", index: "01", name: "Discover",
+    promise: "Where did the repair lose a day?",
+    summary: "Trace the last delay with the person who resolved it.",
+    copy: "A part is waiting for review. The inspector has a serial number, a scanned table and two drawing revisions. We follow the search, including the call to the one person who knows which revision applies.",
+    listLabel: "What we agree on",
+    items: ["Time to a verified answer today", "Which errors require a stop", "Who can accept the result"],
+    transformation: "A baseline and a test your team trusts",
   },
   {
-    id: "implement",
-    index: "02",
-    name: "Implement",
-    promise: "Build and test the workflow",
-    summary:
-      "We connect the records, build the interface and test it against cases your staff has already resolved.",
-    copy: "We build in your environment, connect the tools your staff use and run past cases through the new workflow. Your reviewers check the results and decide what needs a human decision before rollout.",
-    listLabel: "Capabilities",
-    items: [
-      "GenAI and ML engineering",
-      "Data and knowledge engineering",
-      "Full-stack product and workflow engineering",
-      "API and enterprise integration",
-      "Cloud and platform engineering",
-      "Evaluation, testing, and production deployment",
-    ],
-    transformation: "Software running in your environment",
+    id: "build", index: "02", name: "Build",
+    promise: "Keep the reading with the part.",
+    summary: "Connect the records and run the first version against known answers.",
+    copy: "We link the part number, drawing revision and measurement to the same row of the source table. Then we try the cases that fooled the old search, including parts with nearly identical identifiers.",
+    listLabel: "What we build",
+    items: ["Connections to the existing records", "A view of the original table beside the finding", "Repeatable checks using reviewed cases"],
+    transformation: "A working fix tested on past cases",
   },
   {
-    id: "scale",
-    index: "03",
-    name: "Scale",
-    promise: "Operate and hand off",
-    summary:
-      "Your team learns to monitor results, handle failures and make the next change.",
-    copy: "We track accuracy, usage and cost once the system is live. Your engineers work through releases, failed imports and recovery with us. You choose when to take over.",
-    listLabel: "Capabilities",
-    items: [
-      "Evaluation and quality systems",
-      "Observability and operational visibility",
-      "MLOps and LLMOps",
-      "Inference performance and cost controls",
-      "Security and governance",
-      "Model and vendor portability",
-      "Managed operation, knowledge transfer, or structured handoff",
-    ],
-    transformation: "Operations your team can take over",
+    id: "implement", index: "03", name: "Implement",
+    promise: "What if the revisions disagree?",
+    summary: "Put the fix in the tools your staff use and route exceptions to a reviewer.",
+    copy: "A conflicting revision should stop the handoff. We put both records in the reviewer’s queue and keep the decision with engineering. Your operators try the new path alongside the current one before switching over.",
+    listLabel: "What goes live",
+    items: ["Access rules for each role", "Exception routing with a named owner", "A rollout and rollback plan"],
+    transformation: "A workflow running in your environment",
+  },
+  {
+    id: "scale", index: "04", name: "Handoff",
+    promise: "Can your team repeat the test?",
+    summary: "Measure the change, train the next owner and agree on support.",
+    copy: "We compare similar cases before and after rollout. How long did verification take? How often did a reviewer correct the result? Your team runs the same checks after a software change and knows what to do if accuracy slips.",
+    listLabel: "What stays with you",
+    items: ["Before-and-after results and remaining errors", "Test cases and operating instructions", "A trained owner and an optional support plan"],
+    transformation: "A result your team can check independently",
   },
 ];
 
-/**
- * The shape of the commitment, and deliberately only the shape. Scope, price,
- * and success measures belong to a specific engagement and are agreed there —
- * putting them on a marketing page would be promising something before we know
- * what we are looking at.
- */
 export const ENGAGEMENT_PATH = [
   {
-    step: "01",
-    name: "Free assessment",
-    detail:
-      "A working conversation about what you are trying to move into production, what is already in flight, and where the real obstacle sits. No cost and no obligation.",
-    output: "A clear read on what is worth doing",
-  },
-  // "First production workflow", not "Pilot". The manifesto opens with "A pilot
-  // is not a result", so selling one as step two was the site contradicting
-  // itself in two places a reader can hold at once. The rename is also the more
-  // accurate description: this ships into the real environment.
-  {
-    step: "02",
-    name: "First production workflow",
-    detail:
-      "Start with the highest-value feasible workflow, deploy it in the real environment, and measure whether it earns expansion. One team, defined sources, and a representative set of questions the system has to answer — scoped together before it starts.",
-    output: "A working system in one workflow",
+    step: "01", name: "Free assessment",
+    detail: "Bring one example. We’ll identify the likely cause, what a change depends on and whether it merits more work.",
+    output: "A written recommendation you can use yourself",
   },
   {
-    step: "03",
-    name: "Managed operations or transfer",
-    detail:
-      "Ongoing ownership of source synchronization, permissions, evaluation, freshness, usage, and the next workflows — for as long as it is useful. Scale it down or transfer it whenever you choose.",
-    output: "A capability that keeps improving",
+    step: "02", name: "Defined project",
+    detail: "We agree on scope, price and an acceptance test. If the cause still needs investigation, we can quote a focused review before you commit to a build.",
+    output: "A decision on the investment or a working fix",
+  },
+  {
+    step: "03", name: "Handoff or support",
+    detail: "Your staff can take over. If your records, systems or rules change often, we can agree on what we’ll maintain and how often we’ll check performance.",
+    output: "A named owner for the next change",
   },
 ];

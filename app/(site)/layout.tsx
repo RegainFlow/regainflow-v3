@@ -5,6 +5,7 @@ import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 
 import "./marketing.css";
+import "./operations.css";
 
 const geist = localFont({
   src: "./geist.woff2",

@@ -21,7 +21,7 @@ export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** Static segments beside `insights/[slug]`: resolved first, so a study with
  *  one of these slugs would be unreachable. */
-export const RESERVED_SLUGS = ["blog", "reports", "case-studies"];
+export const RESERVED_SLUGS = ["blog", "reports", "case-studies", "studio-prototype"];
 
 const GROUP_SLUGS = INDUSTRY_GROUPS.map((group) => group.slug);
 
