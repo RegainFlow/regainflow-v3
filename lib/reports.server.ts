@@ -1,5 +1,5 @@
 import "server-only";
-import { previewPublications, usePreviewPublications } from "@/lib/preview-publications.server";
+import { previewPublications, isIsolatedPreview } from "@/lib/preview-publications.server";
 
 import { supabase } from "@/lib/supabase";
 import type { Report } from "@/lib/content/reports";
@@ -81,7 +81,7 @@ function toReport(row: ReportRow): Report {
 export async function getReports(
   { throwOnError = false }: { throwOnError?: boolean } = {},
 ): Promise<Report[]> {
-  if (usePreviewPublications()) {
+  if (isIsolatedPreview()) {
     const {reports} = await previewPublications();
     return reports.map(toReport);
   }
@@ -115,7 +115,7 @@ export async function getReports(
  * neither.
  */
 export async function getReport(slug: string): Promise<Report | null> {
-  if (usePreviewPublications()) {
+  if (isIsolatedPreview()) {
     const rows = await getReports();
     return rows.find(row => row.slug === slug) ?? null;
   }

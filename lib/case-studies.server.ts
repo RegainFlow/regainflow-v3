@@ -1,5 +1,5 @@
 import "server-only";
-import { previewPublications, usePreviewPublications } from "@/lib/preview-publications.server";
+import { previewPublications, isIsolatedPreview } from "@/lib/preview-publications.server";
 
 import { studyArt } from "@/lib/content/study-art";
 
@@ -141,7 +141,7 @@ export async function getCaseStudies(
     limit,
   }: { throwOnError?: boolean; featuredOnly?: boolean; limit?: number } = {},
 ): Promise<CaseStudy[]> {
-  if (usePreviewPublications()) {
+  if (isIsolatedPreview()) {
     const {studies} = await previewPublications();
     const matches = studies.filter(row => !featuredOnly || row.featured);
     return matches.slice(0, limit).map(row => toCaseStudy(row as unknown as CaseStudyRow));
@@ -186,7 +186,7 @@ export async function getCaseStudies(
  * neither. Same reasoning as `lib/reports.server.ts`.
  */
 export async function getCaseStudy(slug: string): Promise<CaseStudy | null> {
-  if (usePreviewPublications()) {
+  if (isIsolatedPreview()) {
     const rows = await getCaseStudies();
     return rows.find(row => row.slug === slug) ?? null;
   }
