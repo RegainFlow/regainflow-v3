@@ -168,16 +168,14 @@
 .rf-signature {
   background:radial-gradient(ellipse 68% 45% at 50% 110%,#0c225b88,transparent),#030509;
 }
-.rf-signature .flow-wordmark svg { color:#689bff; }
 .rf-signature .rf-utility { color:#9aafdb; }
 .rf-signature .rf-nav-link:hover { color:#a3c5ff; }
 .rf-signature .rf-signoff { padding:clamp(34px,5vw,96px) var(--gutter) 1.9vw; }
-.rf-signoff svg { display:block; width:min(100%,1720px); margin:auto; overflow:visible; }
-.rf-signoff text {
-  font:550 209px/1 var(--flow-geist),sans-serif; letter-spacing:-.085em;
+.rf-signoff svg {
+  display:block; width:min(100%,1720px); margin:auto;
   fill:#f0f5ff; transition:fill .4s;
 }
-.rf-signoff svg:hover text { fill:#c8d8ff; }
+.rf-signoff svg:hover { fill:#c8d8ff; }
 @media (prefers-reduced-motion:no-preference) {
   .rf-view[data-ready="false"] .rf-stage img { animation:rf-breathe 6.5s ease-in-out infinite alternate; }
 }
@@ -242,12 +240,3 @@
   .rf-publications { grid-template-columns:1fr; }
   .rf-index-head { align-items:start; flex-direction:column; }
 }
-
-@media (prefers-reduced-motion:no-preference) {
-  .rf-consult li button[data-cycling="true"] { position:relative; }
-  .rf-consult li button[data-cycling="true"]::before {
-    content:""; position:absolute; top:-1px; height:2px; width:100%; background:#608aff;
-    transform-origin:left; animation:rf-read-step 6.5s linear both;
-  }
-}
-@keyframes rf-read-step { from { transform:scaleX(0); } to { transform:scaleX(1); } }

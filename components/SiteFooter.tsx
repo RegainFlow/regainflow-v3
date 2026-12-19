@@ -23,7 +23,7 @@ export default function SiteFooter() {
             <p className="rf-body mt-3">{LOCATION}</p>
 
             {/* The same URLs `organizationJsonLd()` emits as `sameAs`. A crawler
-                already had them; this is the version a person can click — and
+                already had them; this is the version a person can click - and
                 rendering both from `PROFILES` is what stops the two from
                 drifting. Text rather than marks: the footer's register is text,
                 and `components/brand/ai-glyphs` is a closed set. */}
@@ -116,7 +116,7 @@ export default function SiteFooter() {
       </div>
 
       <div className="rf-signoff" aria-hidden="true">
-        <svg viewBox="0 0 1160 187" focusable="false">
+        <svg viewBox="0 0 1120 188" fillRule="evenodd" focusable="false">
           <defs>
             <linearGradient id="rf-pool" x1="0" x2=".85" y1="0" y2="1">
               <stop stopColor="#b3e0ff" />
@@ -125,9 +125,41 @@ export default function SiteFooter() {
               <stop offset="1" stopColor="#1432be" />
             </linearGradient>
           </defs>
-          <text x="580" y="152" textAnchor="middle" textLength="1150" lengthAdjust="spacingAndGlyphs">
-            <tspan fill="url(#rf-pool)">R</tspan>egain<tspan fill="url(#rf-pool)">F</tspan>low
-          </text>
+          {/* Keep the two blue capitals on the same baseline as the custom
+              lowercase outlines. The leg and bar cuts follow the RF mark. */}
+          <g transform="translate(6 2)">
+            <path fill="url(#rf-pool)" d="
+              M0 0H67A50 50 0 0 1 83 97.4L125 150H85L32 84V150H0Z
+              M32 30V70H66A20 20 0 1 0 66 30Z" />
+            <path transform="translate(131 0)" d="
+              M113 103H29C31 121 41 131 58 131C72 131 80 126 84 116L112 120
+              C106 140 86 153 57 153C22 153 0 130 0 95S23 37 57 37
+              C95 37 115 63 113 103Z M29 84H84C82 68 73 59 57 59C42 59 32 68 29 84Z" />
+            <path transform="translate(250 0)" d="
+              M115 40V136C115 169 93 185 57 185C28 185 8 174 4 153L33 151
+              C36 159 44 163 58 163C78 163 86 154 86 136V127
+              C79 138 67 144 50 144C20 144 0 123 0 91C0 59 20 37 50 37
+              C67 37 79 44 86 55V40Z M29 91C29 109 40 121 57 121
+              C75 121 86 109 86 91C86 73 75 60 57 60C40 60 29 73 29 91Z" />
+            <path transform="translate(375 0)" d="
+              M4 71C8 48 27 37 55 37C88 37 104 51 104 79V150H77V136
+              C69 147 56 153 39 153C15 153 0 141 0 120C0 100 14 90 42 85L76 79
+              V76C76 64 69 58 54 58C41 58 33 63 31 75Z
+              M76 98L48 104C34 107 29 111 29 119C29 127 35 132 47 132
+              C64 132 76 122 76 107Z" />
+            <path transform="translate(492 0)" d="M0 0H29V24H0Z M0 40H29V150H0Z" />
+            <path transform="translate(536 0)" d="
+              M0 40H28V57C35 44 48 37 66 37C93 37 108 53 108 82V150H79V88
+              C79 70 72 61 56 61C40 61 29 72 29 91V150H0Z" />
+            <path fill="url(#rf-pool)" transform="translate(661 0)" d="
+              M0 0H115L99 30H32V60H105L89 90H32V150H0Z" />
+            <path transform="translate(780 0)" d="M0 0H29V150H0Z" />
+            <path transform="translate(819 0)" d="
+              M0 95C0 60 23 37 58 37S116 60 116 95S93 153 58 153S0 130 0 95Z
+              M29 95C29 117 40 130 58 130S87 117 87 95S76 60 58 60S29 73 29 95Z" />
+            <path transform="translate(932 0)" d="
+              M0 40H30L51 116L74 40H100L123 116L144 40H174L139 150H109L87 78L65 150H35Z" />
+          </g>
         </svg>
       </div>
     </footer>
