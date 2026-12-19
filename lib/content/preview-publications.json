@@ -1,0 +1,621 @@
+{
+  "studies": [
+    {
+      "slug": "policy-assistant-field-demonstration",
+      "title": "Deputies asked the policy questions they had in the field",
+      "industry": "Public Safety",
+      "eyebrow": "Public Safety · Policy Assistant",
+      "summary": "A sheriff's office put a policy assistant grounded in its own general orders in front of deputies on shift, and measured every question it answered.",
+      "capability_tags": [
+        "Retrieval-augmented generation",
+        "Policy search",
+        "Cited answers",
+        "Field demonstration",
+        "Usage measurement"
+      ],
+      "meta_title": "Policy Assistant Field Demonstration",
+      "meta_description": "How a sheriff's office measured a policy assistant in live field use, with every answer cited back to the general order it came from.",
+      "context": "A sheriff's office holds its policy in general orders that deputies are accountable to and rarely have time to read. The questions that matter arrive mid-shift, in the minutes before someone acts, and the existing answer was to search a document system or call a supervisor. Both work. Neither is fast, and neither leaves a record of what deputies actually needed to know.",
+      "constraints": "The demonstration ran in live field conditions rather than a conference room, so it had to be usable one-handed by someone with something else going on. Adoption could not be ordered, only offered. And because a wrong answer about use of force is not a wrong answer about anything else, every response had to name the order it came from so a deputy could check it before acting.",
+      "role": "RegainFlow built the assistant, instrumented it, and ran the demonstration with the department. The corpus stayed the department's policy library, and the decisions stayed with the deputies. We did not touch case data, and we make no claim to have changed any outcome in the field.",
+      "engineered": [
+        "Retrieval over the department's general orders, with every answer naming the specific order it came from so a deputy verifies against policy rather than trusting the tool.",
+        "A question surface deputies could use from the field in plain language, without learning a query syntax or opening a second system.",
+        "A shared question history, so one deputy's question becomes an answer the next deputy finds already written.",
+        "End-to-end instrumentation on every question and answer, which is where each figure in this study comes from.",
+        "A model-independent platform, so the assistant improves as the underlying models do without being rebuilt."
+      ],
+      "outcome": "Six deputies asked 98 questions in live field use. Every policy search returned an answer, typical response time was 3.7 seconds, and the questions concentrated where the stakes are highest: juvenile investigations, use of force, and domestic violence. Deputies kept asking questions off-shift, on their own time, which is the clearest signal a field tool can send.",
+      "next_label": "From demonstration to operation",
+      "next_body": "The demonstration proves the capability on public policy documents. Connecting the assistant to the department's private policy library, hardening it for criminal-justice deployment, and measuring adoption per deputy are the steps that turn a proven capability into departmental practice.",
+      "image_url": "https://qsnaxtjoyqycpbmmghff.supabase.co/storage/v1/object/public/case-studies/hero/policy-assistant-field-demonstration/4f761c03030f7db8.webp",
+      "image_alt": "A bright node at the centre of concentric hairline rings, with a horizontal line of evenly spaced waypoints passing through it.",
+      "cta": {
+        "body": "A demonstration on your own policy library, measured the same way, tells you what your deputies actually ask and what answering them is worth.",
+        "heading": "Put it in front of your people.",
+        "secondaryLabel": "Discuss a field demonstration"
+      },
+      "at_a_glance": [
+        {
+          "label": "Questions asked in live field use",
+          "value": "98"
+        },
+        {
+          "label": "Deputies in the demonstration",
+          "value": "6"
+        },
+        {
+          "label": "Typical answer time",
+          "value": "3.7s"
+        },
+        {
+          "label": "Measured cost per question",
+          "value": "$0.027"
+        }
+      ],
+      "deliverables": [
+        "A policy assistant grounded in the department's general orders",
+        "Cited answers naming the order behind every response",
+        "A shared, searchable record of every question asked",
+        "Per-question cost and response-time measurement",
+        "A readout of what deputies asked and where the questions clustered",
+        "A recommended path from demonstration to department-wide operation"
+      ],
+      "stages": null,
+      "tracks": null,
+      "artifacts": [
+        {
+          "kind": "spine",
+          "nodes": [
+            "Deputy question",
+            "Policy search",
+            "Cited answer"
+          ],
+          "title": "How an answer gets made",
+          "caption": "A plain-language question from the field, resolved against policy, returned with the order it came from."
+        }
+      ],
+      "section_headings": null,
+      "industries": [
+        "public-safety"
+      ],
+      "sort_order": 0,
+      "updated_at": "2026-08-17 00:48:38.145509+00",
+      "featured": true
+    },
+    {
+      "slug": "aerospace-rag-evaluation",
+      "title": "Extraction good enough to answer a question about a part",
+      "industry": "Aerospace Manufacturing",
+      "eyebrow": null,
+      "summary": "A manufacturer needed engineers to ask questions of its inspection and quality records against a fixed delivery date, and needed evidence that the answers were right before it shipped.",
+      "capability_tags": [
+        "Evaluation harness",
+        "Document processing",
+        "Docling",
+        "Hybrid retrieval",
+        "Data quality"
+      ],
+      "meta_title": "Aerospace Document Retrieval and Evaluation",
+      "meta_description": "How RegainFlow rebuilt document extraction on dedicated compute and measured retrieval accuracy against gold data, on an aerospace delivery schedule.",
+      "context": "An aerospace manufacturer wanted its quality and engineering staff to ask questions of the inspection and quality record instead of hunting through it. The data was already there and AI work had already started, but a general assistant over a document pile was not going to answer the questions these engineers ask. Those questions land on specific fields: what a part inspection found, what a dimensional check measured, whether a fit clearance held.",
+      "constraints": "A delivery date the programme was already working toward, so this had to inform decisions on the schedule the team was on. The managed document service in use imposed processing thresholds and rate limits that could not be scaled horizontally, which capped how much of the corpus could be reprocessed and how often. The documents were the hard part: technical manufacturing material where structure carries meaning, and where a naive extraction silently discards the table or the callout that held the answer.",
+      "role": "RegainFlow led the document-processing comparison and the evaluation harness, introduced dedicated GPU-backed extraction, and advised on the data-quality pipeline and the retrieval architecture. We worked alongside the client's delivery team rather than in place of it.",
+      "engineered": [
+        "A move off rate-limited managed extraction onto dedicated GPU compute, so reprocessing the corpus was a scheduling decision rather than a quota negotiation.",
+        "Docling-based extraction that preserves document structure, normalizing a mixed estate of file types into one representation downstream systems could rely on.",
+        "Chunking that keeps text, tables, and images together with the field they describe, so a dimensional measurement is retrieved with the part it belongs to.",
+        "Field-level extraction targeted at what engineers actually ask about — part findings, dimensional inspection results, and fit clearances.",
+        "A bronze, silver, and gold data pipeline, so raw capture, normalization, and reviewed truth stayed separable and each stage could be inspected on its own.",
+        "Iterated gold data built with the people who know the documents, which is what makes an accuracy figure mean anything.",
+        "An evaluation harness that scored extraction and retrieval against that gold data, turning \"does this work\" into a number the programme could act on."
+      ],
+      "outcome": "The delivery date was met and the accuracy bar the business set was met, on evidence rather than assertion. The team could say which processing approach performed better and why, and made its architecture decisions on measured results.",
+      "next_label": "The harness outlasts the engagement",
+      "next_body": "The evaluation harness is the part that keeps paying: it tells the team whether the next change to processing or retrieval helped or hurt, long after the delivery date it was built for.",
+      "image_url": "https://qsnaxtjoyqycpbmmghff.supabase.co/storage/v1/object/public/case-studies/hero/aerospace-rag-evaluation/0bbef0fdf089e85b.webp",
+      "image_alt": "Three stacked translucent layers of increasing density, with fine measurement ticks running along a central vertical axis.",
+      "cta": null,
+      "at_a_glance": null,
+      "deliverables": [
+        "An evaluation harness scoring extraction and retrieval against gold data",
+        "A structured comparison of document-processing approaches on the programme's own material",
+        "Docling extraction running on dedicated compute",
+        "A bronze, silver, and gold data pipeline",
+        "Architectural guidance on data quality and hybrid retrieval"
+      ],
+      "stages": null,
+      "tracks": null,
+      "artifacts": [
+        {
+          "kind": "spine",
+          "nodes": [
+            "Ingest",
+            "Extract",
+            "Normalize",
+            "Chunk",
+            "Retrieve",
+            "Score"
+          ],
+          "title": "What happens to a document",
+          "caption": "The path from a scanned technical document to a scored answer, with every stage measurable on its own."
+        }
+      ],
+      "section_headings": null,
+      "industries": [
+        "defense-aerospace"
+      ],
+      "sort_order": 1,
+      "updated_at": "2026-08-17 00:53:06.085607+00",
+      "featured": true
+    },
+    {
+      "slug": "government-energy-rag-platform",
+      "title": "An assistant inside the boundary, on the stack the team already ran",
+      "industry": "Government & Energy",
+      "eyebrow": null,
+      "summary": "Technical leadership on an internal knowledge assistant for a government energy organization — ingestion over a mixed document estate, retrieval architecture, and inference running inside a compliance boundary.",
+      "capability_tags": [
+        "Retrieval-augmented generation",
+        "Document ingestion",
+        "On-premise inference",
+        "Compliance and audit",
+        "Azure and .NET"
+      ],
+      "meta_title": "Government Energy Knowledge Assistant",
+      "meta_description": "How RegainFlow led ingestion, retrieval, and on-premise inference for a government energy organization's internal knowledge assistant.",
+      "context": "A government energy organization was building an internal knowledge assistant over its own document estate, so staff could get answers out of material that previously had to be found and read. The document estate was not tidy: mixed formats, and a long tail of scanned material that carried real content and survived naive extraction badly. When we came in, the project was behind schedule.",
+      "constraints": "A compliance environment covering controlled unclassified information, which put security review on the critical path rather than at the end of it — every ingestion path, storage decision, and inference location needed auditing and approval. The architecture had to fit an Azure and .NET platform the organization already ran and had to keep running, rather than arriving as something adjacent to it. And the retrieval had to hold up against the real corpus rather than a curated sample.",
+      "role": "RegainFlow provided technical leadership and assessed business value for the organization's IT. We led the architecture for document ingestion and Elastic-based retrieval, stood up on-premise inference and the operational practice around it, and worked inside the organization's stack, security process, and delivery cadence. We did not own the programme; we were brought in to help it land.",
+      "engineered": [],
+      "outcome": "An internal knowledge assistant in the organization's own environment, answering questions from its document estate on infrastructure its team already knows how to run. The project came back on track, secured further funding, and found an unusually eager set of participants — adoption ran ahead of what the programme had planned for.",
+      "next_label": null,
+      "next_body": "The system is evolving from single-turn question answering toward multi-step agentic workflows — moving from answering a question to carrying out the work the answer implies.",
+      "image_url": "https://qsnaxtjoyqycpbmmghff.supabase.co/storage/v1/object/public/case-studies/hero/government-energy-rag-platform/36e8c9d05b1110ad.webp",
+      "image_alt": "A dense field of fine horizontal lines converging through a narrow bounded aperture at the centre of the frame.",
+      "cta": null,
+      "at_a_glance": null,
+      "deliverables": [
+        "An ingestion path across a mixed document estate, scanned material included",
+        "An Elastic-based retrieval architecture sized to the corpus",
+        "On-premise inference running inside the compliance boundary",
+        "Deployment practice and usage measurement for the platform team",
+        "A business-value assessment tying the build to what the organization needed"
+      ],
+      "stages": [
+        {
+          "name": "Assess",
+          "detail": "Establish where the value actually was for this organization and which document sets would carry it, then set the technical direction against a schedule already in deficit."
+        },
+        {
+          "name": "Ingest",
+          "detail": "Build an ingestion path across a mixed estate, including scanned material, that turns the organization's own documents into a form retrieval can use."
+        },
+        {
+          "name": "Secure",
+          "detail": "Work alongside security on auditing and approval so the compliance review ran with the build instead of behind it, covering ingestion, storage, and where inference is allowed to happen."
+        },
+        {
+          "name": "Operate",
+          "detail": "Stand up on-premise inference with the deployment practice and usage measurement around it, so the team that runs everything else can run this too."
+        }
+      ],
+      "tracks": null,
+      "artifacts": [
+        {
+          "kind": "spine",
+          "nodes": [
+            "Mixed estate",
+            "Ingestion",
+            "Retrieval index",
+            "On-premise inference",
+            "Answer"
+          ],
+          "title": "Where a document goes",
+          "caption": "From the organization's own estate to an answer, without leaving the boundary security approved."
+        }
+      ],
+      "section_headings": null,
+      "industries": [
+        "federal-state-local"
+      ],
+      "sort_order": 2,
+      "updated_at": "2026-08-17 00:53:09.431392+00",
+      "featured": true
+    },
+    {
+      "slug": "market-intelligence-platform",
+      "title": "Every team asked the whole market, and saw only its own slice",
+      "industry": "Market Intelligence",
+      "eyebrow": null,
+      "summary": "A market intelligence platform that aggregates vetted news, third-party research, and internal reporting, and answers each team only from the material that team is cleared to see.",
+      "capability_tags": [
+        "Retrieval-augmented generation",
+        "High-volume ingestion",
+        "Entitlement-aware retrieval",
+        "Report generation",
+        "Per-user adaptation"
+      ],
+      "meta_title": "Secure Market Intelligence Platform",
+      "meta_description": "How RegainFlow built an entitlement-aware market intelligence platform ingesting thousands of documents a day and generating reports per team.",
+      "context": "The intelligence a company needs about its own market is rarely in one place. This client held it across vetted news feeds, third-party consulting reports, internal analysis, and the bid material moving through the business, with a handful of subject-matter experts who knew where the good sources were. Every question worth asking crossed at least two of those, and answering one meant waiting on someone's time.",
+      "constraints": "Not everyone may see everything. Procurement, supply chain, and the bid teams work from overlapping material with different entitlements, so an assistant that answered from the whole corpus would leak by design rather than by accident. The volume was the other half: RFPs, technical volumes, and cost volumes arrive faster than any curation step could keep up with.",
+      "role": "RegainFlow architected and built the platform end to end — the ingestion path, the retrieval layer, the entitlement model, the per-team assistants, and the report generation on top of them.",
+      "engineered": [
+        "An ingestion path sized for the real arrival rate, averaging 16,000 documents a day across news, third-party research, internal reporting, and bid material.",
+        "Structure-aware handling of RFPs and their technical and cost volumes, so a document that is really twenty documents is treated as twenty.",
+        "An entitlement model enforced at retrieval, so a team's assistant can only reach material that team is cleared for and the boundary does not depend on prompt wording.",
+        "Assistants tailored per function, from supply chain to procurement, each carrying the vocabulary and the sources its team actually works from.",
+        "Report generation for executives and for subject-matter experts, drawn from the same aggregate rather than assembled by hand.",
+        "Memory that carries a user's context between sessions, and adapts to the corrections they make.",
+        "A feedback path where a correction changes later answers instead of being logged and forgotten."
+      ],
+      "outcome": "Each team asks the whole aggregate and gets answers built only from what it is entitled to see. The research that once required a subject-matter expert's attention now starts from a generated draft, and the experts spend their time on the judgment rather than the assembly.",
+      "next_label": "It learns from the people using it",
+      "next_body": "The system improves as it is corrected. Feedback from each team changes what later answers look like for that team, so the platform gets more useful the longer it runs rather than drifting out of date.",
+      "image_url": "https://qsnaxtjoyqycpbmmghff.supabase.co/storage/v1/object/public/case-studies/hero/market-intelligence-platform/3d217a6869ba29ae.webp",
+      "image_alt": "A wide fan of fine lines entering from the left and sorting into four separate bounded horizontal channels on the right.",
+      "cta": null,
+      "at_a_glance": [
+        {
+          "label": "Documents ingested per day, on average",
+          "value": "16,000"
+        },
+        {
+          "label": "Source classes aggregated",
+          "value": "4"
+        }
+      ],
+      "deliverables": [
+        "A high-volume ingestion path across four classes of source",
+        "Entitlement-aware retrieval enforced below the assistant",
+        "Per-team assistants for supply chain, procurement, and bid work",
+        "Executive and subject-matter-expert report generation",
+        "Per-user memory and a feedback loop that changes later answers"
+      ],
+      "stages": null,
+      "tracks": null,
+      "artifacts": [
+        {
+          "kind": "branch-stack",
+          "nodes": [
+            "Aggregate corpus",
+            "Entitlement filter",
+            "Team assistant",
+            "Cited answer"
+          ],
+          "title": "One corpus, four answers",
+          "caption": "The same aggregate, filtered by entitlement before retrieval rather than after generation."
+        }
+      ],
+      "section_headings": null,
+      "industries": [
+        "defense-aerospace"
+      ],
+      "sort_order": 3,
+      "updated_at": "2026-08-17 01:03:44.4738+00",
+      "featured": false
+    },
+    {
+      "slug": "product-catalog-golden-record",
+      "title": "One product, eighteen spellings of its manufacturer, one golden record",
+      "industry": "E-commerce Data",
+      "eyebrow": null,
+      "summary": "A product data platform consolidating thousands of dealer feeds had a catalog full of conflicting values. The resolution algorithm was not the problem — the sources were voting on spellings rather than on meanings.",
+      "capability_tags": [
+        "Entity resolution",
+        "Data governance",
+        "Medallion architecture",
+        "Constrained clustering",
+        "Evaluation and A/B testing"
+      ],
+      "meta_title": "Golden Record from Fragmented Product Data",
+      "meta_description": "How RegainFlow built a canonicalization layer over 4,000+ dealer feeds, so fragmented votes collapse into decisive consensus with full lineage.",
+      "context": "A firearms e-commerce data platform aggregates listings from more than 4,000 dealer feeds arriving through 18 supplier pipelines. The same product attribute turned up spelled dozens of ways, so votes that should have reinforced each other split instead, and the consolidated catalog carried low-confidence, conflicting, and sparsely populated values.",
+      "constraints": "A forensic audit of the data put the cause somewhere other than where it was being looked for: there was no semantic layer, so sources were voting on strings rather than on meanings. One manufacturer appeared under 18 different names on a single product, splitting a consensus no resolution algorithm could recover afterwards. Generic matching would have made it worse — merging distinct cartridge families, or conflating an operating mechanism with a trigger mechanism, quietly and at scale.",
+      "role": "RegainFlow ran the data audit and architected and built the canonicalization layer — the vocabularies, the cross-reference engine, the resolution pipeline, and the evaluation around all of it.",
+      "engineered": [
+        "Governed vocabularies anchored to published industry standards, so canonical meaning is defensible rather than invented in-house.",
+        "A cross-reference engine mapping every raw value from every feed to its canonical meaning, which is the layer whose absence caused the fragmentation.",
+        "A cascading resolution pipeline — deterministic rules first, then constrained clustering, then ML classification, then LLM adjudication — so the cheapest sufficient method decides each case.",
+        "Firearms domain knowledge embedded directly into the clustering constraints and vocabulary design, which is what stops a plausible-looking merge from corrupting the catalog.",
+        "Human judgment reserved for high-leverage decisions only, rather than spent on cases a rule already settles.",
+        "A bronze, silver, and gold medallion framework, so raw capture, canonical mapping, and resolved truth stay separable and auditable.",
+        "Independently labeled gold sets with controlled A/B experiments isolating normalization from resolution policy, so each layer's contribution is measured rather than asserted.",
+        "Full lineage on every golden value, so any resolved attribute can be traced back to the sources and the decisions that produced it."
+      ],
+      "outcome": "Fragmented votes collapse into consensus, attribute confidence rises, and catalog coverage expands to include source data that was previously unmapped. Every golden value carries its lineage, so a disputed attribute is a question someone can answer rather than argue about.",
+      "next_label": "The work banks itself",
+      "next_body": "Every resolution decision is kept, so the same judgment is never made twice. Human effort decays as the vocabularies fill in, while the catalog keeps improving as new feeds arrive.",
+      "image_url": "https://qsnaxtjoyqycpbmmghff.supabase.co/storage/v1/object/public/case-studies/hero/product-catalog-golden-record/225e339eacaf22a6.webp",
+      "image_alt": "A scatter of many small dim points on the left converging through a narrow waist into one bright node at the centre right.",
+      "cta": null,
+      "at_a_glance": [
+        {
+          "label": "Dealer feeds consolidated",
+          "value": "4,000+"
+        },
+        {
+          "label": "Supplier pipelines",
+          "value": "18"
+        },
+        {
+          "label": "Stages in the resolution cascade",
+          "value": "4"
+        }
+      ],
+      "deliverables": [
+        "A forensic audit locating the cause of catalog fragmentation",
+        "Governed vocabularies anchored to industry standards",
+        "A cross-reference engine from raw values to canonical meaning",
+        "A four-stage cascading resolution pipeline",
+        "Gold sets and controlled A/B experiments per layer",
+        "Full lineage on every resolved attribute"
+      ],
+      "stages": null,
+      "tracks": null,
+      "artifacts": [
+        {
+          "kind": "spine",
+          "nodes": [
+            "Deterministic rules",
+            "Constrained clustering",
+            "ML classification",
+            "LLM adjudication",
+            "Human judgment"
+          ],
+          "title": "The resolution cascade",
+          "caption": "Each stage handles what the one before it could not, so human judgment reaches only the decisions that need it."
+        }
+      ],
+      "section_headings": null,
+      "industries": [],
+      "sort_order": 4,
+      "updated_at": "2026-08-17 01:03:47.875595+00",
+      "featured": false
+    },
+    {
+      "slug": "ai-engineering-enablement",
+      "title": "From two client briefs to customer-ready Codex workshops",
+      "industry": "Professional Services",
+      "eyebrow": "Professional Services · AI Engineering Enablement",
+      "summary": "RegainFlow served as the technical enablement arm for an AI consultancy, designing and delivering two 120-minute workshops that translated each end client's engineering constraints into live demonstrations, facilitator guidance, and reusable implementation kits.",
+      "capability_tags": [
+        "Codex enablement",
+        "Workshop design",
+        "AI-assisted development",
+        "Live demonstration",
+        "Facilitator enablement"
+      ],
+      "meta_title": "Codex Engineering Enablement Workshops",
+      "meta_description": "How RegainFlow designed and delivered two customer-ready Codex workshops, with live demonstrations, facilitator guidance, and reusable implementation kits.",
+      "context": "One consulting partner brought us two very different client briefs. Both engineering organizations were already experimenting with AI-assisted development, so a generic introduction to AI coding tools would not be credible. Each workshop needed to reflect the client's repositories, review process, governance requirements, technical bottlenecks, and existing development culture.",
+      "constraints": "Both audiences were already past fundamentals, which ruled out anything that read as an introduction. The material had to be specific enough to survive engineers who knew their own stack better than we did — and it had to be deliverable by someone other than the person who wrote it, since the sessions were run for the partner's field engineers rather than by us in front of the end client.",
+      "role": "The consultancy retained the end-client relationship. RegainFlow owned the technical workshop design and delivered the sessions to its field engineering team, preparing them to bring credible, client-specific enablement into each engagement.",
+      "engineered": [],
+      "outcome": "The consulting partner's field engineering team received two customer-ready workshop packages it could run with technical depth: client-specific narratives, live demonstration flows, facilitator guidance, and reusable implementation kits.",
+      "next_label": "Designed to compound",
+      "next_body": "The engagement produced a repeatable method for turning a client brief into practical engineering enablement—while preserving the technical specificity that makes each workshop credible.",
+      "image_url": "https://qsnaxtjoyqycpbmmghff.supabase.co/storage/v1/object/public/case-studies/hero/ai-engineering-enablement/661a4fff435a7f56.webp",
+      "image_alt": "Two parallel paths diverging from one origin node, running side by side, and arriving at a bounded rectangular frame.",
+      "cta": {
+        "body": "Whether you are enabling your own engineers or need a technical partner behind a client engagement, we'll turn the context into a practical path to production.",
+        "heading": "Equip your team—or your client's.",
+        "secondaryLabel": "Discuss a partner engagement"
+      },
+      "at_a_glance": [
+        {
+          "label": "Tailored workshop tracks",
+          "value": "2"
+        },
+        {
+          "label": "Of live delivery",
+          "value": "4 hrs"
+        },
+        {
+          "label": "Client-specific demonstration narratives",
+          "value": "2"
+        },
+        {
+          "label": "Reusable enablement framework",
+          "value": "1"
+        }
+      ],
+      "deliverables": [
+        "Two customer-ready Codex workshops",
+        "Client-specific technical narratives",
+        "Live demonstration sequences",
+        "Field-ready decks and facilitator scripts",
+        "Reusable implementation and rollout kits",
+        "Difficult-question and fallback guidance",
+        "Recommendations for follow-up pilots"
+      ],
+      "stages": [
+        {
+          "name": "Discover",
+          "detail": "Convert scoping conversations into engineering constraints and a focused workshop thesis."
+        },
+        {
+          "name": "Design",
+          "detail": "Build client-specific agendas, technical narratives, exercises, and facilitator talk tracks."
+        },
+        {
+          "name": "Prove",
+          "detail": "Create live demonstration flows with seeded failures, validation steps, recovery paths, and human review gates."
+        },
+        {
+          "name": "Equip",
+          "detail": "Provide reusable templates, implementation kits, difficult-question preparation, and recommended rollout paths."
+        }
+      ],
+      "tracks": [
+        {
+          "key": "A",
+          "demos": [
+            "A seeded production-style defect",
+            "Behavior-focused tests",
+            "Architecture guardrails",
+            "Browser verification",
+            "Risk-tiered review",
+            "Session mining"
+          ],
+          "label": "Increasing review throughput without lowering the bar",
+          "thesis": "Accelerate human review without weakening the merge standard.",
+          "context": [
+            "Monorepo and stacked-branch workflow",
+            "Review bottlenecks",
+            "Weak or implementation-coupled tests",
+            "Missing end-to-end verification",
+            "Architecture and governance controls",
+            "Cloud and MCP-assisted workflows"
+          ]
+        },
+        {
+          "key": "B",
+          "demos": [
+            "Repository-level agent guidance",
+            "Shared engineering skills",
+            "Boundary and architecture rules",
+            "Behavior-based tests",
+            "Browser proof with a human handoff",
+            "Lifecycle hooks",
+            "A continuous learning loop"
+          ],
+          "label": "Creating consistency without removing autonomy",
+          "thesis": "Build a shared engineering harness while preserving individual autonomy.",
+          "context": [
+            "Multiple repositories",
+            "Ticket-driven delivery",
+            "Engineers using different AI development tools",
+            "Human approval for design and customer-facing work",
+            "Shared guidance without prescribing every engineer's workflow"
+          ]
+        }
+      ],
+      "artifacts": [
+        {
+          "kind": "spine",
+          "nodes": [
+            "Client constraints",
+            "Workshop thesis",
+            "Module sequence",
+            "Live demonstration",
+            "Leave-behind kit"
+          ],
+          "title": "Workshop spine",
+          "caption": "How each client's constraints became a focused thesis and a session sequence."
+        },
+        {
+          "kind": "branch-stack",
+          "nodes": [
+            "demo-0 · seeded failure",
+            "demo-1 · behavior tests",
+            "demo-2 · architecture rules",
+            "main · browser proof, human review"
+          ],
+          "title": "Branch-stack journey",
+          "caption": "The demonstration path: a seeded failure carried through behavior tests, architecture rules, and browser verification to a human review gate."
+        },
+        {
+          "kind": "kit",
+          "nodes": [
+            "Repository guidance",
+            "Merge gates",
+            "Architecture rules",
+            "Risk tiers",
+            "Facilitator material",
+            "Rollout recommendations"
+          ],
+          "title": "Leave-behind kit",
+          "caption": "The reusable package each track shipped with."
+        }
+      ],
+      "section_headings": {
+        "tracks": {
+          "title": "One engagement, two different problems.",
+          "eyebrow": "Two client contexts"
+        },
+        "deliverables": {
+          "title": "What the partner received"
+        }
+      },
+      "industries": [],
+      "sort_order": 5,
+      "updated_at": "2026-08-17 01:03:50.789809+00",
+      "featured": false
+    }
+  ],
+  "reports": [
+    {
+      "slug": "surviving-the-ai-hype-cycle",
+      "title": "Surviving the AI Hype Cycle",
+      "summary": "How to skip the euphoria or recover after the burn, mapped across the seven stages every organization travels.",
+      "published": "2026-08-16",
+      "findings": [
+        "88% of organizations use AI in at least one business function, while roughly 6% capture measurable P&L impact. Adoption is easy and value is rare.",
+        "Every organization travels the same seven stages, from “what the hell is it?” to “but what if it could…”. The maturity path running underneath turns the trough from a verdict into a work order.",
+        "BCG's 10-20-70 rule puts 10% of successful adoption on algorithms, 20% on technology and data, and 70% on people and process. Most organizations invert it.",
+        "64% of CEOs admit that fear of falling behind drives them to invest before they understand the value, and only 25% of initiatives delivered the ROI those leaders expected.",
+        "Gartner places generative AI in the trough and agentic AI at the peak of inflated expectations, the exact spot generative AI held two years ago. Nearly three-quarters of companies plan to deploy agents within two years, and 21% have a mature governance model for them."
+      ],
+      "cover_url": "https://qsnaxtjoyqycpbmmghff.supabase.co/storage/v1/object/public/reports/surviving-the-ai-hype-cycle/surviving-the-ai-hype-cycle-cover.png?v=de7b1ef2",
+      "pdf_url": "https://qsnaxtjoyqycpbmmghff.supabase.co/storage/v1/object/public/reports/surviving-the-ai-hype-cycle/surviving-the-ai-hype-cycle.pdf?v=dffddab2",
+      "pages": 11,
+      "audio_url": "https://qsnaxtjoyqycpbmmghff.supabase.co/storage/v1/object/public/reports/surviving-the-ai-hype-cycle/surviving-the-ai-hype-cycle.m4a?v=99ba2f51",
+      "audio_length": "4:54"
+    },
+    {
+      "slug": "the-no-brainer-ai-investment",
+      "title": "The No-Brainer AI Investment",
+      "summary": "Internal knowledge search pays a direct return and forces the data maturity everything after it depends on.",
+      "published": "2026-08-16",
+      "findings": [
+        "Enterprise search underdelivered for two decades because keyword matching could never handle messy, inconsistent data. Retrieval-augmented generation interprets the question, retrieves the relevant material, and returns a grounded answer with sources.",
+        "Every leading model clears the bar for grounded question-answering over your own documents, which turns model choice into a procurement decision about cost, hosting, and data residency. Retrieval quality, permission architecture, and evaluation decide whether the system works.",
+        "Credible knowledge search cannot sit on an unmanaged data estate, so the project drags every deferred question into the open: where authoritative information lives, which content is current, and who may see what. Digital maturity arrives as a byproduct of shipping something people want.",
+        "An agent working from bad information acts wrong with full confidence. Most stalled pilots and shelved initiatives trace back to sequencing, and the technology takes the blame."
+      ],
+      "cover_url": "https://qsnaxtjoyqycpbmmghff.supabase.co/storage/v1/object/public/reports/the-no-brainer-ai-investment/the-no-brainer-ai-investment-cover.png?v=c289dfff",
+      "pdf_url": "https://qsnaxtjoyqycpbmmghff.supabase.co/storage/v1/object/public/reports/the-no-brainer-ai-investment/the-no-brainer-ai-investment.pdf?v=51725b43",
+      "pages": 10,
+      "audio_url": "https://qsnaxtjoyqycpbmmghff.supabase.co/storage/v1/object/public/reports/the-no-brainer-ai-investment/the-no-brainer-ai-investment.m4a?v=02e6c3a5",
+      "audio_length": "4:43"
+    },
+    {
+      "slug": "the-ai-roi-problem",
+      "title": "The AI ROI Problem",
+      "summary": "Why returns on AI are hard to measure, why costs run away, why adoption stalls, and what to do about all three.",
+      "published": "2026-08-16",
+      "findings": [
+        "42% of enterprises scrapped most of their AI initiatives in 2025, against 17% the year before, and the average company killed 46% of its proofs of concept before production.",
+        "If you didn't define success criteria before you deployed, whatever ROI number you produce afterward is a story. There's nothing underneath it to check.",
+        "AI is priced by a meter that responds to nearly everything, so 73% of enterprises exceeded their original cost projections. Budget the subscription alone and you land at two to three times what you expected.",
+        "Automating a step moves the constraint to review and rework rather than removing it, which is why 10x claims break on a full workflow and 2-3x is the strong, realistic outcome.",
+        "Nearly half of U.S. workers never use the AI their employer deployed, while around 90% reach for personal AI tools anyway. The problem is tools that don't fit the work."
+      ],
+      "cover_url": "https://qsnaxtjoyqycpbmmghff.supabase.co/storage/v1/object/public/reports/the-ai-roi-problem/the-ai-roi-problem-cover.png?v=6135bb30",
+      "pdf_url": "https://qsnaxtjoyqycpbmmghff.supabase.co/storage/v1/object/public/reports/the-ai-roi-problem/the-ai-roi-problem.pdf?v=444cfa20",
+      "pages": 14,
+      "audio_url": "https://qsnaxtjoyqycpbmmghff.supabase.co/storage/v1/object/public/reports/the-ai-roi-problem/the-ai-roi-problem.m4a?v=388adb66",
+      "audio_length": "4:36"
+    },
+    {
+      "slug": "closing-the-ambition-circuit",
+      "title": "Closing the Ambition Circuit",
+      "summary": "A practical operating model for turning AI ambition into systems your business can run.",
+      "published": "2026-08-09",
+      "findings": [
+        "Individual productivity gains are not reaching the enterprise. 87% of surveyed digital workers use AI and 75% say it improves their productivity, but only 13% say it has significantly improved their organization's performance.",
+        "AI's measured effect reverses depending on who usesport assistant raised issues resolved per hour by 14%, with gains concentrated among novice workers — while experienced developers working in repositories they already knew were 19% slower with early-2025 tools than without them.",
+        "Supervising AI now consumes more of the week than port 37% of AI-related time — 6.4 hours — spent feedingcontext, checking output, debugging, and cleaning up, against 36% spent producing work.",
+        "Shipping unreviewed AI output is the norm, not the ported at least one instance of work they had notadequately reviewed, did not fully understand, or could not defend.",
+        "Time spent operating AI tools is not what separates the organizations getting results. Workers at organizations reporting transformative impact spent a smaller share of their AI time directly operating the tools than workers at organizations reporting none."
+      ],
+      "cover_url": "https://qsnaxtjoyqycpbmmghff.supabase.co/storage/v1/object/public/reports/closing-the-ambition-circuit/closing-the-ambition-circuit-cover.png",
+      "pdf_url": "https://qsnaxtjoyqycpbmmghff.supabase.co/storage/v1/object/public/reports/closing-the-ambition-circuit/Closing-the-Ambition-Circuit-RegainFlow.pdf",
+      "pages": 22,
+      "audio_url": "https://qsnaxtjoyqycpbmmghff.supabase.co/storage/v1/object/public/reports/closing-the-ambition-circuit/Why_AI_speed_fails_the_enterprise.m4a",
+      "audio_length": "22:20"
+    }
+  ]
+}

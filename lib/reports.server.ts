@@ -1,4 +1,5 @@
 import "server-only";
+import { previewPublications, usePreviewPublications } from "@/lib/preview-publications.server";
 
 import { supabase } from "@/lib/supabase";
 import type { Report } from "@/lib/content/reports";
@@ -80,6 +81,10 @@ function toReport(row: ReportRow): Report {
 export async function getReports(
   { throwOnError = false }: { throwOnError?: boolean } = {},
 ): Promise<Report[]> {
+  if (usePreviewPublications()) {
+    const {reports} = await previewPublications();
+    return reports.map(toReport);
+  }
   try {
     const { data, error } = await supabase()
       .from("reports")
@@ -110,6 +115,10 @@ export async function getReports(
  * neither.
  */
 export async function getReport(slug: string): Promise<Report | null> {
+  if (usePreviewPublications()) {
+    const rows = await getReports();
+    return rows.find(row => row.slug === slug) ?? null;
+  }
   const { data, error } = await supabase()
     .from("reports")
     .select(COLUMNS)
