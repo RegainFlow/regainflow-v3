@@ -27,7 +27,7 @@ The approved glass stays on the homepage. RF is the interlocking mark traced fro
 
 ## Interaction and publishing
 
-The commercial site reads published studies and reports on the server. Production requires `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. The production secret stays out of previews. A preview or local development server missing either variable uses the read-only set of public rows in `lib/content/preview-publications.json`. Refresh this file from published rows if the editorial catalog changes. A configured environment always uses its own data, even if the result is empty.
+The commercial site reads published studies, reports and blog posts on the server. Production requires `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. The production secret stays out of previews. A preview or local development server missing either variable uses the read-only set of public rows in `lib/content/preview-publications.json`. Refresh this file from published rows if the editorial catalog changes. A configured environment always uses its own data, even if the result is empty.
 
 Run `pnpm check:publications` with server credentials already available to check published rows and their public Storage references. New case-study uploads take precedence over the six legacy covers identified in `lib/content/study-art.ts`.
 

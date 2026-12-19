@@ -9,6 +9,7 @@ import Findings from "@/components/Findings";
 import RelatedReading, { type RelatedItem } from "@/components/RelatedReading";
 import ReportAudio from "@/components/ReportAudio";
 import ReportGate from "@/components/ReportGate";
+import { isIsolatedPreview } from "@/lib/preview-publications.server";
 import ShareButton from "@/components/ShareButton";
 import { getPostsLinkingTo } from "@/lib/blog.server";
 import { getCaseStudies } from "@/lib/case-studies.server";
@@ -193,7 +194,9 @@ export default async function ReportPage({
               ) : null}
 
               <div id="download" className="scroll-mt-24">
-                <ReportGate report={report} />
+                {isIsolatedPreview() ? (
+                  <a className="flow-pill flow-primary" href={url+"#download"}>Get the PDF on regainflow.com</a>
+                ) : <ReportGate report={report} />}
               </div>
             </div>
           </div>
