@@ -88,7 +88,7 @@ export default function TimeReview() {
         </div>
         <div className="rf-bench-view">
           <p className="rf-bench-status">{sample?"Illustrative example":"Adjusted estimate"} / Annual</p>
-          <Viewer key={work.model} kind={work.model} label={work.sector} priority />
+          <Viewer kind={work.model} label={work.sector} priority />
           <div className="rf-bench-reading" aria-live="polite" aria-atomic>
             <div><strong>{potential}</strong><span>Value of time recovered</span></div>
             <div><strong>{hours}</strong><span>Hours recovered</span></div>

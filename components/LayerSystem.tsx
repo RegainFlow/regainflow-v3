@@ -18,7 +18,7 @@ export default function LayerSystem({layers=LAYERS}:{
   return (
     <div className="rf-system">
       <div className="rf-system-stage">
-        <Viewer key={active} kind={objects[active]} label={captions[active]}/>
+        <Viewer kind={objects[active]} label={captions[active]}/>
         <p><span>{layers[active].index}</span> {captions[active]}</p>
       </div>
       <div>

@@ -41,7 +41,7 @@ export default function RegainFlowSystem() {
           ))}
         </nav>
         <div className="rf-rail-plate">
-          <Viewer key={index} kind={assemblies[index]} label={action[index]} />
+          <Viewer kind={assemblies[index]} label={action[index]} />
         </div>
         <p className="rf-rail-label">RF-621 <span>{action[index]}</span></p>
       </div>

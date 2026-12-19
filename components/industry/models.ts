@@ -7,6 +7,8 @@ export type Mechanism = {
   yaw: number;
   pitch: number;
   move: (seconds: number) => void;
+  /** Each animated transform is a separate coordinate system for batching. */
+  moving?: T.Object3D[];
 };
 
 const pi = Math.PI;
@@ -25,9 +27,22 @@ function workshop() {
     g.position.set(x,y,z);
     return g;
   };
+  // Keep buffers local to one model so a stage can dispose them together.
+  const geometries = new Map<string, T.BufferGeometry>();
+  function geometry(key: string, build: () => T.BufferGeometry) {
+    const cached = geometries.get(key);
+    if (cached) return cached;
+    const result = build();
+    geometries.set(key, result);
+    return result;
+  }
   const cube = new T.BoxGeometry();
   // Rounded injection-moulded housings and ball-milled metal edges.
   function bevel(g:T.Group,p:Vec,size:Vec,r:number,mat:Surface) {
+    const shape = geometry(`bevel:${size}:${r}`, () => roundedBox(size,r));
+    return part(g,shape,mat,p);
+  }
+  function roundedBox(size:Vec,r:number) {
     const shape = new T.BoxGeometry(...size, 10,10,10);
     const pos=shape.getAttribute("position");
     const inner=new T.Vector3(...size).multiplyScalar(.5).addScalar(-r);
@@ -39,10 +54,10 @@ function workshop() {
       pos.setXYZ(i,a.x,a.y,a.z);
     }
     shape.computeVertexNormals();
-    return part(g,shape,mat,p);
+    return shape;
   }
   function bolts(g:T.Group,y:number,radius:number,n:number,size:number,mat:Surface) {
-    const m=new T.InstancedMesh(new T.CylinderGeometry(size,size,size,6),mat,n);
+    const m=new T.InstancedMesh(geometry(`bolt:${size}`, () => new T.CylinderGeometry(size,size,size,6)),mat,n);
     for(let i=0;i<n;i++){
       const a=2*Math.PI*i/n;
       m.setMatrixAt(i,new T.Matrix4().makeRotationY(a).setPosition(Math.cos(a)*radius,y,Math.sin(a)*radius));
@@ -62,10 +77,20 @@ function workshop() {
     return m;
   }
   function cyl(g: T.Group, p: Vec, r: number, length: number, mat: Surface, end=r, segments=48) {
-    return part(g,new T.CylinderGeometry(end,r,length,segments),mat,p);
+    // Uniform cylinders (including rods) differ only by transform.
+    if (r === end) {
+      const unit = geometry(`tube:${segments}`, () => new T.CylinderGeometry(1,1,1,segments));
+      const mesh = part(g,unit,mat,p);
+      mesh.scale.set(r,length,r);
+      return mesh;
+    }
+    const shape = geometry(`cylinder:${r}:${end}:${length}:${segments}`,
+      () => new T.CylinderGeometry(end,r,length,segments));
+    return part(g,shape,mat,p);
   }
   function ring(g: T.Group, y: number, r: number, thickness: number, mat: Surface) {
-    const m = part(g,new T.TorusGeometry(r,thickness,10,80),mat,[0,y,0]);
+    const shape = geometry(`ring:${r}:${thickness}`, () => new T.TorusGeometry(r,thickness,10,80));
+    const m = part(g,shape,mat,[0,y,0]);
     m.rotation.x = pi/2;
     return m;
   }
@@ -219,7 +244,7 @@ function engine(k: Kit): Mechanism {
     cyl(conduit,[.85,.28,.124],.035,.071,titanium,.035,8);
     cyl(conduit,[.846,.5,.154],.038,.05,navy,.038,8);
   }
-  return {object,width:5.43,yaw:.71,pitch:.21,move(t){
+  return {object,moving:[rotor],width:5.43,yaw:.71,pitch:.21,move(t){
     rotor.rotation.y=t*.65;
     stages.forEach(m=>{m.rotation.y=1.4*t;});
     turbine.forEach(m=>{m.rotation.y=1.4*t;});
@@ -257,7 +282,7 @@ function scanner(k:Kit): Mechanism {
     for(let i=0;i<4;i++)box(object,[side*1.15-.115+.073*i,.173,-.067],[.044,.021,.01],i===3?light:blue);
     for(let i=0;i<14;i++)box(sled,[side*.378,-.211,.15+i*.109],[.03,.05,.016],white);
   }
-  return {object,width:5.54,yaw:-.65,pitch:.29,move(t){sled.position.z=.77+.56*Math.cos(t*.8);}};
+  return {object,moving:[sled],width:5.54,yaw:-.65,pitch:.29,move(t){sled.position.z=.77+.56*Math.cos(t*.8);}};
 }
 
 function storefront(k:Kit): Mechanism {
@@ -335,7 +360,7 @@ function conveyor(k:Kit): Mechanism {
     for(let j=0;j<8;j++)box(g,[.165+j*.024,.125,.476],[j%3?.009:.018,.139,.008],dark);
     return g;
   });
-  return {object,width:6.2,yaw:-.51,pitch:.44,move(t){
+  return {object,moving:crates,width:6.2,yaw:-.51,pitch:.44,move(t){
     crates.forEach((g,i)=>{const x=((i*1.87+.42+t*.54)%5.61)-2.805;
       g.position.x=x;g.scale.setScalar(Math.min(1,Math.max(.001,(2.8-Math.abs(x))*2)));});
   }};
@@ -362,7 +387,7 @@ function radio(k:Kit): Mechanism {
     box(object,[x,1.205,.06],[.025,.02,.095],k.white);
   }
   object.position.y=-.34;
-  return {object,width:6.38,yaw:-.57,pitch:.22,move(t){
+  return {object,moving:bars,width:6.38,yaw:-.57,pitch:.22,move(t){
     bars.forEach((b,i)=>{b.scale.y=.07+.2*Math.abs(Math.sin(t*2.1+i*.7));});
   }};
 }
@@ -399,7 +424,7 @@ function wind(k:Kit): Mechanism {
     }
     return hub;
   });
-  return {object,width:6.75,yaw:-.19,pitch:.12,move(t){
+  return {object,moving:hubs,width:6.75,yaw:-.19,pitch:.12,move(t){
     hubs.forEach((h,i)=>{h.rotation.z=.45+i*.53+t*(.42+i*.05);});
   }};
 }
@@ -430,7 +455,7 @@ function optics(k:Kit):Mechanism {
   const dome=k.part(lens,new T.SphereGeometry(.77,56,32),glass,[0,.8,0]);
   dome.scale.y=.39;
   for(let i=0;i<4;i++)ring(lens,.8+i*.08,.76-i*.098,.009,blue);
-  return {object,width:5.2,yaw:-.62,pitch:.54,move(t){lens.position.y=.08*Math.sin(t*1.45);lens.rotation.y=t*.22;}};
+  return {object,moving:[lens],width:5.2,yaw:-.62,pitch:.54,move(t){lens.position.y=.08*Math.sin(t*1.45);lens.rotation.y=t*.22;}};
 }
 
 function archive(k:Kit,paper=false):Mechanism {
@@ -459,7 +484,7 @@ function archive(k:Kit,paper=false):Mechanism {
       k.bolts(disk,.092,.086,6,.012,dark);
     }
   }
-  return {object,width:5.76,yaw:paper?.49:-.58,pitch:.5,move(t){
+  return {object,moving:layers,width:5.76,yaw:paper?.49:-.58,pitch:.5,move(t){
     layers.forEach((tray,i)=>{
       tray.position.y=(i-1.5)*(.59+.067*Math.sin(t*1.4));
       if(i===2)tray.position.z=.47+.42*Math.sin(t*1.19);
@@ -501,10 +526,10 @@ function routing(k:Kit,review=false):Mechanism {
     k.rod(reviewBoard,[.325,0,.12],[.503,-.174,.12],.047,light);
     k.rod(reviewBoard,[.503,-.174,.12],[.805,.219,.12],.047,light);
   }
-  return {object,width:5.83,yaw:.42,pitch:review?.48:.74,move(t){
+  return {object,moving:routes.map(r=>r.pulse),width:5.83,yaw:.42,pitch:review?.48:.74,move(t){
     routes.forEach(({pulse,line,x},i)=>{
       const u=(t*.52+i*.21)%1;
-      pulse.position.copy(line.getPointAt(x<0?u:1-u));pulse.position.y=.135;
+      line.getPointAt(x<0?u:1-u,pulse.position);pulse.position.y=.135;
     });
   }};
 }
@@ -533,7 +558,7 @@ function gimbal(k:Kit,paired=false):Mechanism {
     k.rod(inner,[1,0,0],[.82,0,0],.065,silver);
     return {inner,cage};
   });
-  return {object,width:paired?5.3:4.96,yaw:-.32,pitch:.24,move(t){
+  return {object,moving:dials.flatMap(d=>[d.inner,d.cage]),width:paired?5.3:4.96,yaw:-.32,pitch:.24,move(t){
     dials.forEach(({inner,cage},i)=>{
       inner.rotation.z=.47*Math.cos(t*.82+i*.3);
       cage.rotation.x=.55+t*.73;
@@ -556,11 +581,44 @@ function rotor(k:Kit):Mechanism {
   return {object,width:5.56,yaw:-.62,pitch:.25,move(t){vanes.rotation.y=t*.28;}};
 }
 
+// Preserve all animation pivots, existing instanced fans and bolt circles.
+// Repeated rigid parts share one draw per material/geometry within a pivot.
+function batchParts({ object, moving = [] }: Mechanism) {
+  object.updateMatrixWorld(true);
+  const pivots = new Set(moving);
+  const batches = new Map<string, { pivot: T.Object3D; parts: T.Mesh[] }>();
+  function visit(node: T.Object3D, pivot: T.Object3D) {
+    if (pivots.has(node)) pivot = node;
+    if (node instanceof T.Mesh && node !== pivot && !(node instanceof T.InstancedMesh)) {
+      const key = `${pivot.id}:${node.geometry.id}:${node.material.id}`;
+      const batch = batches.get(key);
+      if (batch) batch.parts.push(node);
+      else batches.set(key, { pivot, parts: [node] });
+    }
+    for (const child of node.children) visit(child, pivot);
+  }
+  visit(object, object);
+  const inverse = new T.Matrix4(), local = new T.Matrix4();
+  for (const { pivot, parts } of batches.values()) {
+    if (parts.length < 2) continue;
+    const { geometry, material } = parts[0];
+    const batch = new T.InstancedMesh(geometry, material, parts.length);
+    inverse.copy(pivot.matrixWorld).invert();
+    parts.forEach((part, i) => {
+      batch.setMatrixAt(i, local.multiplyMatrices(inverse, part.matrixWorld));
+      part.removeFromParent();
+    });
+    pivot.add(batch);
+  }
+}
+
 export function model(kind:ObjectKind) {
   const factories:Record<ObjectKind,(k:Kit)=>Mechanism>={
     turbofan:engine,scanner,conveyor,store:storefront,radio,wind,
     optics,archive,routing,platform:gimbal,rotor,
     records:k=>archive(k,true),decision:k=>routing(k,true),transfer:k=>gimbal(k,true),
   };
-  return factories[kind](workshop());
+  const assembly = factories[kind](workshop());
+  batchParts(assembly);
+  return assembly;
 }

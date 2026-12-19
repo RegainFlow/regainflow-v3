@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { comparisons } from "@/lib/content/comparisons";
+import AskAi from "@/components/AskAi";
 import Wordmark from "@/components/brand/Wordmark";
 import NavItemLink from "@/components/NavItemLink";
 import NewsletterSignup from "@/components/NewsletterSignup";
@@ -90,7 +91,8 @@ export default function SiteFooter() {
         </div>
 
         <div className="mt-14 border-t border-rf-hairline pt-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+          <AskAi />
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
             <p className="rf-utility">&copy; {year} RegainFlow</p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
               {/* Linked here rather than in the nav: it is written for machines,
