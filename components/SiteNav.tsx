@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowRight, ArrowUpRight, CalendarCheck, Landmark } from "lucide-react";
 import { usePathname } from "next/navigation";
 import {
   useCallback,
@@ -31,9 +32,21 @@ function useClient() {
   );
 }
 
-/** A featured item (`NavLink.featured`) is accented so it stands out in its panel. */
-function menuItemClass(item: NavLink) {
-  return item.featured ? "rf-menu-item rf-menu-item-featured" : "rf-menu-item";
+function MenuEntry({item, dismiss}: {item:NavLink; dismiss:()=>void}) {
+  const Icon = item.featured === "assessment" ? CalendarCheck : Landmark;
+  const Arrow = item.external ? ArrowUpRight : ArrowRight;
+  return (
+    <NavItemLink item={item} className={item.featured ? "rf-menu-item rf-priority" : "rf-menu-item"}
+      onClick={dismiss}>
+      {item.featured && <Icon className="rf-priority-icon" aria-hidden size={19} strokeWidth={1.8} />}
+      <span className="rf-menu-item-head">
+        {item.index && <span className="rf-menu-index">{item.index}</span>}
+        <span className="rf-menu-label">{item.label}</span>
+        {item.featured && <Arrow className="rf-priority-arrow" size={17} aria-hidden />}
+      </span>
+      <span className="rf-menu-hint">{item.hint}</span>
+    </NavItemLink>
+  );
 }
 
 /** True for the group whose route we are currently on. */
@@ -134,16 +147,7 @@ function DesktopGroup({
             // Items arrive in reading order rather than all at once.
             style={{ "--rf-stagger": `${i * 40}ms` } as CSSProperties}
           >
-            <NavItemLink item={item} className={menuItemClass(item)} onClick={onClose}>
-              <span className="rf-menu-item-head">
-                {item.index ? (
-                  <span className="rf-menu-index">{item.index}</span>
-                ) : null}
-                <span className="rf-menu-label">{item.label}</span>
-{item.featured ? <span className="rf-menu-badge">{item.featured}</span> : null}
-              </span>
-              <span className="rf-menu-hint">{item.hint}</span>
-            </NavItemLink>
+            <MenuEntry item={item} dismiss={onClose} />
           </li>
         ))}
       </ul>
@@ -370,22 +374,7 @@ export default function SiteNav({ cta }: { cta: ReactNode }) {
                     <ul className="mt-3 flex flex-col">
                       {group.items.map((item) => (
                         <li key={item.href}>
-                          <NavItemLink
-                            item={item}
-                            className={menuItemClass(item)}
-                            onClick={dismissMobile}
-                          >
-                            <span className="rf-menu-item-head">
-                              {item.index ? (
-                                <span className="rf-menu-index">
-                                  {item.index}
-                                </span>
-                              ) : null}
-                              <span className="rf-menu-label">{item.label}</span>
-{item.featured ? <span className="rf-menu-badge">{item.featured}</span> : null}
-                            </span>
-                            <span className="rf-menu-hint">{item.hint}</span>
-                          </NavItemLink>
+                          <MenuEntry item={item} dismiss={dismissMobile} />
                         </li>
                       ))}
                     </ul>

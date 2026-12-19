@@ -1,164 +1,192 @@
 import * as T from "three";
 
-type Point = [number, number, number];
-const path = (points: Point[], closed = false) =>
-  new T.CatmullRomCurve3(points.map(([x,y,z]) => new T.Vector3(x - 200, 200 - y, z)), closed);
-
-// One continuous optical cable. The front return crosses over the lower turn.
-// All three runs share the same material, vertex order and curved cross section.
-const loop = () => path([
-  [65,307,55],[105,279,72],[206,249,83],[281,222,64],[314,156,32],
-  [325,88,8],[302,58,0],[249,87,12],[166,141,25],[118,195,6],
-  [119,257,-38],[170,297,-53],[245,256,-49],[300,185,-37],
-  [254,126,-38],[160,104,-41],[110,114,-15],[96,166,5],
-  [118,218,25],[177,268,8],[162,313,-9],[95,338,8],[67,331,32],
-],true);
-
-const strokes = () => [
-  // Stem and bowl, a folded leg, then the sloping top stroke of the F.
-  path([[66,298,3],[66,203,2],[66,102,5],[68,79,6],[87,73,6],[138,73,8],
-    [177,80,10],[201,106,10],[202,144,8],[178,174,4],[142,182,0],[78,182,-3]]),
-  path([[71,166,-4],[135,227,8],[181,285,15],[214,323,8],[233,328,6],
-    [238,306,4],[238,253,2],[243,221,3],[263,211,6],[308,211,7]]),
-  path([[201,111,-7],[248,111,-1],[296,111,6],[342,111,9]]),
+// Control points are x, y, depth, half-width and roll.
+// Three swept pieces fold together at the bowl of the R. The profile is
+// reconstructed around the moving spine so the folds retain their volume.
+type Section = [number, number, number, number, number];
+const loop: Section[][] = [
+  [[62,293,-60,25,.88],[116,186,-7,38,.2],[167,130,17,34,-.69],
+    [241,91,20,32,-.54],[299,58,16,34,.08],[340,68,16,40,.7],
+    [331,129,35,51,.72],[295,219,60,50,.18],[195,256,71,37,-.4],
+    [91,274,60,35,-.05],[55,310,45,31,.42],[53,341,19,29,1.22],[88,352,-22,25,.85]],
+  [[49,294,0,23,1.12],[80,346,4,37,.78],[147,339,-23,41,-.11],
+    [231,291,-64,39,-.18],[288,213,-70,31,-.33],[285,164,-57,32,-.64],[254,129,-65,29,-.34]],
+  [[204,268,18,32,-.67],[109,222,10,38,.51],[83,151,1,39,.9],
+    [121,103,-44,40,.39],[203,113,-59,40,-.35],[301,166,-55,33,-.39]],
 ];
+// Each station pairs the two polished edges of the mark, plus the
+// depth of its midline and the lift at each edge. This keeps the two
+// diagonal cuts and counter of the original RF intact.
+type Station=[number,number,number,number,number,number];
+const mark: Station[][] = [
+  [[31,304,83,304,6,4],[31,235,83,235,7,10],[31,145,83,145,17,-8],
+    [31,93,83,115,17,-13],[31,64,84,111,15,-8],[35,60,88,110,13,1],
+    [90,60,114,110,10,10],[140,60,139,110,8,3],[197,84,162,119,15,-6],
+    [223,141,171,142,24,-14],[199,200,162,165,15,2],[149,223,139,174,11,9],
+    [126,223,112,174,9,3],[96,223,71,174,6,0]],
+  [[127,174,75,193,-14,5],[163,218,117,246,1,9],[197,260,162,302,16,-6],
+    [211,278,190,337,15,-3],[214,280,195,340,11,2],[214,265,236,340,7,6],
+    [214,239,262,340,6,0],[216,234,265,337,6,-3],[234,197,265,266,1,-6],
+    [239,192,267,243,2,-10],[264,192,275,242,5,-5],[328,192,302,242,12,5]],
+  [[187,100,184,149,-30,-6],[215,100,209,149,-18,5],
+    [263,100,251,149,0,10],[314,100,295,149,7,0],[367,100,341,149,2,-9]],
+];
+function target(points:Station[]) {
+  const edge=(left:boolean)=>new T.CatmullRomCurve3(points.map(([x1,y1,x2,y2,z,tilt])=>
+    left?new T.Vector3(x1-200,200-y1,z+tilt):new T.Vector3(x2-200,200-y2,z-tilt)));
+  const left=edge(true),right=edge(false);
+  return (t:number)=>{
+    const a=left.getPoint(t),b=right.getPoint(t);
+    const index=Math.min(points.length-2,Math.floor(t*(points.length-1)));
+    const preserveLine=(curve:T.CatmullRomCurve3,v:T.Vector3)=>{
+      const from=curve.points[index],to=curve.points[index+1];
+      if(from.x===to.x)v.x=from.x;
+      if(from.y===to.y)v.y=from.y;
+    };
+    preserveLine(left,a);
+    preserveLine(right,b);
+    return [a.clone().lerp(b,.5),a.sub(b).multiplyScalar(.5)];
+  };
+}
 
-const tau = Math.PI*2;
+function profile(points: Section[]) {
+  const spine = new T.CatmullRomCurve3(points.map(([x,y,z]) => new T.Vector3(x-200,200-y,z)));
+  const control = new T.CatmullRomCurve3(points.map(p=>new T.Vector3(p[3],p[4],0)),false,"catmullrom");
+  return (t:number) => {
+    const u = spine.getUtoTmapping(t,0);
+    return [spine.getPoint(u), spine.getTangent(u), control.getPoint(u)];
+  };
+}
 
-// The same fibers travel from the knot to the mark. Each carries its own
-// normal, flight time, arcing path and highlights throughout the transition.
-function loom(compact:boolean) {
-  const source=loop(), marks=strokes();
-  const lengths=marks.map(curve=>curve.getLength());
-  const total=lengths.reduce((sum,n)=>sum+n,0);
-  const count=compact?42:62;
-  const steps=compact?300:484;
-  const initial=source.computeFrenetFrames(steps,true);
-  const from:number[]=[], to:number[]=[], normal:number[]=[], finish:number[]=[];
-  const coords:number[]=[], indices:number[]=[];
-  let offset=0;
-  marks.forEach((mark,run)=>{
-    const size=run===2?steps-offset:Math.round(steps*lengths[run]/total);
-    for(let i=0;i<=size;i++) {
-      const u=(offset+i)/steps, v=i/size;
-      const p=source.getPointAt(u), q=mark.getPointAt(v);
-      const n=initial.normals[offset+i], b=initial.binormals[offset+i];
-      const tangent=mark.getTangentAt(v);
-      const edge=new T.Vector3(-tangent.y,tangent.x,0).normalize();
-      const face=new T.Vector3().crossVectors(tangent,edge);
-      const radius=35.8+3*Math.sin(tau*3*u+.5)+1.7*Math.sin(tau*5*u);
-      for(let j=0;j<count;j++) {
-        for(let side=0;side<2;side++) {
-          const theta=tau*(j+side)/count;
-          const a=theta+tau*u*1+.5*Math.sin(tau*u*3);
-          const h=n.clone().multiplyScalar(Math.cos(a)).addScaledVector(b,Math.sin(a));
-          const angle=theta+.54*Math.sin(v*3.7+run);
-          const g=edge.clone().multiplyScalar(Math.cos(angle)).addScaledVector(face,Math.sin(angle));
-          const rest=p.clone().addScaledVector(h,radius);
-          const end=q.clone().addScaledVector(g,run===2?24:25);
-          // Preserve the angled cuts on the F. Recede the inner tips into
-          // the adjacent run to join the stem and leg without square seams.
-          if (run>0) end.x+=.5*g.y*25*Math.pow(v,5);
-          from.push(rest.x,rest.y,rest.z);
-          to.push(end.x,end.y,end.z);
-          normal.push(h.x,h.y,h.z);finish.push(g.x,g.y,g.z);
-          coords.push(u,j,side);
-        }
-        if(i){
-          const c=from.length/3-2,d=c-count*2;
-          indices.push(d,c,d+1,d+1,c,c+1);
+function cast(compact:boolean) {
+  const data:Record<string,number[]>={position:[],endPoint:[],startAxis:[],endAxis:[],startShape:[],rail:[]};
+  const triangles:number[]=[];
+  const around=compact?56:88;
+  loop.forEach((path,part)=>{
+    const start=profile(path), finish=target(mark[part]);
+    const length=(compact?144:224)*(part===0?2:1);
+    for(let i=0;i<=length;i++){
+      const u=i/length;
+      const [a,axis,shape]=start(u), [b,lip]=finish(u);
+      for(let j=0;j<=around;j++){
+        data.position.push(a.x,a.y,a.z);
+        data.endPoint.push(b.x,b.y,b.z);
+        data.startAxis.push(axis.x,axis.y,axis.z);
+        data.endAxis.push(lip.x,lip.y,lip.z);
+        data.startShape.push(shape.x,shape.y,shape.z);
+        data.rail.push(u,j/around,part);
+        if(i&&j){
+          const k=data.position.length/3-1,prev=k-around-1;
+          triangles.push(prev-1,k-1,k,k,prev,prev-1);
         }
       }
     }
-    offset+=size;
   });
   const geo=new T.BufferGeometry();
-  for(const [key,data] of Object.entries({position:from,normal,arrive:to,direction:finish,fiber:coords}))
-    geo.setAttribute(key,new T.Float32BufferAttribute(data,3));
-  geo.setIndex(indices);
+  for(const [key,values] of Object.entries(data))geo.setAttribute(key,new T.Float32BufferAttribute(values,3));
+  geo.setIndex(triangles);
   return geo;
 }
 
 const vertex=`
+  attribute vec3 endPoint, startAxis, endAxis, startShape, rail;
   uniform float phase, clock;
-  attribute vec3 arrive, direction, fiber;
-  varying vec3 guide, coord, point;
-  varying float scatter;
+  varying vec3 vPosition, vNormal, vRail;
+  const float TAU=6.2831853;
   void main(){
-    float u=fiber.x, id=fiber.y;
-    float seed=fract(sin(id*12.34)*451.91);
-    float t=smoothstep(0.,1.,clamp(phase*1.80-.20*seed-.60*u,0.,1.));
-    float wave=sin(t*3.14159265);
-    vec3 axis=mix(normal,direction,t);
-    vec3 pos=mix(position,arrive,t);
-    float swirl=6.28318*(u*2.+seed)+t*2.3;
-    pos+=wave*(axis*(8.+seed*31.)+vec3(sin(swirl)*8.+36.*cos(u*6.28),cos(swirl)*10.+36.*sin(u*6.28),sin(swirl+seed)*34.));
-    float spin=wave*(.28*(seed-.5)+.19*sin(6.28*u));
-    pos.xy=mat2(cos(spin),-sin(spin),sin(spin),cos(spin))*pos.xy;
-    pos.xy*=1.-.095*wave;
-    pos.z+=3.6*sin(clock*.74+6.28*u);
-    guide=normalMatrix*axis;
-    coord=fiber;
-    point=(modelViewMatrix*vec4(pos,1.)).xyz;
-    scatter=wave;
-    gl_Position=projectionMatrix*vec4(point,1.);
-  }`;
+    float t=smoothstep(.105,1.,phase);
+    float u=rail.x;
+    float part=rail.z;
+    float arch=4.*t*(1.-t);
+    vec3 p=mix(position,endPoint,t);
+    vec3 axis=startAxis;
+    vec3 shape=startShape;
+    vec3 across=normalize(vec3(-axis.y,axis.x,0.));
+    vec3 face=cross(axis,across);
+    float a=shape.y+.08*sin(4.*u+part+clock*.43);
+    vec3 width=cos(a)*across+sin(a)*face;
+    vec3 depth=-sin(a)*across+cos(a)*face;
+    float angle=TAU*rail.y;
+    float x=cos(angle), y=sin(angle);
+    float end=smoothstep(0.,.009,min(u,1.-u));
+    float thick=.42;
+    vec3 lip=mix(shape.x*width,endAxis,t);
+    vec3 crown=mix(depth*shape.x*thick,vec3(0.,0.,12.),t);
+    p+=lip*x*(.982+.018*end)+crown*y*(.12+.88*end);
+    p.z+=arch*(sin(u*TAU+part)*22.+(1.-part)*19.);
+    p.xy+=arch*vec2(9.*sin(TAU*u),13.*cos(3.1*u+part));
+    vPosition=(modelViewMatrix*vec4(p,1.)).xyz;
+    vNormal=normalMatrix*(normalize(lip)*x*thick+normalize(crown)*y);
+    vRail=rail;
+    gl_Position=projectionMatrix*vec4(vPosition,1.);
+  }
+`;
 
 const fragment=`
-  varying vec3 guide, coord, point;
-  varying float scatter;
   uniform float clock;
-  float line(float x,float width){float f=x/width; return exp(-f*f);}
+  varying vec3 vPosition, vNormal, vRail;
+  float lobe(float x,float spread){ float d=x/spread; return exp(-d*d); }
   void main(){
-    float id=coord.y;
-    float at=coord.x*6.283185;
-    float w=coord.z-.5;
-    float split=smoothstep(.08,.91,scatter);
-    float cut=abs(fract(coord.x*97.+id*.342+sin(id))-.5);
-    // The strands separate into short faceted lengths in flight.
-    if(abs(w)>.5-.14*split || cut>.5-.115*split) discard;
-    vec3 n=normalize(guide);
+    float side=cos(vRail.y*6.2831853);
+    float u=vRail.x, part=vRail.z;
+    float along=u*(part<.5?15.2:7.1)+part*4.3;
+    float travel=clock*.61;
+    vec3 n=normalize(vNormal);
     if(n.z<0.) n=-n;
-    float facet=w*2.;
-
-    vec3 v=normalize(n+vec3(n.y,-n.x,0.)*(.09*facet+.16*facet*facet*facet));
-    float rim=1.-abs(n.z);
-    float shade=.48+.38*sin(at*4.+.6+clock*.42)+.13*sin(id*.47);
-    float s=v.x*.56+v.y*.78+v.z*.43;
-    float d=s+.25*sin(4.*at+.45*clock)+.08*sin(at*9.-clock*.35);
-    float strip=.76*line(d-.59,.055)+.9*line(d+.51,.048)+.3*line(d-.27,.035);
-    float reflectBlue=line(d-.56,.24)+.85*line(d+.41,.34);
-    float bank=line(v.x-.33*v.y-.47+.18*sin(at*3.+clock*.5),.16);
-    float vein=line(w-.32,.105)+.46*line(w+.40,.08);
-    float caustic=pow(max(0.,rim),2.);
-    vec3 col=vec3(.004,.007,.062)+vec3(.002,.014,.52)*shade;
-    col+=vec3(.012,.077,.43)*reflectBlue+vec3(.006,.34,.69)*bank;
-    col+=vec3(.1,.18,.36)*vein+vec3(.065,.19,.63)*caustic;
-    col+=vec3(.92,.96,1.)*(strip*(.65+.8*vein)+1.25*pow(caustic,1.24)+bank*vein*.85);
-    col+=vec3(.72,.78,.89)*(line(d-.64,.022)+line(d+.45,.024)+.61*line(d+.57,.12)*vein);
-    col*=.57+.43*smoothstep(-105.,56.,point.z+680.);
-    col+=vec3(.37,.68,1.)*split*line(cut-.375,.035);
-    gl_FragColor=vec4(col,1.);
-  }`;
+    float fres=pow(1.-n.z,2.1);
+    float flute=(side*.5+.5)*21.;
+    float cells=fract(flute)-.5;
+    float aa=clamp(fwidth(flute),.015,.95);
+    float fine=(1.-smoothstep(.025,.085+aa*.45,abs(cells)))*(1.-.8*aa);
+    float curve=side+.22*sin(along+travel)+.16*n.y;
+    float phaseShift=sin(6.28318*cells)*.032*(1.-aa);
+    float flow=along+.67*side+.22*cos(along*1.7)-travel+phaseShift+.27*sin(5.*side+along*.4);
+    float soft=lobe(curve-.54,.4)+.67*lobe(curve+.62,.22);
+    float bands=lobe(sin(flow),.45);
+    float narrow=lobe(sin(flow+.03),.12);
+    float key=lobe(curve-.73,.084)+.88*lobe(curve+.8,.07);
+    float edge=lobe(1.-abs(side),.066);
+    float pearl=.45+.55*cos(2.*along+1.9*side-travel*.62);
+    vec3 rgb=vec3(.001,.008,.061)+vec3(.003,.035,.44)*soft;
+    rgb+=vec3(.007,.14,.63)*bands*(.37+soft);
+    rgb+=vec3(.005,.47,.68)*lobe(sin(flow*1.94+.4*side),.16)*soft;
+    rgb+=vec3(.029,.087,.23)*fine;
+    rgb*=.65+.35*(.5+.5*sin(cells*6.2831853));
+    rgb+=vec3(.32,.47,.93)*(edge*.83+fres+.24*key);
+    float bounce=lobe(side+.9*sin(.48*along+.2*travel),.19);
+    rgb+=vec3(.89,.94,1.)*(key*pearl+narrow*(.21+soft)*pearl+fine*(soft*.39+bands*.32+key*.32));
+    rgb+=vec3(.19,.38,.86)*bounce*bands+vec3(.32,.45,.62)*key*bands;
+    rgb+=vec3(.98,.98,1.)*lobe(1.-abs(side),.014)*(.69+.4*sin(along*1.8+travel));
+    float caustic=lobe(sin(flow*1.28-.4*side+.09*sin(3.*along)),.08);
+    rgb+=vec3(.035,.21,.73)*(caustic+.1*soft);
+    rgb+=vec3(.42,.79,1.)*fine*(.18+.58*lobe(sin(flow*.77+side),.3));
+    float prism=sin(1.8*(flow-phaseShift)+side-.5*travel);
+    rgb+=vec3(.17,.46,.84)*lobe(prism,.135)*soft;
+    rgb+=vec3(.95,.97,1.)*lobe(prism,.082)*lobe(sin(curve*3.+along*.36),.26);
+    rgb*=.45+.62*smoothstep(-75.,45.,vPosition.z+680.);
+    gl_FragColor=vec4(rgb,1.);
+  }
+`;
 
 export function glassRenderer(canvas:HTMLCanvasElement) {
-  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power"});
+  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"default"});
   const camera=new T.OrthographicCamera(-200,200,200,-200,.1,1200);
   camera.position.z=680;
   const scene=new T.Scene();
   const uniforms={phase:{value:0},clock:{value:0}};
   const material=new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:fragment,side:T.DoubleSide});
-  const geo=loom(canvas.clientWidth<520);
+  const geo=cast(canvas.clientWidth<480);
   const cable=new T.Mesh(geo,material);
   cable.frustumCulled=false;
   scene.add(cable);
   return {
     draw(phase:number,time:number){
-      const size=Math.min(1500,Math.round(canvas.clientWidth*Math.min(devicePixelRatio,2)));
+      const size=Math.min(1560,Math.round(canvas.clientWidth*Math.min(devicePixelRatio,2)));
       if(size&&size!==canvas.width)renderer.setSize(size,size,false);
       uniforms.phase.value=phase;
       uniforms.clock.value=time;
-      cable.rotation.set(.052*Math.sin(.63*time),.095*Math.sin(.5*time),.027*Math.sin(.39*time));
+      const turn=Math.sin(phase*Math.PI);
+      cable.rotation.set(.045*Math.sin(.47*time)*phase,(.07+.09*turn)*Math.sin(.57*time)*phase,.035*turn);
       renderer.render(scene,camera);
     },
     dispose(){geo.dispose();material.dispose();renderer.dispose();},
@@ -174,9 +202,12 @@ export function bindGlass(host:HTMLButtonElement,canvas:HTMLCanvasElement,poster
 
   function paint(){
     if(view && !lost){
-      view.draw(phase,clock);
-      canvas.style.opacity="1";
-      poster.style.opacity="0";
+      // Bring the polished surface up before the spines start folding.
+      const blend=T.MathUtils.smoothstep(phase,0,.155);
+      if(blend>0)view.draw(phase,clock);
+      canvas.style.opacity=String(blend);
+      poster.style.opacity=String(1-blend);
+      host.removeAttribute("data-fallback");
     } else {
       canvas.style.opacity="0";
       poster.style.opacity=String(1-phase);
@@ -191,8 +222,11 @@ export function bindGlass(host:HTMLButtonElement,canvas:HTMLCanvasElement,poster
       clock+=dt;
       const beat=(clock-epoch)%13;
       const show=hover||focus||clock<manualUntil||(beat>=4 && beat<9);
-      phase=T.MathUtils.clamp(phase+(show?dt:-dt)/2.15,0,1);
-      paint();
+      const next=T.MathUtils.clamp(phase+(show?dt:-dt)/2.15,0,1);
+      if(phase || next){
+        phase=next;
+        paint();
+      }
     }
     frame=requestAnimationFrame(animate);
   }
@@ -201,7 +235,7 @@ export function bindGlass(host:HTMLButtonElement,canvas:HTMLCanvasElement,poster
     previous=0;
     if(!visible||document.hidden||lost)return;
     if(!view && window.WebGL2RenderingContext){
-      try { view=glassRenderer(canvas); } catch { lost=true; }
+      try { view=glassRenderer(canvas); } catch { view=undefined; }
     }
     if(reduced.matches)phase=Number(hover||focus||manualUntil>clock);
     paint();

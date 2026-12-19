@@ -155,12 +155,8 @@ export interface NavLink {
    * not; an item that is gets a name here rather than an inline string.
    */
   event?: RfEvent;
-  /**
-   * Accents the item in its panel and shows this text as a small badge beside
-   * the label, e.g. `Gov ↗`. For the one route in a group that deserves to be
-   * found first.
-   */
-  featured?: string;
+  /** Highlight a priority route on desktop, mobile and in the footer. */
+  featured?: "assessment" | "government";
 }
 
 export interface NavGroup {
@@ -201,6 +197,7 @@ export const NAV: NavGroup[] = [
       },
       {
         label: "Free assessment",
+        featured: "assessment",
         href: "/assessment",
         hint: "Estimate time lost and get a written plan",
         secondary: true,
@@ -218,6 +215,7 @@ export const NAV: NavGroup[] = [
       })),
       {
         label: "Government contracting",
+        featured: "government",
         href: GOV_SITE_URL,
         hint: "Capability statement and past performance",
         external: true,

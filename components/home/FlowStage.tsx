@@ -22,7 +22,7 @@ export default function FlowStage() {
       <AsciiField className="rf-ascii-field flow-wave" animate={false} />
       <button type="button" ref={host} className="flow-art" aria-label="Transform the glass loop into the RF monogram">
         <span ref={original} className="flow-glass">
-          <Image src="/flow/filaments.webp" alt="" width={1254} height={1254} preload unoptimized draggable={false}/>
+          <Image src="/flow/glass.webp" alt="" width={1254} height={1254} preload unoptimized draggable={false}/>
         </span>
         <canvas ref={canvas} aria-hidden="true" />
       </button>

@@ -67,7 +67,7 @@ export default function SiteFooter() {
               <ul className="mt-3 flex flex-col gap-1.5">
                 {group.items.map((item) => (
                   <li key={item.href}>
-                    <NavItemLink item={item} className="rf-nav-link">
+                    <NavItemLink item={item} className={item.featured ? "rf-nav-link rf-footer-priority" : "rf-nav-link"}>
                       {item.label}
                     </NavItemLink>
                   </li>

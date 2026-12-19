@@ -14,10 +14,10 @@ type Vec = [number, number, number];
 type Surface = T.Material;
 
 function workshop() {
-  const steel = (color: number, metalness = .65, roughness = .29) =>
+  const steel = (color: number, metalness = .78, roughness = .26) =>
     new T.MeshStandardMaterial({ color, metalness, roughness, side: T.DoubleSide });
-  const silver = steel(0xb2c3da), navy = steel(0x172b49), dark = steel(0x0a1324, .38);
-  const white = steel(0xf2f6ff, .27), blue = steel(0x1754ec, .46), gold = steel(0xe69252);
+  const silver = steel(0xbfcddd), navy = steel(0x172b49), dark = steel(0x0a1324, .38);
+  const white = steel(0xf2f6ff, .27), blue = steel(0x124bdd, .56, .21), gold = steel(0xe69252);
   const light = new T.MeshBasicMaterial({ color: 0x80deff });
   const group = (parent: T.Group, x=0, y=0, z=0) => {
     const g = new T.Group();
@@ -84,14 +84,22 @@ type Kit = ReturnType<typeof workshop>;
 // continuously from root to tip. The section is illustrative, not to scale.
 function fan(g: T.Group, y: number, radius: number, n: number, mat: Surface) {
   const geo = new T.BufferGeometry(), coords: number[] = [], faces: number[] = [];
-  for (let k=0; k<=14; k++) {
-    const s=k/14, r=radius*(.24+.76*s), sweep=.36*s*s-.06*s;
-    for (const edge of [-1,1]) {
-      const theta=sweep+edge*pi/n*(1.12-.19*s);
-      coords.push(r*Math.cos(theta),radius*(edge*(.119-.076*s)+.086*s*s),r*Math.sin(theta));
+  const large=radius>1;
+  const spans=large?30:9, chords=large?12:4;
+  for (let k=0; k<=spans; k++) {
+    const s=k/spans, r=radius*(.236+.764*s);
+    const sweep=large ? .46*s*s-.19*s : .33*s*s-.06*s;
+    for(let c=0;c<=chords;c++){
+      const v=c/chords, edge=v*2-1;
+      const theta=sweep+edge*pi/n*(1.14-.16*s)+.026*(1-edge*edge);
+      // Bow each section across its chord. A rolled leading edge catches
+      // a thin rim of light even at grazing angles.
+      const camber=(1-edge*edge)*(.046-.018*s)+.009*Math.exp(-v*26);
+      const axial=edge*(large?.113-.046*s:.081-.047*s)+camber+.072*s*s;
+      coords.push(r*Math.cos(theta),radius*axial,r*Math.sin(theta));
+      const a=k*(chords+1)+c,b=a-chords-1;
+      if(k&&c)faces.push(b-1,b,a-1,a-1,b,a);
     }
-    const a=2*k;
-    if (k) faces.push(a-2,a-1,a,a,a-1,a+1);
   }
   geo.setAttribute("position",new T.Float32BufferAttribute(coords,3));
   geo.setIndex(faces);
@@ -104,7 +112,7 @@ function fan(g: T.Group, y: number, radius: number, n: number, mat: Surface) {
 }
 
 function engine(k: Kit): Mechanism {
-  const {silver,navy,dark,blue,light,gold,cyl,rod,group,ring,part}=k;
+  const {silver,navy,dark,blue,gold,cyl,rod,group,ring,part}=k;
   const object=new T.Group(), axis=group(object);
   axis.rotation.z=-pi/2;
   const intake=group(axis), core=group(axis), hot=group(axis), exhaust=group(axis);
@@ -112,17 +120,37 @@ function engine(k: Kit): Mechanism {
   function shell(g:T.Group, from:number, to:number, r:number, end:number, mat:Surface, cut=false) {
     part(g,new T.CylinderGeometry(end,r,to-from,80,1,true,cut ? 1.15 : 0,cut ? 4 : 2*pi),mat,[0,(from+to)/2,0]);
   }
-  cyl(axis,[0,0,0],.092,4.65,silver);
+  const titanium=new T.MeshStandardMaterial({color:0x748397,metalness:.86,roughness:.29,side:T.DoubleSide});
+  const graphite=new T.MeshStandardMaterial({color:0x192638,metalness:.63,roughness:.31,side:T.DoubleSide});
+  cyl(axis,[0,.13,0],.092,4.18,silver);
   shell(intake,-1.98,-1.39,1.35,1.38,navy);
   shell(intake,-1.39,-.86,1.38,1.12,silver,true);
   shell(intake,-.86,-.61,1.12,.90,navy,true);
-  ring(intake,-1.97,1.32,.087,silver);
-  ring(intake,-1.91,1.238,.018,light);
+  // Roll the lip back into the duct, including the inner acoustic liner.
+  const inlet=[[1.38,-1.62],[1.389,-1.75],[1.39,-1.89],[1.385,-1.956],
+    [1.372,-2.002],[1.351,-2.029],[1.317,-2.045],[1.284,-2.042],
+    [1.254,-2.026],[1.233,-1.998],[1.23,-1.95],[1.235,-1.925]];
+  part(intake,new T.LatheGeometry(inlet.map(([r,y])=>new T.Vector2(r,y)),128),silver,[0,0,0]);
+  shell(intake,-1.86,-1.69,1.391,1.392,navy);
+  ring(intake,-1.815,1.392,.005,blue);
+  ring(intake,-1.73,1.392,.007,titanium);
+  shell(intake,-1.985,-1.4,1.235,1.246,graphite);
+  ring(intake,-1.956,1.235,.008,titanium);
+  ring(intake,-1.885,1.238,.006,blue);
   for(let i=0;i<7;i++) ring(intake,-1.42-i*.062,1.375-i*.004,i===0?.036:.01,i===0?blue:silver);
-  fan(rotor,-1.79,1.23,28,silver);
-  cyl(rotor,[0,-1.91,0],.08,.59,navy,.365);
-  ring(rotor,-1.96,.205,.024,blue);
-  cyl(rotor,[0,-2.235,0],.021,.075,silver,.095);
+  // The outlet guide vanes stay fixed behind the rotating fan.
+  cyl(intake,[0,-1.38,0],1.222,.035,dark,1.21,96);
+  const guide=fan(intake,-1.495,1.204,40,graphite);
+  guide.scale.z=-1;
+  fan(rotor,-1.755,1.229,22,titanium);
+  const spinner=new T.LatheGeometry(Array.from({length:41},(_,i)=>{
+    const t=i/40*pi/2;
+    return new T.Vector2(.346*Math.sin(t),-1.79-.483*Math.cos(t));
+  }),80);
+  part(rotor,spinner,graphite,[0,0,0]);
+  cyl(rotor,[0,-1.744,0],.346,.096,graphite);
+  ring(rotor,-1.809,.345,.008,silver);
+  ring(rotor,-1.772,.346,.005,titanium);
   cyl(intake,[0,-1.19,0],.67,.95,dark,.56);
   for(let i=0;i<13;i++) {
     const arm=group(intake);
@@ -134,7 +162,7 @@ function engine(k: Kit): Mechanism {
     const y=-1.13+i*.195, r=.77-i*.022;
     cyl(core,[0,y,0],r*.6,.192,i%2?navy:dark);
     ring(core,y-.059,r*.64,.023,silver);
-    return fan(core,y,r,39,i%3===0?blue:silver);
+    return fan(core,y,r,39,i%3===0?navy:titanium);
   });
   ring(core,-.57,.83,.04,blue);
   ring(core,.62,.674,.034,silver);
@@ -143,11 +171,22 @@ function engine(k: Kit): Mechanism {
   for(let i=0;i<18;i++) {
     const chamber=group(hot);
     chamber.rotation.y=i*pi/9;
-    cyl(chamber,[.54,.895,0],.076,.43,i%2?gold:silver,.11,14);
+    cyl(chamber,[.54,.895,0],.076,.43,i%3?graphite:gold,.11,32);
     cyl(chamber,[.54,1.11,0],.108,.046,navy);
   }
   const turbine=[1.23,1.41,1.59].map((y,i)=>fan(hot,y,.68+i*.025,32,i===1?gold:silver));
-  shell(exhaust,1.62,2.31,.79,.61,silver);
+  shell(exhaust,1.62,2.31,.79,.61,titanium);
+  for(let j=0;j<6;j++){
+    const pipe=group(core);
+    pipe.rotation.y=.28+j*.245;
+    const run=new T.CatmullRomCurve3([
+      new T.Vector3(1.084,-.91,0),new T.Vector3(.921,-.725,.02),
+      new T.Vector3(.906,-.34,-.12),new T.Vector3(.851,.13,-.24),
+      new T.Vector3(.843,.46,-.24),new T.Vector3(.862,.78,-.16),
+      new T.Vector3(.842,1.31,-.14),new T.Vector3(.756,1.57,-.04)]);
+    part(pipe,new T.TubeGeometry(run,44,j%2?.013:.021,8,false),j%2?graphite:silver,[0,0,0]);
+    for(const y of [.91,1.1])cyl(pipe,[.862,y,-.15],.033,.043,navy,.033,8);
+  }
   ring(exhaust,1.65,.798,.04,navy);
   ring(exhaust,2.31,.6,.032,blue);
   cyl(exhaust,[0,2.19,0],.445,.81,dark,.075);
@@ -158,21 +197,27 @@ function engine(k: Kit): Mechanism {
     rod(tube,[.84,.52,.16],[.65,.65,.13],.021,silver);
   }
   k.bolts(intake,-1.993,1.241,64,.016,navy);
-  k.bolts(rotor,-1.87,.35,24,.014,silver);
-  ring(rotor,-1.852,.349,.028,dark);
+  k.bolts(rotor,-1.826,.343,22,.012,titanium);
   ring(intake,-1.62,1.365,.033,blue);
   const spiral:T.Vector3[]=[];
   for(let j=0;j<=64;j++){
-    const u=j/64, a=3.6*pi*u;
-    spiral.push(new T.Vector3((.084+.17*u)*Math.cos(a),-2.2+.35*u,(.084+.17*u)*Math.sin(a)));
+    const u=j/64, a=2.25*pi*u, t=1.18*u, r=.347*Math.sin(t);
+    spiral.push(new T.Vector3(r*Math.cos(a),-1.79-.484*Math.cos(t),r*Math.sin(a)));
   }
-  part(rotor,new T.TubeGeometry(new T.CatmullRomCurve3(spiral),72,.011,7,false),silver,[0,0,0]);
+  part(rotor,new T.TubeGeometry(new T.CatmullRomCurve3(spiral),84,.014,8,false),k.white,[0,0,0]);
+  // Compressor flanges and case fasteners.
+  for(const [y,r] of [[-.65,.86],[-.26,.797],[.16,.75],[.57,.71],[1.57,.78]]){
+    ring(core,y,r,.024,titanium);
+    ring(core,y+.046,r-.004,.011,silver);
+    k.bolts(core,y-.015,r,36,.032,silver);
+  }
   for(let j=0;j<8;j++)ring(exhaust,1.7+j*.073,.776-j*.019,.011,j===3?gold:navy);
   for(let j=0;j<12;j++){
     const conduit=group(core);
     conduit.rotation.y=1.06+j*.36;
-    k.box(conduit,[.853,-.21,0],[.09,.24,.107],j%3?navy:silver);
-    k.box(conduit,[.85,.28,.124],[.069,.12,.089],blue);
+    cyl(conduit,[.857,-.29,0],.039,.105,j%3?graphite:silver,.039,8);
+    cyl(conduit,[.85,.28,.124],.035,.071,titanium,.035,8);
+    cyl(conduit,[.846,.5,.154],.038,.05,navy,.038,8);
   }
   return {object,width:5.43,yaw:.71,pitch:.21,move(t){
     rotor.rotation.y=t*.65;
