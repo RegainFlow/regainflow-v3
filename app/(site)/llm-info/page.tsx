@@ -8,6 +8,7 @@ import {
   REPORT_NAME,
   REPORT_TERMS,
 } from "@/lib/content/assessment";
+import { getCaseStudies } from "@/lib/case-studies.server";
 import { reportDate } from "@/lib/content/reports";
 import { getReports } from "@/lib/reports.server";
 import { MANIFESTO, MISSION, TEAM, VISION } from "@/lib/content/company";
@@ -66,10 +67,12 @@ const KEY_FACTS: { term: string; detail: string }[] = [
   { term: "Contact", detail: CONTACT_EMAIL },
 ];
 
+// The case-study and report sections read their tables. Cached, and rebuilt
+// at most once a minute: see `docs/content-cache.md`.
 export const revalidate = 60;
 
 export default async function LlmInfoPage() {
-  const reports = await getReports();
+  const [studies, reports] = await Promise.all([getCaseStudies(), getReports()]);
 
   return (
     <>
@@ -507,6 +510,47 @@ export default async function LlmInfoPage() {
                     </ul>
                   </>
                 ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="experience" className="rf-section">
+        <div className="rf-shell py-14 md:py-18">
+          <p className="rf-eyebrow">Case studies</p>
+          <h2 className="rf-h2 mt-5 max-w-[26ch]">
+            Systems delivered, in production.
+          </h2>
+          {/* States the absence of figures rather than defending the figures
+              that used to be here. This page is written to be quoted, so an
+              assistant summarizing it should come away knowing there are no
+              numbers to quote and why — otherwise the gap reads as an omission
+              worth filling, which is how invented metrics get attributed to us. */}
+          <p className="rf-body mt-6 max-w-[62ch]">
+            RegainFlow&rsquo;s own engagements. They carry no performance
+            figures: a number is published only once it can be sourced and
+            defended in a procurement conversation.
+          </p>
+
+          <ul className="mt-10 grid gap-x-10 gap-y-6 border-t border-rf-hairline pt-6 sm:grid-cols-2">
+            {studies.map((study) => (
+              <li key={study.slug}>
+                <h3 className="rf-h3">
+                  <Link
+                    href={`/insights/${study.slug}`}
+                    className="rf-nav-link"
+                  >
+                    {study.title}
+                  </Link>
+                </h3>
+                <p className="rf-utility mt-2">{study.industry}</p>
+                <p className="rf-body mt-2 max-w-[46ch]">{study.summary}</p>
+                <p className="rf-mech mt-3">
+                  {study.capabilityTags.map((tag) => (
+                    <span key={tag}>{tag}</span>
+                  ))}
+                </p>
               </li>
             ))}
           </ul>

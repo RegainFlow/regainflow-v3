@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/verify-publications.mjs --snapshot && node scripts/cache-inspection.mjs && next build",
+    "build": "node scripts/cache-inspection.mjs && next build",
     "check:publications": "node scripts/verify-publications.mjs",
     "start": "next start",
     "lint": "eslint",

@@ -204,3 +204,12 @@
   .rf-publications { grid-template-columns:1fr; }
   .rf-index-head { align-items:start; flex-direction:column; }
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  .rf-consult li button[data-cycling="true"] { position:relative; }
+  .rf-consult li button[data-cycling="true"]::before {
+    content:""; position:absolute; top:-1px; height:2px; width:100%; background:#608aff;
+    transform-origin:left; animation:rf-read-step 6.5s linear both;
+  }
+}
+@keyframes rf-read-step { from { transform:scaleX(0); } to { transform:scaleX(1); } }

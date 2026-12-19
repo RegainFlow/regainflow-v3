@@ -96,7 +96,7 @@ export default function FreeAssessment({ hook, location = "assessment" }: {
           <ol>
             {ASSESSMENT_PHASES.map((step,i) => (
               <li key={step.index}>
-                <button type="button" aria-pressed={i===active} aria-controls={id}
+                <button data-cycling={!hold && inside && i===active} type="button" aria-pressed={i===active} aria-controls={id}
                   onClick={() => {
                     setActive(i);
                     setManual(n => n + 1);

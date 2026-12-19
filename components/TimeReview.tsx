@@ -125,6 +125,14 @@ export default function TimeReview() {
           <section><h3>Records to compare</h3><p>{work.sources}.</p></section>
         </div>
       </div>
+      <div className="rf-sample-log">
+        <h3>Run a quick check</h3>
+        <p>Time the same task before and after a change. Note any extra corrections. Use anonymous labels.</p>
+        <table>
+          <thead><tr><th>Sample</th><th>Before (min)</th><th>After (min)</th><th>Corrections or exceptions</th></tr></thead>
+          <tbody>{[1,2,3].map(n=><tr key={n}><td>0{n}</td><td/><td/><td/></tr>)}</tbody>
+        </table>
+      </div>
       <div className="rf-field-end">
         <div><h3>Want us to check the numbers?</h3><p>Bring one example to a free review. Keep confidential records in your systems.</p></div>
         <button type="button" className="flow-pill" disabled={!result} onClick={()=>window.print()}>
