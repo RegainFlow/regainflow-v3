@@ -4,7 +4,7 @@ import Link from "next/link";
 import ClosingCTA from "@/components/ClosingCTA";
 import DitherReveal from "@/components/DitherReveal";
 import NewsletterSignup from "@/components/NewsletterSignup";
-import PageHeader from "@/components/PageHeader";
+import PublicationFallback from "@/components/PublicationFallback";
 import ReportCard, { ReportFeatured } from "@/components/ReportCard";
 import { getReports } from "@/lib/reports.server";
 import {
@@ -40,19 +40,19 @@ export const revalidate = 60;
  * studies. Next resolves static segments first, so the two cannot collide.
  */
 export default async function ReportsPage() {
-  // Degrades to `[]` on a Supabase failure, which lands in the empty state
-  // below rather than on an error page — see `getReports`.
-  const reports = await getReports();
+  const data = await getReports({throwOnError:true}).catch(error => {
+    console.error("[reports] read failed",error);
+    return null;
+  });
+  const reports=data??[];
   const [latest, ...rest] = reports;
 
   return (
     <div className="rf-soft">
-      <PageHeader
-        open
-        eyebrow="Insights"
-        title="Reports"
-        lead="Research we publish in full. Every report is free to read, and each one comes with an audio version for the drive."
-      />
+      <header className="flow-wrap rf-spread">
+        <div><Link className="flow-kicker" href="/insights">Insights</Link><h1>Reports<span>.</span></h1></div>
+        <p className="flow-deck">Where does an AI investment pay off? Read our research, check the numbers and listen to the audio editions.</p>
+      </header>
 
       {latest ? (
         <>
@@ -94,25 +94,7 @@ export default async function ReportsPage() {
           </section>
         </>
       ) : (
-        /* An empty state rather than an empty grid. The route is in the nav
-           and the sitemap from the day it ships, so it can be reached before
-           the first report is published. */
-        <section className="rf-section rf-section-open">
-          <div className="rf-shell rf-band">
-            <div className="max-w-[52ch]">
-              <h2 className="rf-h3">The first one is being written.</h2>
-              <p className="rf-body mt-4">Explore our field guides and posts while the next report is in progress.</p>
-              <p className="mt-8 flex flex-wrap gap-6">
-                <Link href="/work" className="rf-nav-link">
-                  Field guides &rarr;
-                </Link>
-                <Link href="/insights/blog" className="rf-nav-link">
-                  Blog &rarr;
-                </Link>
-              </p>
-            </div>
-          </div>
-        </section>
+        <div className="flow-wrap"><PublicationFallback kind="reports" unavailable={data===null}/></div>
       )}
 
       <ClosingCTA />

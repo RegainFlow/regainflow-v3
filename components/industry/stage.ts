@@ -46,7 +46,7 @@ export function createStage(canvas: HTMLCanvasElement, kind: ObjectKind) {
       renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);
     },
     draw(t:number, yaw:number, pitch:number) {
-      turntable.rotation.set(view.pitch+pitch,view.yaw+yaw+.12*Math.sin(t*.41),0,"XYZ");
+      turntable.rotation.set(view.pitch+pitch+.045*Math.sin(t*.56),view.yaw+yaw+.27*Math.sin(t*.47),0,"XYZ");
       view.move(t);
       renderer.render(scene,camera);
     },
@@ -72,7 +72,7 @@ export function animateStage(canvas:HTMLCanvasElement, kind:ObjectKind) {
   let t=0, y=0, x=0, frame=0, last=0, visible=false;
   const reduce=matchMedia("(prefers-reduced-motion: reduce)");
   const render=()=>stage.draw(t,y,x);
-  // Settle after a short movement so the illustration can be studied at rest.
+  // Run only on screen, keeping the current model time when the page is hidden.
   function tick(now:number){
     const dt=last?Math.min((now-last)/1000,.07):.04;
     if(dt>=1/36){
@@ -80,12 +80,12 @@ export function animateStage(canvas:HTMLCanvasElement, kind:ObjectKind) {
       t+=dt;
       render();
     }
-    if(t<4.6)frame=requestAnimationFrame(tick);
+    frame=requestAnimationFrame(tick);
   }
   function sync(){
     cancelAnimationFrame(frame);
     last=0;
-    if(visible&&!document.hidden&&!reduce.matches&&t<4.6)frame=requestAnimationFrame(tick);
+    if(visible&&!document.hidden&&!reduce.matches)frame=requestAnimationFrame(tick);
   }
   function resize(){
     if(!canvas.clientWidth||!canvas.clientHeight)return;

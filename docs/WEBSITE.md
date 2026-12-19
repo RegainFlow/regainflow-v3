@@ -15,7 +15,8 @@ The approved glass stays on the homepage. RF is the interlocking mark traced fro
 | Assessment | Estimate annual handling time, change the assumptions, print a brief and book a human review. No lead form is required for the calculation. |
 | Industries | Navigate six markets and two specialty URLs. Compare the operational question to the baseline on each detail page. |
 | Insights | Watch the engine inspection, test a near miss on an inspection sheet, or explore field guides, reports and the blog. |
-| Field guides | Use illustrated exercises at `/work`. Retired study URLs redirect to related lessons. Keep archived records out of public feeds and navigation. |
+| Field guides | Use illustrated exercises at `/work`. |
+| Case studies and reports | Read published rows in Supabase. The six editorial covers are local overrides. The original Storage objects remain available. |
 | Reports | Retain summaries, access controls, citation links and existing audio playback. |
 | Blog | Preserve posts, topic and author pages, pagination and draft preview protections. |
 | Compare | Review the Cyient and Quest Global guides, sources and questions for a side-by-side evaluation. |
@@ -28,7 +29,7 @@ The approved glass stays on the homepage. RF is the interlocking mark traced fro
 
 Each stage has a stable anchor. The service and industry pages share the layer explorer. Users can read, select and rotate illustrations with reduced motion. The homepage and Insights share a single inspection film. Start playback only on request and keep instructional copy in the subtitle track and accessible exercise.
 
-The build caches the approved MP4 at `public/flow/inspection.mp4` and checks its size and container. A local copy takes priority over the remote fallback. Run `node scripts/cache-inspection.mjs` to keep an archival copy when moving the film to permanent storage. The media URL and byte count live in `lib/inspection-film.json`.
+The 28-second shop visit film is served from the repository. Its serial numbers are illustrative. The Insights hover preview uses the opening of the earlier Kling render. The build caches that preview MP4 at `public/flow/inspection.mp4` and checks its size and container. A local copy takes priority over the remote fallback. Run `node scripts/cache-inspection.mjs` to keep an archival copy when moving the film to permanent storage. The media URL and byte count live in `lib/inspection-film.json`.
 
 Six procedural models serve eight detail routes. The defense page shares the aircraft engine. Public safety shares the field radio. The models illustrate context and are not engineering specifications. If geometry changes, render a 1200 × 840 transparent WebP using the same stage at time zero, default yaw and pitch with the complete model in frame. Test the still with WebGL disabled. Check pointer drag, keyboard rotation and reduced motion with WebGL enabled.
 

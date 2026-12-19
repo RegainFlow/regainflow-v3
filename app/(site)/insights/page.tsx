@@ -10,6 +10,9 @@ import InspectionLesson from "@/components/InspectionLesson";
 import Pills from "@/components/Pills";
 import ReportCard, { ReportFeatured } from "@/components/ReportCard";
 import { getPosts } from "@/lib/blog.server";
+import CaseStudyCard from "@/components/CaseStudyCard";
+import PublicationFallback from "@/components/PublicationFallback";
+import { getCaseStudies } from "@/lib/case-studies.server";
 import { getReports } from "@/lib/reports.server";
 import {
   breadcrumbJsonLd,
@@ -37,17 +40,21 @@ export const revalidate = 60;
 const HUB_POSTS = 4;
 
 export default async function InsightsPage() {
-  const [reports, posts] = await Promise.all([
-    getReports(),
+  const [reportData, studyData, posts] = await Promise.all([
+    getReports({throwOnError:true}).catch(error => { console.error("[reports] read failed",error); return null; }),
+    getCaseStudies({throwOnError:true}).catch(error => { console.error("[studies] read failed",error); return null; }),
     getPosts({ limit: HUB_POSTS }),
   ]);
+  const reports=reportData??[];
+  const studies=studyData??[];
   const [latestReport, ...otherReports] = reports;
 
   const sections = [
     { label: "Watch the film", href: "#film" },
     { label: "Hands-on lesson", href: "#lab" },
     {label: "Field guides", href: "/work"},
-    reports.length > 0 && { label: "Reports", href: "#reports" },
+    { label: "Case studies", href: "#studies" },
+    { label: "Reports", href: "#reports" },
     posts.length > 0 && { label: "Blog", href: "#blog" },
   ].filter((section) => section !== false);
 
@@ -63,6 +70,14 @@ export default async function InsightsPage() {
       <div className="flow-wrap rf-screening" id="film">
         <ProjectReel featured />
       </div>
+      <section className="flow-wrap rf-research" id="studies">
+        <div className="rf-index-head"><h2 className="flow-title">Case studies<span>.</span></h2>
+          <Link href="/insights/case-studies" className="flow-link">All case studies</Link>
+        </div>
+        {studies.length ? <ul className="rf-publications">
+          {studies.map(study=><li key={study.slug}><CaseStudyCard study={study} surface="featured"/></li>)}
+        </ul> : <PublicationFallback kind="studies" unavailable={studyData===null}/>}
+      </section>
       <InspectionLesson />
       <div className="flow-wrap rf-playbook">
         <h2 className="flow-title">From the field<span>.</span></h2>
@@ -122,7 +137,12 @@ export default async function InsightsPage() {
             </p>
           </div>
         </section>
-      ) : null}
+      ) : <section className="flow-wrap rf-research" id="reports">
+        <div className="rf-index-head"><h2 className="flow-title">Reports<span>.</span></h2>
+          <Link className="flow-link" href="/insights/reports">All reports</Link>
+        </div>
+        <PublicationFallback kind="reports" unavailable={reportData===null}/>
+      </section>}
 
       {posts.length > 0 ? (
         <section
@@ -191,6 +211,9 @@ export default async function InsightsPage() {
               name: "Insights",
               description: DESCRIPTION,
               items: [
+                ...studies.map(study=>({
+                  type:"CreativeWork" as const, path:"/insights/"+study.slug, name:study.title,
+                })),
                 ...reports.slice(0, 4).map((report) => ({
                   type: "Report" as const,
                   path: `/insights/reports/${report.slug}`,

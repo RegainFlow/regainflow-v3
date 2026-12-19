@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { CalendarCheck, ChevronDown } from "lucide-react";
 import posthog from "posthog-js";
 import { RF_EVENTS, type RfLocation } from "@/lib/analytics/events";
@@ -52,9 +52,42 @@ export default function FreeAssessment({ hook, location = "assessment" }: {
   hook?: string; location?: RfLocation;
 } = {}) {
   const [active, setActive] = useState(0);
+  const section = useRef<HTMLElement>(null);
+  const [hold, setHold] = useState(false);
+  const [inside, setInside] = useState(false);
+  const [manual, setManual] = useState(0);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setInside(entry.isIntersecting));
+    observer.observe(section.current!);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (hold || !inside) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    let timer: number;
+    function schedule() {
+      clearTimeout(timer);
+      if (document.hidden || reduce.matches) return;
+      timer = window.setTimeout(() => {
+        setActive(current => (current + 1) % ASSESSMENT_PHASES.length);
+      }, 6500);
+    }
+    schedule();
+    document.addEventListener("visibilitychange", schedule);
+    reduce.addEventListener("change", schedule);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", schedule);
+      reduce.removeEventListener("change", schedule);
+    };
+  }, [hold, inside, active, manual]);
   const id = useId();
   return (
-    <section id="assessment" className="rf-consult">
+    <section id="assessment" className="rf-consult" ref={section}
+      onFocus={e => { if (e.target.matches(":focus-visible")) setHold(true); }}
+      onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setHold(false); }}>
       <div className="flow-wrap flow-segment">
         <div className="rf-consult-copy">
           <p className="flow-kicker">Free assessment</p>
@@ -66,6 +99,7 @@ export default function FreeAssessment({ hook, location = "assessment" }: {
                 <button type="button" aria-pressed={i===active} aria-controls={id}
                   onClick={() => {
                     setActive(i);
+                    setManual(n => n + 1);
                     posthog.capture(RF_EVENTS.assessmentStepOpened, { step: step.index, name: step.name });
                   }}>
                   <span>{step.index}</span>{step.name}
@@ -73,7 +107,7 @@ export default function FreeAssessment({ hook, location = "assessment" }: {
               </li>
             ))}
           </ol>
-          <div className="rf-phase-copy" aria-live="polite" id={id}>
+          <div className="rf-phase-copy" aria-live={hold ? "polite" : "off"} id={id}>
             <p key={active}>{ASSESSMENT_PHASES[active].detail}</p>
           </div>
           <a href={FREE_ASSESSMENT_HREF} className="flow-pill flow-primary"

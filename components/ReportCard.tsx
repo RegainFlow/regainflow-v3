@@ -35,7 +35,7 @@ export default function ReportCard({
   return (
     <Link
       href={`/insights/reports/${report.slug}`}
-      className="rf-card"
+      className="rf-card rf-public-report"
       data-rf-event={RF_EVENTS.reportOpened}
       data-rf-report={report.slug}
       data-rf-surface={surface}
@@ -105,7 +105,7 @@ export function ReportFeatured({
   return (
     <Link
       href={`/insights/reports/${report.slug}`}
-      className="rf-report-featured"
+      className="rf-report-featured rf-public-lead"
       data-rf-event={RF_EVENTS.reportOpened}
       data-rf-report={report.slug}
       data-rf-surface={`${surface}_featured`}

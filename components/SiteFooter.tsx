@@ -11,7 +11,7 @@ export default function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-rf-void">
+    <footer className="bg-rf-void rf-signature">
       <div className="rf-shell pt-16 md:pt-20">
         <div className="rf-grid gap-y-12 border-t border-rf-hairline pt-12">
           <div className="col-span-full lg:col-span-4">
@@ -115,22 +115,18 @@ export default function SiteFooter() {
         </div>
       </div>
 
-      {/* textLength pins the wordmark to exactly the container width at any
-          viewport, and the short viewBox crops it on the baseline. */}
-      <div className="rf-watermark" aria-hidden="true">
-        {/* Measured in-browser: all-caps REGAINFLOW is 1096 units at font-size
-            182, so 166 puts its natural width at ~1000 and textLength then
-            adjusts by almost nothing rather than distorting the tracking.
-            y = 126 sits the caps (~116 tall) on the bottom edge. */}
-        <svg viewBox="0 0 1000 126" focusable="false">
-          <text
-            x="0"
-            y="126"
-            fontSize="166"
-            textLength="1000"
-            lengthAdjust="spacing"
-          >
-            REGAINFLOW
+      <div className="rf-signoff" aria-hidden="true">
+        <svg viewBox="0 0 1160 187" focusable="false">
+          <defs>
+            <linearGradient id="rf-pool" x1="0" x2=".85" y1="0" y2="1">
+              <stop stopColor="#b3e0ff" />
+              <stop offset=".32" stopColor="#5898ff" />
+              <stop offset=".64" stopColor="#305cff" />
+              <stop offset="1" stopColor="#1432be" />
+            </linearGradient>
+          </defs>
+          <text x="580" y="152" textAnchor="middle" textLength="1150" lengthAdjust="spacingAndGlyphs">
+            <tspan fill="url(#rf-pool)">R</tspan>egain<tspan fill="url(#rf-pool)">F</tspan>low
           </text>
         </svg>
       </div>

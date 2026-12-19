@@ -2,11 +2,13 @@ import Link from "next/link";
 
 import { RF_EVENTS } from "@/lib/analytics/events";
 import { postDateShort, type BlogPostSummary } from "@/lib/content/blog";
+import type { CaseStudy } from "@/lib/content/case-studies";
 import { reportDate, type Report } from "@/lib/content/reports";
 
 export type RelatedItem =
   | { kind: "post"; post: BlogPostSummary }
-  | { kind: "report"; report: Report };
+  | { kind: "report"; report: Report }
+  | { kind: "study"; study: CaseStudy };
 
 /**
  * "Related reading" at the end of a report or case study: blog posts that cite
@@ -88,6 +90,16 @@ function describe(item: RelatedItem) {
           .filter(Boolean)
           .join(" · "),
         event: RF_EVENTS.reportOpened,
+      };
+    case "study":
+      return {
+        kind: "Case study",
+        href: `/insights/${item.study.slug}`,
+        slug: item.study.slug,
+        title: item.study.title,
+        summary: item.study.summary,
+        meta: item.study.industry,
+        event: RF_EVENTS.caseStudyOpened,
       };
   }
 }

@@ -1,20 +1,25 @@
-/** Original technical illustrations for the published stories. Leave other
- * studies' editorial art intact. These are illustrations, never client records. */
-const art: Record<string, { image: string; imageAlt: string }> = {
-  "aerospace-rag-evaluation": {
-    image: "/flow/rotor.svg",
-    imageAlt: "A single blade highlighted in a turbine fan assembly",
-  },
+/** Generated editorial illustrations. New publications keep their CMS art. */
+const art: Record<string, {image:string; imageAlt:string}> = {
   "policy-assistant-field-demonstration": {
-    image: "/flow/orders.svg",
-    imageAlt: "A paragraph highlighted in a stack of general orders",
+    image: "/studies/policy.webp", imageAlt: "Mobile radio inside a patrol vehicle at dusk",
+  },
+  "aerospace-rag-evaluation": {
+    image: "/studies/blade.webp", imageAlt: "Compressor blades on an engine module in an overhaul shop",
   },
   "government-energy-rag-platform": {
-    image: "/flow/network.svg",
-    imageAlt: "Transmission lines connecting electricity pylons",
+    image: "/studies/grid.webp", imageAlt: "Transmission lines seen between server racks",
+  },
+  "market-intelligence-platform": {
+    image: "/studies/market.webp", imageAlt: "Market research laid out in a city office at dusk",
+  },
+  "product-catalog-golden-record": {
+    image: "/studies/catalog.webp", imageAlt: "Warehouse operator scanning a product label",
+  },
+  "ai-engineering-enablement": {
+    image: "/studies/workshop.webp", imageAlt: "A team taking part in a hands-on workshop",
   },
 };
 
 export function studyArt(slug: string) {
-  return Object.prototype.hasOwnProperty.call(art, slug) ? art[slug] : undefined;
+  return Object.hasOwn(art,slug) ? art[slug] : undefined;
 }

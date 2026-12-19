@@ -39,11 +39,18 @@ export default function Viewer({kind,label,priority=false}:{
       if(inside)void start();
       else release();
     },{rootMargin:"220px"});
+    // The two service layouts trade places at the mobile breakpoint.
+    const size = new ResizeObserver(() => {
+      if (inside && canvas.clientWidth) void start();
+      else if (!canvas.clientWidth && model.current) release();
+    });
+    size.observe(canvas);
     bounds.observe(canvas);
     canvas.addEventListener("webglcontextlost",release);
     return ()=>{
       ended=true;
       bounds.disconnect();
+      size.disconnect();
       canvas.removeEventListener("webglcontextlost",release);
       release();
     };

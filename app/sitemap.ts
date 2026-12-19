@@ -4,6 +4,7 @@ import { comparisons } from "@/lib/content/comparisons";
 import { getPosts } from "@/lib/blog.server";
 import { BLOG_TOPICS } from "@/lib/content/blog-topics";
 import { TEAM } from "@/lib/content/company";
+import { getCaseStudies } from "@/lib/case-studies.server";
 import { INDUSTRY_GROUPS } from "@/lib/content/industries";
 import { getReports } from "@/lib/reports.server";
 import { GOV_SITE_URL, SITE_URL } from "@/lib/site";
@@ -25,6 +26,7 @@ const PRIORITY: Record<string, number> = {
   // The reports index. Level with `/insights` because a gated report is what an
   // inbound search is most likely to be looking for by name.
   "/insights/reports": 0.8,
+  "/insights/case-studies": 0.7,
   "/insights/blog": 0.7,
   "/company": 0.6,
   // The conversion. `/contact/thanks` is deliberately absent — it is `noindex`
@@ -36,11 +38,19 @@ const PRIORITY: Record<string, number> = {
   "/llm-info": 0.5,
 };
 
+/** Reports, case studies, and posts are all read per request, so this is too. */
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [published, posts] = await Promise.all([
+  // Both throw rather than degrading, and this is the whole reason that option
+  // exists. The default `[]` would emit a perfectly valid sitemap that simply
+  // omits every report and every case study — a document asserting they do not
+  // exist, which is how you de-index live pages over a thirty-second blip.
+  // Failing the request is honest: a crawler retries a 500 and believes an
+  // empty sitemap.
+  const [published, caseStudies, posts] = await Promise.all([
     getReports({ throwOnError: true }),
+    getCaseStudies({ throwOnError: true }),
     getPosts({ throwOnError: true }),
   ]);
 
@@ -57,12 +67,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   );
 
   // Generated rather than listed, so a new group cannot ship unindexed. Above
+  // the case studies: these are the pages written to be found by a sector
+  // search, and a study is what a reader opens once one of them convinced them.
   const industries: MetadataRoute.Sitemap = INDUSTRY_GROUPS.map((group) => ({
     url: `${SITE_URL}/industries/${group.slug}`,
     changeFrequency: "monthly",
     priority: 0.7,
   }));
 
+  // Generated rather than listed, so a new study cannot ship unindexed.
+  // `lastModified` is the row's last edit. Studies carry no visible date, so
+  // there is no hand-set one to prefer, and the request time claimed a change
+  // on every crawl.
+  const studies: MetadataRoute.Sitemap = caseStudies.map((study) => ({
+    url: `${SITE_URL}/insights/${study.slug}`,
+    ...(study.updated ? { lastModified: new Date(`${study.updated}T00:00:00Z`) } : {}),
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }));
+
+  // Same rule as the studies. Above them on purpose: a report is written to be
+  // found by search, which is the whole reason its page is public and only the
+  // PDF sits behind the email ask.
   const reports: MetadataRoute.Sitemap = published.map((report) => ({
     url: `${SITE_URL}/insights/reports/${report.slug}`,
     // The real date, not the build's. A report does not change after it is
@@ -114,5 +140,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${GOV_SITE_URL}/`, changeFrequency: "monthly", priority: 0.7 },
   ];
 
-  return [...pages, ...industries, ...reports, ...blog, ...hubs, ...gov];
+  return [...pages, ...industries, ...reports, ...studies, ...blog, ...hubs, ...gov];
 }
