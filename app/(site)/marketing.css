@@ -177,7 +177,7 @@
 .flow-link:hover { text-decoration-color: currentColor; }
 .flow-link:hover::after { transform: translate(2px, -2px); }
 
-/* The sculpture and the original character wave are independently composited. */
+/* The glass image and the original character wave are independently composited. */
 .flow-hero {
   --base: clamp(27px, 4.85svh, 64px);
   position: relative;
@@ -240,6 +240,8 @@
 }
 .flow-art {
   position: absolute;
+  pointer-events: none;
+  user-select: none;
   z-index: 1;
   mix-blend-mode: screen;
   left: calc(50% + min(22.2vw, 424px));
@@ -254,31 +256,12 @@
   inset: -12%;
   background: radial-gradient(ellipse 41% 38% at 45% 60%, #052fc52e, transparent);
 }
-.flow-art canvas, .flow-glass, .flow-glass img { position:absolute; inset:0; width:100%; height:100%; }
-.flow-glass { user-select:none; }
-.flow-art {
-  border: 0;
-  padding: 0;
-  background: none;
-  touch-action: manipulation;
+.flow-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
-.flow-art[data-fallback]::after {
-  content:""; position:absolute; inset:0; opacity:var(--rf-poster,0); background:url(/flow/crystal-rf.webp) center/contain no-repeat;
-}
-.flow-art:focus-visible { outline-offset: -2px; border-radius: 25%; }
-.flow-art canvas { opacity: 0; pointer-events: none; mix-blend-mode:plus-lighter; }
-.flow-glass { transition: none; }
-@media (prefers-reduced-motion:no-preference) {
-  .flow-glass::after {
-    content:""; position:absolute; inset:0; pointer-events:none;
-    mask:url(/flow/glass.webp) center/contain no-repeat;
-    mask-mode:luminance;
-    background:linear-gradient(112deg,transparent 36%,#87cdffa8 49%,#edfaffcc 50%,transparent 59%) 100% 0/330% 100%;
-    mix-blend-mode:screen;
-    animation:rf-glint 6.5s cubic-bezier(.4,0,.5,1) infinite;
-  }
-}
-@keyframes rf-glint { 0% { background-position:100% 0; } 63%,100% { background-position:0 0; } }
 .flow-scroll {
   display:flex; align-items:center; position:absolute; bottom:var(--base);
   z-index:3; left:var(--gutter); gap:12px; min-height:45px;
@@ -626,5 +609,4 @@ body:has(.flow-dialog[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .marketing *, .marketing *::before, .marketing *::after { transition: none; }
-  .flow-art .flow-glass { animation: none; }
 }
