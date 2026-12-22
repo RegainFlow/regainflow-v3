@@ -134,7 +134,7 @@ export const POSITIONING = "Software & AI engineering";
 export const TAGLINE = "We fix the work your team holds together by hand.";
 
 export const AUDIENCE =
-  "Our main focus is manufacturing, especially aerospace and industrial gas turbines. We also build tools for healthcare teams, franchise operators, distributors, public agencies and energy producers.";
+  "Our main focus is manufacturing, especially aerospace and industrial gas turbines. We also build tools for healthcare teams and franchise operators.";
 
 export interface NavLink {
   label: string;

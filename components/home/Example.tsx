@@ -2,13 +2,12 @@
 
 import { useId, useRef, useState } from "react";
 import { X } from "lucide-react";
-import type { marketList } from "@/lib/content/markets";
+import type { MarketSlug } from "@/lib/content/markets";
 
-type Market = (typeof marketList)[number]["slug"];
 type Sample = { record: string; question: string; source: string; answer: string; quote: string };
 
 // Square brackets mark the exact evidence repeated in the answer.
-const samples: Record<Market, Sample[]> = {
+const samples: Record<MarketSlug, Sample[]> = {
   manufacturing: [
     {
       record: "Aircraft engine · RF-621",
@@ -75,7 +74,7 @@ function Evidence({ text }: { text: string }) {
   return text.split(/\[|\]/).map((part, i) => i % 2 ? <mark key={i}>{part}</mark> : part);
 }
 
-export default function Example({ market, outlined = false }: { market: Market; outlined?: boolean }) {
+export default function Example({ market, outlined = false }: { market: MarketSlug; outlined?: boolean }) {
   const id = useId();
   const ref = useRef<HTMLDialogElement>(null);
   const [index, select] = useState(0);
@@ -85,7 +84,7 @@ export default function Example({ market, outlined = false }: { market: Market; 
   return (
     <>
       <button type="button" className={outlined ? "flow-pill flow-outline" : "flow-link"}
-        aria-haspopup="dialog" onClick={() => ref.current?.showModal()}>
+        aria-label={`Trace an example for ${market.replaceAll("-", " ")}`} aria-haspopup="dialog" onClick={() => ref.current?.showModal()}>
         Trace an example
       </button>
       <dialog ref={ref} className="flow-dialog flow-example" aria-labelledby={id}

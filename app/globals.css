@@ -3861,115 +3861,6 @@
     background-size: 3px 3px;
   }
 
-  /* --- Industries marquee -------------------------------------------------- */
-
-  .rf-marquee {
-    position: relative;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    gap: clamp(1rem, 3vw, 2rem);
-    border-top: 1px solid var(--color-rf-hairline);
-    padding-inline: clamp(1.25rem, 4vw, 3.5rem);
-    padding-block: 1.1rem;
-    background: var(--color-rf-void);
-  }
-
-  .rf-marquee-label {
-    flex: none;
-    border-right: 1px solid var(--color-rf-hairline);
-    padding-right: clamp(1rem, 3vw, 2rem);
-  }
-
-  @media (max-width: 30rem) {
-    .rf-marquee-label-tail {
-      display: none;
-    }
-  }
-
-  .rf-marquee-viewport {
-    display: flex;
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    /* Items enter and leave rather than appearing at a hard edge. The fade is
-       proportional rather than a fixed 4rem: on a 375px screen the label eats
-       most of the row, leaving a ~169px viewport of which a fixed fade left
-       about 41px legible — the industries read as ghosts. `clamp` keeps the
-       generous fade on desktop and tightens it where there is no room. */
-    mask-image: linear-gradient(
-      to right,
-      rgb(0 0 0 / 0) 0,
-      rgb(0 0 0 / 1) clamp(1rem, 12%, 4rem),
-      rgb(0 0 0 / 1) calc(100% - clamp(1rem, 12%, 4rem)),
-      rgb(0 0 0 / 0) 100%
-    );
-  }
-
-  .rf-marquee-track {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 2.75rem;
-    padding-right: 2.75rem;
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--color-rf-slate);
-    white-space: nowrap;
-  }
-
-  /* A wave tick before each industry, so the row belongs to the mark above it. */
-  .rf-marquee-track li {
-    position: relative;
-    padding-left: 1.4rem;
-  }
-
-  /* A short rule before each industry — the same tick the response lines use,
-     so the row reads in the site's existing vocabulary rather than adding a
-     second wave motif. */
-  .rf-marquee-track li::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 50%;
-    width: 12px;
-    height: 1px;
-    translate: 0 -50%;
-    background: var(--color-rf-flow);
-  }
-
-  /* Each sector links to its group page. Everything about the type comes from
-     the track — font, size, tracking, case — so this only takes the colour and
-     the transition. `.rf-nav-link` was tried and is wrong here: its own
-     `font-size` and `padding-block` pull the row out of the mono utility scale
-     and make the marquee taller than the label beside it. */
-  .rf-marquee-link {
-    color: inherit;
-    transition: color 0.2s ease;
-  }
-
-  .rf-marquee-link:focus-visible {
-    color: var(--color-rf-warm);
-  }
-
-  /* Gated, and this one is not cosmetic: ungated, a single tap on the row put
-     iOS into `:hover` and left the marquee paused for the rest of the visit. */
-  .rf-marquee:focus-within .rf-marquee-track {
-    animation-play-state: paused;
-  }
-
-  @media (hover: hover) {
-    .rf-marquee:hover .rf-marquee-track {
-      animation-play-state: paused;
-    }
-
-    .rf-marquee-link:hover {
-      color: var(--color-rf-warm);
-    }
-  }
-
   /* Desktop crossfade: every model occupies the same grid cell. The direct
      children are the play wrappers, so opacity has to target the figure
      itself — `data-active` lives there, not on the wrapper. */
@@ -4156,18 +4047,6 @@
   }
 }
 
-/* Two identical sibling tracks, each shifting exactly one track-width. When
-   the first has moved fully out, the second sits where the first began, so the
-   loop has no seam. */
-@keyframes rf-marquee-scroll {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-100%);
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   [data-play="true"] .rf-anim-appear {
     animation: rf-anim-appear 0.45s ease-out both;
@@ -4223,10 +4102,6 @@
     animation: rf-iso-flow 2.6s linear infinite;
   }
 
-  /* Slow enough to read as a standing row rather than a ticker. */
-  .rf-marquee-track {
-    animation: rf-marquee-scroll 38s linear infinite;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4244,23 +4119,6 @@
   .rf-disclosure-marker::after,
   .rf-assess-step {
     transition: none;
-  }
-
-  /* The row stops and wraps instead of scrolling; the duplicate copy would
-     just repeat every item, so it goes. */
-  .rf-marquee-viewport {
-    mask-image: none;
-    overflow: visible;
-  }
-
-  .rf-marquee-track {
-    flex-wrap: wrap;
-    gap: 0.5rem 1.75rem;
-    white-space: normal;
-  }
-
-  .rf-marquee-track[aria-hidden="true"] {
-    display: none;
   }
 
   .rf-menu-panel[data-open="true"] li {

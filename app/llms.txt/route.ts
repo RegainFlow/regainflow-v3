@@ -15,7 +15,7 @@ import {
 import { MANIFESTO, MISSION, TEAM } from "@/lib/content/company";
 import { FAQ } from "@/lib/content/faq";
 import { PARTNERS } from "@/lib/content/partners";
-import { INDUSTRY_GROUPS } from "@/lib/content/industries";
+import { publicGroups } from "@/lib/content/industries";
 import { LAYERS } from "@/lib/content/layers";
 import { postDate, type BlogPostSummary } from "@/lib/content/blog";
 import { resolveAuthor } from "@/lib/content/blog-authors";
@@ -96,10 +96,6 @@ function build(
     lines.push("");
   }
 
-  // Between the services and the layers, matching the order a reader meets them
-  // in the navigation. An assistant asked "does RegainFlow work with water
-  // utilities" has to reach an answer that names the sector, and the services
-  // section above is deliberately sector-neutral.
   lines.push("## More ways to explore the work");
   lines.push(`[Free workflow calculator and review](${SITE_URL}/assessment)`);
   lines.push(`[Engineering field guides and practice exercises](${SITE_URL}/work)`);
@@ -109,7 +105,7 @@ function build(
   lines.push("## Industries");
   lines.push(`[${SITE_URL}/industries]`);
   lines.push("");
-  for (const group of INDUSTRY_GROUPS) {
+  for (const group of publicGroups) {
     lines.push(`### ${group.name}`);
     lines.push(`[${SITE_URL}/industries/${group.slug}]`);
     lines.push(
@@ -127,7 +123,7 @@ function build(
     lines.push(
       `What we build: ${group.installs.map((install) => `${install.layer} — ${install.detail}`).join(" ")}`
     );
-    lines.push(
+    if (group.proof.length) lines.push(
       `Supporting case studies: ${group.proof.map((slug) => `${SITE_URL}/insights/${slug}`).join(", ")}.`
     );
     lines.push("");
@@ -307,7 +303,7 @@ function build(
   lines.push(
     `- [Industries](${SITE_URL}/industries): the sectors we sell into, and the case studies behind each.`
   );
-  for (const group of INDUSTRY_GROUPS) {
+  for (const group of publicGroups) {
     lines.push(
       `  - [${group.name}](${SITE_URL}/industries/${group.slug}): ${group.hint}.`
     );

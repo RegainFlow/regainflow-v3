@@ -139,6 +139,7 @@
   align-items:center; gap:3.2vw; min-height:min(82svh,960px);
   padding-block:clamp(60px,6vw,110px);
 }
+.rf-entry .flow-kicker { width:fit-content; }
 .rf-entry h1 { font-size:clamp(3.2rem,5.25vw,6.3rem); margin-top:28px; }
 .rf-view { position:relative; isolation:isolate; display:grid; justify-items:center; }
 .rf-view::before {
@@ -157,8 +158,8 @@
 .rf-baseline>p,.rf-baseline h2,.rf-takeaway h3,.rf-playbook a {
   font-size:clamp(1.45rem,2.12vw,2.6rem); line-height:1.25; letter-spacing:-.041em; text-wrap:pretty;
 }
-.rf-focus { display:flex; flex-wrap:wrap; gap:32px; padding-bottom:var(--section); }
-.rf-focus p { flex:1 1 220px; color:var(--muted); border-top:1px solid var(--line); padding-top:20px; }
+.rf-focus { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr)); gap:clamp(18px,2.25vw,32px); padding-bottom:var(--section); }
+.rf-focus p { color:var(--muted); border-top:1px solid var(--line); padding-top:20px; }
 .rf-focus strong { display:block; margin-bottom:9px; font-size:1.13rem; font-weight:540; color:#fff; }
 .rf-brief h2 { margin-top:0; }
 .rf-brief .flow-kicker+h2 { margin-top:22px; }
@@ -208,7 +209,7 @@ button.rf-columns[aria-pressed=true] { background:#2456db; }
   .rf-spread, .rf-split { gap:36px; }
   .rf-entry { grid-template-columns:1fr 1fr; }
   .rf-entry h1 { font-size:clamp(2.7rem,5.5vw,3.5rem); }
-  .rf-entry .flow-actions { gap:8px 16px; }
+  .rf-entry .flow-actions { gap:8px 16px; margin-top:28px; }
   .rf-journey { gap:4vw; }
   .rf-rail nav a { font-size:.85rem; }
   .rf-engage li { gap:26px; }
@@ -216,7 +217,7 @@ button.rf-columns[aria-pressed=true] { background:#2456db; }
 @media (max-width:820px) {
   .rf-spread,.rf-split,.rf-entry,.rf-journey,.rf-notebook { grid-template-columns:minmax(0,1fr); gap:29px; }
   .rf-spread h1,.rf-entry h1 { font-size:clamp(2.75rem,10vw,5.1rem); }
-  .rf-entry { padding-block:44px 50px; }
+  .rf-entry { padding-block:44px 50px; min-height:auto; }
   .rf-rail { position:static; }
   .rf-rail-plate,.rf-rail-label { display:none; }
   .rf-inline-plate { display:block; max-width:500px; margin:12px auto; }
@@ -239,6 +240,9 @@ button.rf-columns[aria-pressed=true] { background:#2456db; }
   .rf-lesson .rf-columns { font-size:.86rem; padding-inline:5px; }
   .rf-lesson div.rf-columns { font-size:.76rem; }
 }
+@media (max-width:720px) {
+  .rf-focus { grid-template-columns:1fr; }
+}
 @media (max-width:570px) {
   .rf-consult { --steps-width:64%; }
   .rf-consult li button { font-size:clamp(.9rem,4vw,1rem); }
@@ -254,6 +258,7 @@ button.rf-columns[aria-pressed=true] { background:#2456db; }
 }
 @media (max-width:410px) {
   .rf-rail nav { gap:5px; }
+  .rf-entry .flow-actions .flow-link { font-size:.92rem; }
   .rf-rail nav a { font-size:.8rem; }
 }
 

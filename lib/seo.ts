@@ -189,7 +189,7 @@ export function organizationJsonLd() {
     logo: `${SITE_URL}/icon.png`,
     image: `${SITE_URL}/opengraph-image`,
     description:
-      "RegainFlow builds AI systems for manufacturers, healthcare teams, franchise operators, distributors, public agencies and energy producers.",
+      "RegainFlow builds AI systems for manufacturers, healthcare teams and franchise operators.",
     areaServed: "US",
     address: {
       "@type": "PostalAddress",

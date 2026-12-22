@@ -254,6 +254,8 @@ function engine(k: Kit): Mechanism {
 function scanner(k:Kit): Mechanism {
   const {group,box,ring,white,navy,silver,blue,light}=k;
   const object=new T.Group(), gantry=group(object,0,.29,-.55);
+  // Balance the gantry and the fully extended table about the yaw axis.
+  object.position.z = -.42;
   gantry.rotation.x=pi/2;
   ring(gantry,0,1.035,.446,white);
   ring(gantry,.27,1.00,.205,silver);

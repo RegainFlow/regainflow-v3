@@ -90,10 +90,10 @@ export default function TimeReview() {
           <p className="rf-bench-status">{sample?"Illustrative example":"Adjusted estimate"} / Annual</p>
           <Viewer kind={work.model} label={work.sector} priority />
           <div className="rf-bench-reading" aria-live="polite" aria-atomic>
-            <div><strong>{potential}</strong><span>Value of time recovered</span></div>
-            <div><strong>{hours}</strong><span>Hours recovered</span></div>
+            <div><strong>{potential}</strong><span>Value of time freed</span></div>
+            <div><strong>{hours}</strong><span>Hours freed</span></div>
           </div>
-          <p className="rf-explanation">A target for staff capacity. Cash savings depend on staffing and project costs.</p>
+          <p className="rf-explanation">This estimate values the hours your team could free up. Cash savings depend on staffing and project costs.</p>
         </div>
       </div>
     </section>

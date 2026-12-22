@@ -1,13 +1,13 @@
 import type { IconName } from "@/components/Icon";
 
-import { markets } from "./markets";
+import { isMarketVisible, markets } from "./markets";
 
 export interface Stall {
   text: string;
   icon: IconName;
 }
 
-/** A named sector. Rendered as a card inside its group page and in the marquee. */
+/** A named sector. Shown on its group page. */
 export interface Industry {
   name: string;
   /** One line. What we would actually be working on there. */
@@ -56,8 +56,7 @@ export interface IndustryGroup {
   gov?: boolean;
 }
 
-/** The six primary markets, followed by two specialty routes still linked
- * from the hub and used by the publishing pipeline and historical studies. */
+/** Complete catalog, including currently unlisted pages and specialty routes. */
 export const INDUSTRY_GROUPS: IndustryGroup[] = [
   {
     ...markets.manufacturing,
@@ -400,11 +399,11 @@ export const INDUSTRY_GROUPS: IndustryGroup[] = [
     // pre-RegainFlow record is a credibility line in the founder bios now, not
     // a portfolio — see the header in `lib/content/case-studies.ts`.
     answer:
-      "RegainFlow builds retrieval and platform systems for defense, aerospace and federal contractors: searchable technical documentation and secure internal platforms that stand up to audit.",
+      "We help aerospace and defense engineers find the right drawing, check its revision and trace a decision back to the source.",
     metaTitle: "AI for defense and aerospace",
     metaDescription:
-      "Retrieval and platform engineering for defense, aerospace and federal contractors: searchable technical documentation and secure platforms built for audit.",
-    lead: "Technical documentation nobody can search, secure platforms every team rebuilds, and engineering workflows held together by someone moving a file each morning. We engineer retrieval and platform systems inside organizations that audit everything. It is the environment the two of us spent our careers in before RegainFlow.",
+      "Connect drawings, technical manuals and inspection records so aerospace and defense engineers can verify a measurement and its source.",
+    lead: "Two inspections list the same part number. Only one used the drawing revision in effect for this build. We link the measurement to its source and flag the conflict for engineering review.",
     stalls: [
       {
         icon: "search",
@@ -462,24 +461,12 @@ export const INDUSTRY_GROUPS: IndustryGroup[] = [
   },
 ];
 
-/**
- * Every sector name in group order, for the hero marquee.
- *
- * Flattened here rather than in the component so the marquee cannot fall out of
- * step with the pages, and so the order stays the positioning rather than
- * whatever a `.map()` happened to produce.
- */
-export const INDUSTRY_NAMES: string[] = INDUSTRY_GROUPS.flatMap((group) =>
-  group.industries.map((industry) => industry.name),
-);
-
-/** Which group a sector name belongs to, for linking the marquee. */
-export const GROUP_BY_INDUSTRY: Record<string, IndustryGroup> =
-  Object.fromEntries(
-    INDUSTRY_GROUPS.flatMap((group) =>
-      group.industries.map((industry) => [industry.name, group] as const),
-    ),
-  );
+// Specialty routes follow the visibility of their parent market.
+export const publicGroups = INDUSTRY_GROUPS.filter(({ slug }) => {
+  if (slug === "defense-aerospace") return isMarketVisible(markets.manufacturing.slug);
+  if (slug === "public-safety") return isMarketVisible(markets.agencies.slug);
+  return isMarketVisible(slug);
+});
 
 export function groupBySlug(slug: string): IndustryGroup | undefined {
   return INDUSTRY_GROUPS.find((group) => group.slug === slug);

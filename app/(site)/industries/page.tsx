@@ -1,5 +1,4 @@
 import Link from "next/link";
-import PageHeader from "@/components/PageHeader";
 import { IndustryIndex, Assessment } from "@/components/home/Sections";
 import { breadcrumbJsonLd, pageMetadata, serializeJsonLd } from "@/lib/seo";
 import { GOV_SITE_URL } from "@/lib/site";
@@ -7,26 +6,27 @@ import { RF_EVENTS } from "@/lib/analytics/events";
 
 export const metadata = pageMetadata({
   title: "AI engineering by industry",
-  description: "Explore AI for manufacturing, healthcare, franchises, distribution, public agencies and energy, from engine inspections to order fulfillment.",
+  description: "See how RegainFlow connects inspection records for manufacturers, resolves claim gaps for billing teams and standardizes quotes across franchise locations.",
   path: "/industries",
 });
 
 export const revalidate = 60;
 
-export default async function IndustriesPage() {
+export default function IndustriesPage() {
   return (
     <>
-      <PageHeader
-        eyebrow="Industries"
-        title="What’s holding up the next job?"
-        lead="An engine is waiting for a repair decision. A claim comes back denied. A store has to redo a quote. Pick a workflow to explore the records and the decision behind it."
-      />
+      <header className="flow-wrap rf-spread">
+        <div>
+          <p className="flow-kicker">Industries we serve</p>
+          <h1>What’s holding up the next job<span>?</span></h1>
+        </div>
+        <p className="flow-deck">A repair waits for engineering. A payer denies a claim. Two stores quote the same order differently. See how we trace each problem back to the records behind it.</p>
+      </header>
       <IndustryIndex standalone />
-      <div className="rf-shell flex flex-wrap gap-6 pb-12">
-        <Link href="/industries/defense-aerospace" className="rf-text-link">Defense &amp; aerospace</Link>
-        <Link href="/industries/public-safety" className="rf-text-link">Public safety</Link>
-        <a href={GOV_SITE_URL} className="rf-text-link" data-rf-event={RF_EVENTS.capabilityStatementOpened} data-rf-location="industries_hub">Government contracting</a>
-      </div>
+      <aside className="flow-wrap rf-crosslinks">
+        <Link href="/industries/defense-aerospace" className="flow-link">Defense &amp; aerospace</Link>
+        <a href={GOV_SITE_URL} className="flow-link" data-rf-event={RF_EVENTS.capabilityStatementOpened} data-rf-location="industries_hub">Government contracting</a>
+      </aside>
       <Assessment industry />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd("Industries", "/industries")) }} />
     </>

@@ -14,7 +14,7 @@ import { getReports } from "@/lib/reports.server";
 import { MANIFESTO, MISSION, TEAM, VISION } from "@/lib/content/company";
 import { FAQ } from "@/lib/content/faq";
 import { PARTNERS } from "@/lib/content/partners";
-import { INDUSTRY_GROUPS } from "@/lib/content/industries";
+import { publicGroups } from "@/lib/content/industries";
 import { LAYERS } from "@/lib/content/layers";
 import { ENGAGEMENT_PATH, STAGES } from "@/lib/content/stages";
 import {
@@ -129,7 +129,7 @@ export default async function LlmInfoPage() {
                 retrieved chunk is complete, and "which sectors" is a question
                 whose honest answer includes which group each sector sits in —
                 a flat list of thirteen loses that and reads as a keyword pile. */}
-            {INDUSTRY_GROUPS.map((group) => (
+            {publicGroups.map((group) => (
               <div key={group.slug} className="mt-6">
                 <p className="rf-utility">
                   <Link
@@ -167,7 +167,7 @@ export default async function LlmInfoPage() {
           </h2>
 
           <div className="mt-10 border-t border-rf-hairline">
-            {INDUSTRY_GROUPS.map((group) => (
+            {publicGroups.map((group) => (
               <div
                 key={group.slug}
                 className="rf-grid gap-y-4 border-b border-rf-hairline py-8"

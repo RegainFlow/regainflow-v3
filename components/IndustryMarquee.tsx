@@ -1,57 +1,40 @@
+import { Activity, Factory, Fan, Pause, Play, Store } from "lucide-react";
 import Link from "next/link";
-
-import {
-  GROUP_BY_INDUSTRY,
-  INDUSTRY_NAMES,
-} from "@/lib/content/industries";
 import { RF_EVENTS } from "@/lib/analytics/events";
+import { marketList } from "@/lib/content/markets";
 
+const icons: Record<string, typeof Fan> = { manufacturing: Fan, healthcare: Activity, franchises: Store };
 
-/**
- * Who the site is for, said once and kept moving.
- *
- * The list is duplicated so a single CSS translation of -50% loops seamlessly.
- * `aria-hidden` on the copy keeps a screen reader from hearing every industry
- * twice — and it is also why only the first track carries links, since a
- * duplicated set of focusable anchors would put invisible tab stops in
- * the middle of the page. No JavaScript: the animation is declarative and
- * pauses on hover.
- */
 export default function IndustryMarquee() {
   return (
-    <div className="rf-marquee">
-      {/* The tail drops below 30rem — at 375px the full label took roughly half
-          the row and left the industries themselves inside the edge fade. */}
-      <p className="rf-utility rf-marquee-label">
-        Industries<span className="rf-marquee-label-tail"> we serve</span>
-      </p>
-
-      <div className="rf-marquee-viewport">
-        <ul className="rf-marquee-track">
-          {INDUSTRY_NAMES.map((name) => (
-            <li key={name}>
-              {/* Not `.rf-nav-link` — it sets its own `font-size` and
-                  `padding-block`, which would break the row out of the mono
-                  utility scale the track establishes. `.rf-marquee-link`
-                  inherits both and only adds the hover colour. */}
-              <Link
-                href={`/industries/${GROUP_BY_INDUSTRY[name].slug}`}
-                className="rf-marquee-link"
-                data-rf-event={RF_EVENTS.industryOpened}
-                data-rf-industry={GROUP_BY_INDUSTRY[name].slug}
-                data-rf-surface="home_marquee"
-              >
-                {name}
-              </Link>
-            </li>
+    <nav className="rf-marquee" aria-label="Industries we serve">
+      <div className="flow-wrap">
+        <Link href="/industries" className="rf-marquee-label">Industries we serve</Link>
+        <div className="rf-marquee-viewport">
+          {[false, true].map(copy => (
+            <ul className="rf-marquee-track" aria-hidden={copy} key={String(copy)}>
+              {marketList.map(({ slug, name }) => {
+                const Icon = icons[slug] ?? Factory;
+                return (
+                  <li key={slug}>
+                    <Link href={`/industries/${slug}`} className="rf-marquee-link"
+                      prefetch={false} tabIndex={copy ? -1 : undefined}
+                      data-rf-event={RF_EVENTS.industryOpened} data-rf-industry={slug}
+                      data-rf-surface="home_marquee">
+                      <Icon aria-hidden strokeWidth={1.5} />{name}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           ))}
-        </ul>
-        <ul className="rf-marquee-track" aria-hidden="true">
-          {INDUSTRY_NAMES.map((name) => (
-            <li key={name}>{name}</li>
-          ))}
-        </ul>
+        </div>
+        <label className="rf-marquee-toggle">
+          <input type="checkbox" className="sr-only" aria-label="Pause industry scrolling" />
+          <Pause size={15} aria-hidden />
+          <Play size={15} aria-hidden />
+        </label>
       </div>
-    </div>
+    </nav>
   );
 }

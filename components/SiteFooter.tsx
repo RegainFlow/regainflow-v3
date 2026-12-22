@@ -13,9 +13,9 @@ export default function SiteFooter() {
 
   return (
     <footer className="bg-rf-void rf-signature">
-      <div className="rf-shell pt-16 md:pt-20">
-        <div className="rf-grid gap-y-12 border-t border-rf-hairline pt-12">
-          <div className="col-span-full lg:col-span-4">
+      <div className="flow-wrap pt-16 md:pt-20">
+        <div className="rf-footer-grid border-t border-rf-hairline pt-12">
+          <div className="rf-footer-about">
             <Link href="/" className="flex items-center">
               <Wordmark />
             </Link>
@@ -58,7 +58,6 @@ export default function SiteFooter() {
             <nav
               key={group.href}
               aria-label={group.label}
-              className="col-span-full sm:col-span-4 lg:col-span-2 lg:col-start-auto"
             >
               <p className="rf-utility">
                 <Link href={group.href} className="rf-nav-link">

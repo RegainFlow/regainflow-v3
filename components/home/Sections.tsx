@@ -9,8 +9,8 @@ import Example from "./Example";
 
 export function IndustryIndex({ standalone = false }: { standalone?: boolean }) {
   return (
-    <section className="flow-wrap flow-segment flow-industries" aria-labelledby="industry-title">
-      <h2 id="industry-title" className="flow-title">{standalone ? "Try a sample case" : "Where work stalls"}<span>.</span></h2>
+    <section className="flow-wrap flow-segment flow-industries" data-standalone={standalone} aria-labelledby="industry-title">
+      <h2 id="industry-title" className="flow-title">{standalone ? "Explore a workflow" : "Where work stalls"}<span>.</span></h2>
       <ul>
         {marketList.map(({ slug, name, hint }) => (
           <li key={slug}>
@@ -22,7 +22,7 @@ export function IndustryIndex({ standalone = false }: { standalone?: boolean }) 
           </li>
         ))}
       </ul>
-      {standalone ? null : <Link className="flow-link" href="/industries">Explore all industries</Link>}
+      {standalone ? null : <Link className="flow-link" href="/industries">Explore our industries</Link>}
     </section>
   );
 }

@@ -6,7 +6,7 @@ import { Assessment } from "@/components/home/Sections";
 
 export const metadata=pageMetadata({
   title:"Engineering field guides",
-  description:"Hands-on checks for inspection records, payroll, retail, fulfillment and energy. Try them with sample data before investing in new software.",
+  description:"Hands-on checks for inspection records, denied claims, payroll and franchise quotes. Try them with sample data before investing in new software.",
   path:"/work",
 });
 

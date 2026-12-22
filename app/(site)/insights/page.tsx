@@ -85,8 +85,8 @@ export default async function InsightsPage() {
           ["Booking exercise","Who gets the booking? Try the five-artist simulation","/insights/studio-prototype"],
           ["Payroll","Why matching totals can hide two errors","/work#payroll"],
           ["Manufacturing","How to find a part by its symptoms","/work#engineering-search"],
-          ["Retail","What changes when the customer doubles a custom order?","/work#estimates"],
-          ["Distribution","When a rebate is actually money in the bank","/work#rebates"],
+          ["Franchises","What changes when the customer doubles a custom order?","/work#estimates"],
+          ["Healthcare","Which authorization covers the visit?","/work#denials"],
           ["Engineering partners","Which questions to ask before you sign","/compare"],
         ].map(([tag,title,url])=><Link key={url} href={url}><span>{tag}</span>{title}</Link>)}
       </div>

@@ -45,6 +45,30 @@ function disposeModel(root: T.Group) {
   materials.forEach(material => material.dispose());
 }
 
+// Half extents around the turntable pivot, including the moving parts.
+// "height" covers every yaw across the idle pitch sweep. Any extra tilt
+// moves a vertex by at most radius * angle (radians). Keep the camera
+// steady throughout autoplay and only widen the view on deeper drags.
+const framing = {
+  turbofan: { reach: 2.60, height: 1.84, radius: 2.60 },
+  scanner:  { reach: 2.86, height: 2.11, radius: 2.90 },
+  store:    { reach: 2.55, height: 1.91, radius: 2.80 },
+};
+
+export const pitchSwing = .045;
+
+export function frameWidth(kind: ObjectKind, view: {width: number; pitch: number}, aspect: number, tilt: number) {
+  if (kind !== "turbofan" && kind !== "scanner" && kind !== "store") {
+    return Math.max(view.width, (kind === "radio" ? 5 : 4.4) * aspect);
+  }
+
+  const { reach, height, radius } = framing[kind];
+  const extra = Math.max(0, Math.abs(view.pitch + tilt) - view.pitch);
+  const vertical = Math.min(radius, height + radius * extra);
+  // Leave 4% clear on each side even in a wide or narrow viewport.
+  return 2 * Math.max(reach, vertical * aspect) / .92;
+}
+
 export function createStage(canvas: HTMLCanvasElement, kind: ObjectKind) {
   let view = model(kind);
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
@@ -52,6 +76,7 @@ export function createStage(canvas: HTMLCanvasElement, kind: ObjectKind) {
   renderer.toneMappingExposure=1.05;
   const camera = new T.OrthographicCamera(-3,3,2,-2,.1,80);
   camera.position.z = 12;
+  let aspect = 1, lastWidth = 0;
   const scene = new T.Scene();
   const turntable = new T.Group();
   turntable.add(view.object);
@@ -99,16 +124,22 @@ export function createStage(canvas: HTMLCanvasElement, kind: ObjectKind) {
     resize(w:number,h:number,ratio:number) {
       const engine = kind === "turbofan";
       setShadows(engine && w >= 620);
-      const aspect=w / Math.max(h,1);
-      const width=Math.max(view.width, (engine?3.94:kind==="radio"?5:4.4)*aspect);
-      camera.left=-width/2;camera.right=width/2;
-      camera.top=width/2/aspect;camera.bottom=-camera.top;
-      camera.updateProjectionMatrix();
+      aspect = w / Math.max(h, 1);
+      lastWidth = 0;
       const x=Math.round(w*ratio), y=Math.round(h*ratio);
       if (canvas.width!==x || canvas.height!==y) renderer.setSize(x,y,false);
     },
     draw(t:number, yaw:number, pitch:number) {
-      turntable.rotation.set(view.pitch+pitch+.045*Math.sin(t*.56),view.yaw+yaw+.27*Math.sin(t*.47),0,"XYZ");
+      const width = frameWidth(kind, view, aspect, pitch);
+      if (width !== lastWidth) {
+        camera.left = -width / 2;
+        camera.right = width / 2;
+        camera.top = width / (2 * aspect);
+        camera.bottom = -camera.top;
+        camera.updateProjectionMatrix();
+        lastWidth = width;
+      }
+      turntable.rotation.set(view.pitch+pitch+pitchSwing*Math.sin(t*.56),view.yaw+yaw+.27*Math.sin(t*.47),0,"XYZ");
       view.move(t);
       renderer.render(scene,camera);
     },

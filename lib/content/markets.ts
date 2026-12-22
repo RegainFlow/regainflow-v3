@@ -33,4 +33,11 @@ export const markets = {
   },
 } as const;
 
-export const marketList = Object.values(markets);
+export type MarketSlug = (typeof markets)[keyof typeof markets]["slug"];
+
+// Change the public lineup here. Keep the full catalog for existing publication tags.
+export const marketList = [markets.manufacturing, markets.healthcare, markets.franchises];
+
+export function isMarketVisible(slug: string) {
+  return marketList.some(market => market.slug === slug);
+}

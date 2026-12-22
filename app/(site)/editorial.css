@@ -86,6 +86,7 @@
 /* Founders and partners */
 .rf-founders { padding-block:clamp(65px,7.5vw,155px) var(--section); }
 .rf-founders h1,.rf-origin h2 { font-size:clamp(3.15rem,6.55vw,7.9rem); font-weight:510; line-height:1; letter-spacing:-.067em; margin:28px 0 0 -.045em; }
+.rf-founders h1 { text-wrap:balance; }
 .rf-founders h1 span { color:#406fff; }
 .rf-founders .flow-deck { margin-top:29px; max-width:38ch; }
 .rf-company .flow-link { margin-top:20px; }
@@ -141,7 +142,6 @@
   .rf-friction header,.rf-systems .rf-system,.rf-closeout .flow-wrap,.rf-founders,.rf-founder-bios>div,.rf-rules .flow-wrap { grid-template-columns:minmax(0,1fr); gap:30px; }
   .rf-friction header { margin-bottom:26px; gap:0; }
   .rf-friction header br { display:none; }
-  .rf-friction header br::after { content:" "; }
   .rf-friction-media { aspect-ratio:1.64; }
   .rf-friction ul { grid-template-columns:1fr; margin:0; }
   .rf-friction li { padding-block:21px; }
@@ -167,6 +167,31 @@
 
 .rf-signature {
   background:radial-gradient(ellipse 68% 45% at 50% 110%,#0c225b88,transparent),#030509;
+}
+.rf-footer-grid {
+  display:grid;
+  grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));
+  gap:clamp(20px,2.2vw,40px);
+}
+.rf-footer-about .rf-nav-link { padding-block:8px; }
+.rf-signature .rf-nav-link { text-wrap:pretty; }
+@media (max-width:1023px) {
+  .rf-footer-grid { grid-template-columns:repeat(4,minmax(0,1fr)); row-gap:36px; }
+  .rf-footer-about {
+    grid-column:1/-1;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    column-gap:28px;
+  }
+  .rf-footer-about > * { grid-column:1; }
+  .rf-footer-about > div { grid-column:2; grid-row:1/7; margin-top:0; }
+}
+@media (max-width:700px) {
+  .rf-footer-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px 18px; }
+  .rf-footer-about { display:block; }
+  .rf-footer-about > div { margin-top:30px; }
+  .rf-footer-about .rf-newsletter-form { max-width:none; }
+  .rf-signature .rf-nav-link { min-height:40px; }
 }
 .rf-signature .rf-utility { color:#9aafdb; }
 .rf-signature .rf-nav-link:hover { color:#a3c5ff; }

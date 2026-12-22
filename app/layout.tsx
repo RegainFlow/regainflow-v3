@@ -28,7 +28,7 @@ const TITLE = "RegainFlow | Software and AI for Operations";
 // Under 160 characters: it is the home page's search snippet and the fallback
 // for any page that sets none, and Google truncates past that.
 const DESCRIPTION =
-  "We help manufacturers, healthcare teams, franchises and distributors connect records, automate routine checks and measure the time they get back.";
+  "We help manufacturers, healthcare teams and franchise operators connect records, automate routine checks and measure the time they get back.";
 
 /**
  * `viewportFit` is deliberately left at its default rather than set to

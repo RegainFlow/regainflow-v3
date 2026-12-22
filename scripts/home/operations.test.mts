@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { existsSync } from "node:fs";
 import { estimate } from "../../lib/estimate";
-import { INDUSTRY_GROUPS } from "../../lib/content/industries";
+import { publicGroups } from "../../lib/content/industries";
 import { equipment } from "../../lib/content/equipment";
 import { comparisons } from "../../lib/content/comparisons";
 import { projects, scenarios } from "../../lib/content/projects";
@@ -24,7 +24,7 @@ test("annual time and capacity use hands-on minutes and the chosen fraction", ()
 
 test("every page has a local 3D poster and a real project or exercise anchor", () => {
   const anchors = new Set([...projects, ...scenarios].map(entry => entry.id));
-  for (const group of INDUSTRY_GROUPS) {
+  for (const group of publicGroups) {
     const scene = equipment[group.slug];
     assert.ok(scene, group.slug);
     assert.ok(existsSync(`public/flow/${scene.kind}.webp`), scene.kind);

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import Image from "next/image";
 import LayerSystem from "@/components/LayerSystem";
@@ -8,7 +8,7 @@ import AssessmentCallout from "@/components/AssessmentCallout";
 import GovCallout from "@/components/GovCallout";
 import Viewer from "@/components/industry/Viewer";
 import { equipment } from "@/lib/content/equipment";
-import { INDUSTRY_GROUPS, groupBySlug } from "@/lib/content/industries";
+import { publicGroups, groupBySlug } from "@/lib/content/industries";
 import { LAYERS } from "@/lib/content/layers";
 import {
   breadcrumbJsonLd,
@@ -21,7 +21,7 @@ type Params = { slug: string };
 
 /** Pre-render primary and specialty URLs from shared industry data. */
 export function generateStaticParams(): Params[] {
-  return INDUSTRY_GROUPS.map((group) => ({ slug: group.slug }));
+  return publicGroups.map((group) => ({ slug: group.slug }));
 }
 
 export async function generateMetadata({
@@ -30,7 +30,7 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const group = groupBySlug(slug);
+  const group = publicGroups.find(group => group.slug === slug);
 
   if (!group) return {};
 
@@ -50,6 +50,7 @@ export default async function IndustryPage({
   const group = groupBySlug(slug);
 
   if (!group) notFound();
+  if (!publicGroups.some(item => item.slug === slug)) redirect("/industries");
 
   const scene = equipment[group.slug];
   const photos: Record<string,string> = {
@@ -75,7 +76,7 @@ export default async function IndustryPage({
           <p className="flow-copy">{group.answer}</p>
           <div className="flow-actions">
             <Link className="flow-pill flow-primary" href="/assessment">Get a free assessment</Link>
-            <Link className="flow-link" href={`/work#${scene.example}`}>Try a field guide</Link>
+            <Link className="flow-link" href={`/work#${scene.example}`}>Field guide</Link>
           </div>
         </div>
         <Viewer key={scene.kind} kind={scene.kind} label={scene.label} priority/>
@@ -94,7 +95,7 @@ export default async function IndustryPage({
 
       <section className="rf-friction flow-wrap">
         <header>
-          <h2 className="flow-title">Where time <br/>gets lost<span>.</span></h2>
+          <h2 className="flow-title">Where time <br />gets lost<span>.</span></h2>
           <p className="flow-copy">Follow the last request from the moment it arrived. Which step forced someone to stop and look for help?</p>
         </header>
         <div className="rf-friction-media">

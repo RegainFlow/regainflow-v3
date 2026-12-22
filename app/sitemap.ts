@@ -5,7 +5,7 @@ import { getPosts } from "@/lib/blog.server";
 import { BLOG_TOPICS } from "@/lib/content/blog-topics";
 import { TEAM } from "@/lib/content/company";
 import { getCaseStudies } from "@/lib/case-studies.server";
-import { INDUSTRY_GROUPS } from "@/lib/content/industries";
+import { publicGroups } from "@/lib/content/industries";
 import { getReports } from "@/lib/reports.server";
 import { GOV_SITE_URL, SITE_URL } from "@/lib/site";
 
@@ -69,7 +69,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Generated rather than listed, so a new group cannot ship unindexed. Above
   // the case studies: these are the pages written to be found by a sector
   // search, and a study is what a reader opens once one of them convinced them.
-  const industries: MetadataRoute.Sitemap = INDUSTRY_GROUPS.map((group) => ({
+  const industries: MetadataRoute.Sitemap = publicGroups.map((group) => ({
     url: `${SITE_URL}/industries/${group.slug}`,
     changeFrequency: "monthly",
     priority: 0.7,

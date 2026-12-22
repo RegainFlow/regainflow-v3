@@ -1,5 +1,7 @@
+import { isMarketVisible, markets } from "./markets";
+
 // These exercises use illustrative records only.
-export const projects = [
+const guides = [
   {
     id: "engine", category: "Aircraft engines", title: "Trace a question through overhaul.",
     record: "A customer raises a concern during a shop visit. The repair history, inspection findings and test notes sit in different systems. A case can change hands several times between induction and the final test.",
@@ -47,7 +49,7 @@ export const projects = [
   },
 ];
 
-export const scenarios = [
+const exercises = [
   { id:"estimates", category:"Custom printing", title:"Quote the same order at two stores.",
     prompt:"A buyer changes a shirt order from 24 to 48 and adds a second print location. Have two stores revise the quote. Compare the setup fee, quantity break, time spent rekeying and margin before deciding what to automate." },
   { id:"studio", category:"Tattoo studios", title:"Route an unassigned booking.",
@@ -57,3 +59,16 @@ export const scenarios = [
   { id:"rebates", category:"Distribution", title:"Follow a rebate through to cash.",
     prompt:"Choose one supplier program. Reconcile eligible invoice lines, returns and credit memos. Distinguish an identified claim from an approved claim and a credit that actually posted." },
 ];
+
+const guideMarkets: Record<string, string> = {
+  energy: markets.energy.slug,
+  orders: markets.agencies.slug,
+  rebates: markets.distribution.slug,
+};
+
+function visible({ id }: { id: string }) {
+  return !guideMarkets[id] || isMarketVisible(guideMarkets[id]);
+}
+
+export const projects = guides.filter(visible);
+export const scenarios = exercises.filter(visible);

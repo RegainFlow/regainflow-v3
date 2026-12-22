@@ -15,7 +15,7 @@ import {
 export const metadata: Metadata = pageMetadata({
   title: "Talk to an engineer",
   description:
-    "Tell RegainFlow what you are trying to move into production. We reply to everything, usually within one business day, or you can book a call directly.",
+    "Tell RegainFlow where a repair, claim or quote got stuck. We usually reply within one business day. You can also book a free 30-minute assessment.",
   path: "/contact",
 });
 
@@ -58,7 +58,7 @@ export default function ContactPage() {
             <div className="mt-7">
               <a
                 href={FREE_ASSESSMENT_HREF}
-                className="rf-cta-secondary"
+                className="flow-pill flow-primary"
                 data-rf-event={RF_EVENTS.bookingClicked}
                 data-rf-location="contact_page"
               >

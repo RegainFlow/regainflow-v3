@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
-import { groupBySlug, INDUSTRY_GROUPS } from "../../lib/content/industries";
+import { workflows } from "../../lib/content/workflow-review";
+import { groupBySlug, INDUSTRY_GROUPS, publicGroups } from "../../lib/content/industries";
 import { marketList } from "../../lib/content/markets";
 import { studyArt } from "../../lib/content/study-art";
 import { NAV, SITE_URL } from "../../lib/site";
@@ -22,6 +23,15 @@ test("industry navigation resolves to unique pages in market order", () => {
   assert.equal(marketList[0].slug, manufacturing.slug);
   assert.match(manufacturing.metaTitle, /aerospace/i);
   assert.ok(manufacturing.industries.some(i => /gas turbines/i.test(i.name)));
+});
+
+test("the public lineup stays in sync without retiring historical tags", () => {
+  assert.deepEqual(marketList.map(m => m.slug), ["manufacturing", "healthcare", "franchises"]);
+  assert.deepEqual(workflows.map(w => w.sector), marketList.map(m => m.name));
+  assert.deepEqual(publicGroups.map(g => g.slug), [...marketList.map(m => m.slug), "defense-aerospace"]);
+  const links = NAV.find(item => item.href === "/industries")!.items;
+  assert.deepEqual(links.filter(link => !link.external).map(link => link.label), workflows.map(w => w.sector));
+  assert.ok(links.some(link => link.featured === "government" && link.external));
 });
 
 test("illustrated case studies open distinct, recipient-free email drafts", () => {
