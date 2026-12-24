@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 640" width="1200" height="640">
+<title>Transmission lines across a power network</title>
+<defs>
+  <radialGradient id="space" cx=".7" cy=".38" r=".84"><stop stop-color="#1849bc"/><stop offset=".5" stop-color="#0a214f"/><stop offset="1" stop-color="#030710"/></radialGradient>
+  <linearGradient id="silver" x1="0" y1="0" x2=".92" y2="1">
+    <stop stop-color="#142449"/><stop offset=".18" stop-color="#62789e"/><stop offset=".28" stop-color="#e2f2ff"/><stop offset=".46" stop-color="#536888"/><stop offset=".67" stop-color="#0c1732"/><stop offset=".87" stop-color="#203d7a"/><stop offset="1" stop-color="#061027"/>
+  </linearGradient>
+  <linearGradient id="blue" x2="1" y2=".28"><stop stop-color="#194bca"/><stop offset=".52" stop-color="#b6e2ff"/><stop offset="1" stop-color="#3474ff"/></linearGradient>
+  <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#849ccc" opacity=".4"/></pattern>
+</defs>
+<rect width="1200" height="640" fill="url(#space)"/>
+<rect width="1200" height="640" fill="url(#grid)"/>
+<defs>
+<g id="mast" stroke-linejoin="round" fill="none" stroke="url(#blue)" stroke-width="3">
+ <path d="M-109 600-32 285-25 132-76 42-61 0 0 73 61 0 76 42 25 132 32 285 109 600M-76 42h152M-61 0l61 42L61 0M-25 132h50M-32 285h64M-109 600l173-159-96-156 57-153M109 600-64 441l96-156-57-153M-64 441H64"/>
+ <path transform="translate(0 0)" d="M-26 130H-171l128-30H43l128 30H26M-169 130v32m338-32v32M-123 120l21 10 24-19 24 19 27-30m150 20-21 10-24-19-24 19-27-30"/>
+ <path transform="translate(0 73)" d="M-26 130H-171l128-30H43l128 30H26M-169 130v32m338-32v32M-123 120l21 10 24-19 24 19 27-30m150 20-21 10-24-19-24 19-27-30"/>
+ <path transform="translate(0 146)" d="M-26 130H-171l128-30H43l128 30H26M-169 130v32m338-32v32M-123 120l21 10 24-19 24 19 27-30m150 20-21 10-24-19-24 19-27-30"/>
+ <path d="M-32 285h64" opacity=".7"/>
+ <path d="M-39 316h78" opacity=".7"/>
+ <path d="M-46 347h92" opacity=".7"/>
+ <path d="M-53 378h106" opacity=".7"/>
+ <path d="M-60 409h120" opacity=".7"/>
+ <path d="M-67 440h134" opacity=".7"/>
+ <path d="M-74 471h148" opacity=".7"/>
+ <path d="M-81 502h162" opacity=".7"/>
+ <path d="M-88 533h176" opacity=".7"/>
+ <path d="M-95 564h190" opacity=".7"/>
+</g></defs>
+<g stroke="#629aff" fill="none" stroke-width="1.6">
+<path d="M0 310Q170 439 401 217Q555 327 618 185Q901 322 1200 97"/>
+<path d="M0 280Q110 296 204 217Q710 442 972 185Q1109 220 1200 89"/>
+<path d="M0 348Q170 463 401 259Q555 367 618 262Q901 360 1200 132"/>
+<path d="M0 316Q110 323 204 259Q710 470 972 262Q1109 285 1200 143"/>
+<path d="M0 386Q170 487 401 301Q555 407 618 339Q901 398 1200 167"/>
+<path d="M0 352Q110 350 204 301Q710 498 972 339Q1109 350 1200 197"/>
+</g>
+<use xlink:href="#mast" transform="translate(302 123) scale(.58)" opacity=".75"/><use xlink:href="#mast" transform="translate(795 15) scale(1.05)"/>
+<path d="M0 448Q140 383 337 443T760 515T1200 425" stroke="#557aca" opacity=".7" fill="none"/>
+<path d="M0 465Q140 402 337 462T760 529T1200 442" stroke="#557aca" opacity=".7" fill="none"/>
+<path d="M0 482Q140 421 337 481T760 543T1200 459" stroke="#557aca" opacity=".7" fill="none"/>
+<path d="M0 499Q140 440 337 500T760 557T1200 476" stroke="#557aca" opacity=".7" fill="none"/>
+<path d="M0 516Q140 459 337 519T760 571T1200 493" stroke="#557aca" opacity=".7" fill="none"/>
+<path d="M0 533Q140 478 337 538T760 585T1200 510" stroke="#557aca" opacity=".7" fill="none"/>
+<path d="M0 550Q140 497 337 557T760 599T1200 527" stroke="#557aca" opacity=".7" fill="none"/>
+<path d="M0 567Q140 516 337 576T760 613T1200 544" stroke="#557aca" opacity=".7" fill="none"/>
+<path d="M0 584Q140 535 337 595T760 627T1200 561" stroke="#557aca" opacity=".7" fill="none"/>
+<path d="M0 601Q140 554 337 614T760 641T1200 578" stroke="#557aca" opacity=".7" fill="none"/>
+<path d="M0 618Q140 573 337 633T760 655T1200 595" stroke="#557aca" opacity=".7" fill="none"/>
+<path d="M0 635Q140 592 337 652T760 669T1200 612" stroke="#557aca" opacity=".7" fill="none"/>
+<path d="M0 652Q140 611 337 671T760 683T1200 629" stroke="#557aca" opacity=".7" fill="none"/>
+<path d="M0 669Q140 630 337 690T760 697T1200 646" stroke="#557aca" opacity=".7" fill="none"/>
+<path d="M0 686Q140 649 337 709T760 711T1200 663" stroke="#557aca" opacity=".7" fill="none"/>
+</svg>

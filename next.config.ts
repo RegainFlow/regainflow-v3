@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import film from "./lib/inspection-film.json";
 
 /**
  * PostHog ingestion is proxied through this origin so it is first-party.
@@ -132,6 +133,9 @@ const nextConfig: NextConfig = {
 
   async rewrites() {
     return [
+      // The static build copy takes precedence. Local dev can play the
+      // same render before the first build, without an extra origin in HTML.
+      { source: "/flow/inspection.mp4", destination: film.source },
       {
         source: "/relay/static/:path*",
         destination: "https://us-assets.i.posthog.com/static/:path*",

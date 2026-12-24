@@ -52,14 +52,23 @@ export default function GovPage() {
 
       {/* Company data. The block a contracting officer checks against SAM.gov
           before reading anything else. */}
-      <section className="rf-section">
-        <div className="rf-shell py-10 md:py-12">
-          {/* The printed sheet's masthead already names the company. */}
-          <div className="rf-print-hide mb-8">
-            <p className="rf-eyebrow">Capability statement &amp; past performance</p>
-            <h1 className="rf-h1 mt-4">RegainFlow</h1>
+      <section className="gov-intro rf-print-hide">
+        <Image className="gov-orbit" alt="" src="/work/engineering-search.webp" width={1024} height={488} unoptimized preload/>
+        <div className="rf-shell">
+          <p>RegainFlow for government</p>
+          <h1>Software for the work inside your agency.</h1>
+          <p>We help public teams search records, connect existing systems and verify results on infrastructure they control.</p>
+          <div className="gov-actions">
+            <a href={GOV_CAPABILITY_PDF} download className="gov-download"
+              data-rf-event={RF_EVENTS.govPdfDownloaded} data-rf-document="capability_statement" data-rf-location="gov">
+              Download capability statement <span>PDF ↓</span>
+            </a>
+            <a href="#experience">Past performance ↓</a>
           </div>
-
+        </div>
+      </section>
+      <section className="rf-section gov-profile">
+        <div className="rf-shell py-10 md:py-12">
           <dl className="rf-gov-facts">
             {GOV_IDENTIFIERS.map((id) => (
               <div key={id.label}>
@@ -93,7 +102,7 @@ export default function GovPage() {
         </div>
       </section>
 
-      <section className="rf-section">
+      <section id="experience" className="rf-section gov-track">
         <div className="rf-shell rf-grid gap-y-12 py-10 md:py-12">
           {/* Past performance, left. The one-liner is the scope; the expanded
               description is one click away and never printed. */}
@@ -146,7 +155,7 @@ export default function GovPage() {
               place rather than downloaded. Not sticky — at this size it is
               taller than most screens, and a pinned sheet would hide its own
               bottom half. */}
-          <aside className="rf-print-hide col-span-full lg:col-span-7">
+          <aside id="statement" className="rf-print-hide col-span-full lg:col-span-7">
             <div>
               <h2 className="rf-h2">Capability statement</h2>
               <a
@@ -165,7 +174,7 @@ export default function GovPage() {
                   width={GOV_PREVIEWS.capabilityStatement.width}
                   height={GOV_PREVIEWS.capabilityStatement.height}
                   sizes="(min-width: 1280px) 740px, (min-width: 1024px) 56vw, 92vw"
-                  priority
+                  loading="lazy"
                 />
               </a>
 
@@ -184,7 +193,7 @@ export default function GovPage() {
         </div>
       </section>
 
-      <section className="rf-section">
+      <section id="codes" className="rf-section">
         <div className="rf-shell rf-grid gap-y-10 py-10 md:py-12">
           <div className="col-span-full lg:col-span-5">
             <h2 className="rf-h3">Business classifications</h2>

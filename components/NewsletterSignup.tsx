@@ -94,7 +94,7 @@ export default function NewsletterSignup({
             required
             maxLength={LIMITS.email}
             autoComplete="email"
-            placeholder="you@agency.gov"
+            placeholder="you@company.com"
             className="rf-input"
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${id}-error` : undefined}

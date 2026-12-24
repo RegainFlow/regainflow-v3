@@ -1,4 +1,5 @@
 import "server-only";
+import { isIsolatedPreview, previewPublications } from "@/lib/preview-publications.server";
 
 import { supabase } from "@/lib/supabase";
 import {
@@ -126,6 +127,12 @@ export async function getPosts({
   featured,
   limit,
 }: PostFilter = {}): Promise<BlogPostSummary[]> {
+  if (isIsolatedPreview()) {
+    const { posts } = await previewPublications();
+    return posts.filter(row => (!topic || row.topic === topic) &&
+      (!author || row.author === author) && (!featured || row.featured))
+      .slice(0,limit).map(toSummary);
+  }
   try {
     let query = supabase()
       .from("blog_posts")
@@ -165,12 +172,14 @@ export async function getPosts({
  */
 export async function getPostsLinkingTo(path: string, limit = 3): Promise<BlogPostSummary[]> {
   try {
-    const { data, error } = await supabase()
-      .from("blog_posts")
-      .select(LIST_COLUMNS)
-      .eq("status", PUBLISHED)
-      .ilike("body", `%${path}%`)
-      .order("published", { ascending: false });
+    const { data, error } = isIsolatedPreview()
+      ? {data:(await previewPublications()).posts, error:null}
+      : await supabase()
+          .from("blog_posts")
+          .select(LIST_COLUMNS)
+          .eq("status", PUBLISHED)
+          .ilike("body", `%${path}%`)
+          .order("published", { ascending: false });
 
     if (error) throw new Error(error.message);
 
@@ -196,6 +205,11 @@ export async function getPost(
   slug: string,
   { includeDrafts = false }: { includeDrafts?: boolean } = {},
 ): Promise<BlogPost | null> {
+  if (isIsolatedPreview()) {
+    const { posts } = await previewPublications();
+    const row = posts.find(post => post.slug === slug);
+    return row ? toPost(row) : null;
+  }
   let query = supabase().from("blog_posts").select(POST_COLUMNS).eq("slug", slug);
   if (!includeDrafts) query = query.eq("status", PUBLISHED);
 

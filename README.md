@@ -1,11 +1,12 @@
 # RegainFlow — website
 
-Marketing site for RegainFlow, an AI engineering & transformation partner.
+Marketing site for RegainFlow, an AI engineering partner.
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · pnpm.
-No motion, canvas, WebGL, or 3D dependencies — every diagram is SVG and CSS, and so is the
-icon set (`lucide-react`, retuned to the house stroke — see
-[Iconography](docs/DESIGN.md#iconography)).
+The commercial homepage uses a preloaded WebP over the original ASCII field.
+Choosing Particles loads Three.js on demand. A 2D canvas draws the same geometry
+on devices without WebGL 2. The commercial shell loads Geist from `app/(site)/`.
+Government pages keep their own layout and styles.
 
 ## Requirements
 
@@ -29,9 +30,9 @@ lockfile that ships.
 
 | Route                                                          | Purpose                                                                                         |
 | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `/`                                                            | Positioning, the production gap, condensed services, proof, free assessment, partnership model. **Dynamic** — `ProofStrip` reads the case studies table |
+| `/`                                                            | Interactive hero, selected work, industries, delivery and assessment. Featured work revalidates every minute. |
 | `/services`                                                    | Full Discover / Implement / Scale, the engagement path, the four capability layers, free assessment |
-| `/industries`                                                  | Hub: four large cards into the group pages, then the selected engagements                       |
+| `/industries`                                                  | Six workflow examples, two specialty pages and published studies                       |
 | `/industries/[slug]`                                           | One group: sectors, where the work stalls, what we install, proof, and the assessment callout   |
 | `/insights`                                                    | The hub: section pills, case studies, the newest report featured, blog rows, newsletter         |
 | `/insights/case-studies`                                       | Every case study, then the reports behind the work. A static segment, so `case-studies` is not a usable study slug |
@@ -160,7 +161,7 @@ faces and extrusion — so they can be coloured separately. Both are blue; the
 collapsed R and F into one silhouette. The front layer is a window onto a
 gradient (`background-clip: text`) so a band of light can travel across it.
 
-**Only the field animates.** The letterform is static, so `AsciiMonogram` is a
+**ASCII field animation.** The letterform is static, so `AsciiMonogram` is a
 plain server component with no loop and no hydration contract. `AsciiField`
 runs one `requestAnimationFrame` loop at 7fps, paused off-screen and on hidden
 tabs, and its phase advances with scroll offset as well as time — scrolling
@@ -289,10 +290,7 @@ plus the Free Assessment button plus the wordmark do not fit at 768px. `SiteNav.
 breakpoint. That listener is what releases the scroll lock; if the query and the utilities ever
 disagree, a rotate can leave the page frozen with no visible way out.
 
-The Industries dropdown lists the four **groups**, not the thirteen sectors. The panel is a
-single column by design, so thirteen items with hints would run past the fold. The sectors are
-named on `/industries`, on each group page, and on `/llm-info#industries`, which is where a
-reader searching for "corrections" or "wastewater" finds the word.
+The Industries dropdown lists six markets and a government contracting link. It scrolls on shorter screens.
 
 ### Forms, and what is still static
 
@@ -541,9 +539,7 @@ present. A study filling none of them looks exactly like the three that predate 
 **The cost:** the home page, `/industries` and its group pages, `/llm-info`, and the case
 studies all render per request now. `getCaseStudies()` degrades to `[]` so a Supabase blip
 costs a proof band rather than the home page, while `app/sitemap.ts` and `app/llms.txt` pass
-`throwOnError` — a confidently empty sitemap is a de-index, a 500 is a retry. `app/page.tsx`
-needs `force-dynamic` explicitly, because `ProofStrip` fetches inside the component and Next
-would otherwise prerender home with an empty list.
+`throwOnError` — a confidently empty sitemap is a de-index, a 500 is a retry. `app/(site)/page.tsx` revalidates every minute to recover from transient read errors.
 
 Two things the table cannot enforce that the repository used to:
 
@@ -615,46 +611,19 @@ Deliberately absent:
 
 ### Industries
 
-`lib/content/industries.ts` holds four groups and the thirteen sectors inside them. Public
-safety leads and defense closes, and that ordering is the whole point of the module.
+`lib/content/markets.ts` supplies the six links shared by the header, homepage and
+industry hub. Keep manufacturing first. Aircraft engines and industrial gas turbines
+are separate workflows within manufacturing. The next three markets are healthcare,
+franchises and distribution. The last two use the existing public agency and energy
+URLs. Defense and public safety remain accessible from the hub.
 
-Two groups were renamed with the repositioning, and the slugs moved with the names. Both old
-URLs 308 to the new page from `next.config.ts` — the reader asked for a specific sector and
-that sector still exists:
+`lib/content/industries.ts` drives the eight pages, sitemap entries and list of sectors.
+Only use published work for proof. The interactive samples in `components/home/Example.tsx`
+are fictional. Each pair of brackets marks an exact match between a response and
+its source. Keep customer data out of these records.
 
-| Was | Is |
-| --- | --- |
-| `government-administration` — Government & Administration | `federal-state-local` — Federal, State & Local Government |
-| `defense-manufacturing` — Defense & Advanced Manufacturing | `defense-aerospace` — Defense & Aerospace |
-
-Technology & SaaS is deliberately **not** a fifth group. Commercial work stays visible
-through the case studies without diluting the government focus.
-
-**`proof` no longer carries a minimum.** It used to require at least two studies per group,
-on the reasoning that a group we cannot evidence is a group we are not ready to claim. That
-rule was written against the twelve prior-career studies; the three RegainFlow engagements
-that replaced them cover two of the four groups:
-
-| Group | `proof` |
-| --- | --- |
-| Public Safety | *(empty)* |
-| Infrastructure & Utilities | *(empty)* |
-| Federal, State & Local Government | `government-energy-rag-platform` |
-| Defense & Aerospace | `aerospace-rag-evaluation` |
-
-The four groups stay anyway, and that is a deliberate trade. They are the market the firm
-sells into, and the pages carry real weight without a proof band — where the work stalls, and
-what we install at each layer. `app/industries/[slug]/page.tsx` renders the band only when
-there is something in it. **As RegainFlow engagements accumulate, fill these in; do not pad
-them with work done somewhere else.** Banking, insurance, pharma, and healthcare are still
-absent for the same reason the empty bands are empty.
-
-`/industries` is a hub: four large clickable cards into the group pages, then a selected
-engagements band. It previously rendered all four groups in full, which made the hub longer
-than the pages it linked to and left the group names as small headings inside their own
-sections.
-
-Four group pages rather than thirteen sector routes. Most sectors have no case study written
-specifically for them, so shipping a page each would mean pages leaning on transferable
-capability with nothing behind them. Individual sector routes can land later where one earns
-the traffic.
+Featured case studies still come from the publishing pipeline. The homepage takes up
+to three featured studies, leading with aerospace if included. The slug mapping in
+`lib/content/study-art.ts` selects local illustrations for three existing stories.
+Other studies use their editorial images. The per-study mail link opens a draft in
+the reader’s mail client. Separate outreach copy lives in [case-study-emails.md](docs/case-study-emails.md).

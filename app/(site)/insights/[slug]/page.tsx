@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { Mail } from "lucide-react";
+import { studyEmail } from "@/lib/study-email";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -176,6 +178,9 @@ export default async function CaseStudyPage({
             <div className="rf-byline">
               <div className="rf-byline-controls">
                 <ShareButton title={study.title} url={url} kind="case_study" />
+                <a className="flow-email" href={studyEmail(study, url)}>
+                  <Mail size={16} aria-hidden /> Email case study
+                </a>
               </div>
               <ExploreWithAI url={url} kind="case_study" />
             </div>

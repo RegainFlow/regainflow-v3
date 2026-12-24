@@ -1,3 +1,5 @@
+import { AUDIENCE } from "@/lib/site";
+
 /**
  * The questions a buyer actually asks, answered in their own terms.
  *
@@ -21,27 +23,26 @@ export const FAQ: FaqItem[] = [
   {
     question: "What does RegainFlow do?",
     answer:
-      "RegainFlow is an AI engineering and transformation partner that builds production AI systems for public agencies and complex organizations. The engagement runs in three stages: Discover finds the AI work worth funding and stops the work that is not, Implement builds and ships the production system rather than a prototype you have to finish, and Scale engineers the controls that keep it running — evaluation, observability, security, cost, and handoff — and then transfers it to your team.",
+      "RegainFlow engineers software that helps staff find evidence in records, check exceptions and route work for review. We connect it to the systems the team already uses and train them to run it.",
   },
   {
     question: "Who does RegainFlow work with?",
-    answer:
-      "Public agencies and complex organizations: public safety, infrastructure and utilities, federal, state, and local government, and defense and aerospace. The common thread is high-consequence environments that do not hand you clean data, a clear brief, or spare time — settings where the work is scrutinized after the fact and the obstacle is rarely the model itself.",
+    answer: AUDIENCE,
   },
   {
     question: "How does an engagement start?",
     answer:
-      "With a free assessment, which is a real mini-engagement rather than a free first conversation. It runs in four phases: an initial qualification and discovery call, a deeper working assessment, a short written opportunity report, and a focused follow-up audit or scoping session if one is needed to validate the recommendation. The 30-minute call is qualification, not the assessment itself. There is no cost and no obligation, and the report is yours to keep and act on, with or without us.",
+      "Start with a 30-minute conversation about one case. We then review the workflow, give you a written recommendation and include a focused follow-up if it would change the decision.",
   },
   {
     question: "What does it cost to start?",
     answer:
-      "Nothing. The assessment is free through the written opportunity report, and through a focused follow-up session where one is needed to validate the recommendation. It carries no obligation and involves no sales decks. Scope, price, and success measures belong to a specific engagement and are agreed there — quoting them before we have seen the problem would be promising something we cannot yet know.",
+      "The assessment and report are free. You can use the recommendation yourself. If you want us to investigate further or implement it, we agree on scope, price and a test before that work starts.",
   },
   {
     question: "How is RegainFlow different from a typical AI consultancy?",
     answer:
-      "The same senior operators assess the portfolio, write the code, and run it in production — there is no handoff between the person who promised the work and the person who owes it. The focus is deliberately on the layer most AI work skips: retrieval, data quality, evaluation, observability, and cost control, which is what separates a demo from a system your business runs on Monday.",
+      "The engineers who trace the delay with your team also build the fix and measure the result. If the issue is an unclear approval rule, we’ll say so before recommending software.",
   },
   {
     question: "Can our team take over the system afterwards?",

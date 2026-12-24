@@ -114,7 +114,7 @@ export function pageMetadata({
   const fullTitle = `${title} | ${SITE_NAME}`;
   const card = {
     url: image?.url ?? "/opengraph-image",
-    alt: image?.alt ?? `${SITE_NAME}, AI engineering & transformation partner`,
+    alt: image?.alt ?? `${SITE_NAME}, software and AI engineering`,
     ...OG_CARD,
   };
   const images = segmentCard ? {} : { images: [card] };
@@ -189,7 +189,7 @@ export function organizationJsonLd() {
     logo: `${SITE_URL}/icon.png`,
     image: `${SITE_URL}/opengraph-image`,
     description:
-      "AI engineering and transformation partner for public agencies and complex organizations: AI portfolio direction, production engineering, and managed AI operations, through adoption and handoff.",
+      "RegainFlow builds AI systems for manufacturers, healthcare teams and franchise operators.",
     areaServed: "US",
     address: {
       "@type": "PostalAddress",
@@ -222,7 +222,7 @@ export function organizationJsonLd() {
     })),
     hasOfferCatalog: {
       "@type": "OfferCatalog",
-      name: "AI engineering and transformation services",
+      name: "Software engineering and workflow automation",
       itemListElement: STAGES.map((stage) => ({
         "@type": "Offer",
         itemOffered: {

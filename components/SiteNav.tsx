@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowRight, ArrowUpRight, CalendarCheck, Landmark } from "lucide-react";
 import { usePathname } from "next/navigation";
 import {
   useCallback,
@@ -31,9 +32,21 @@ function useClient() {
   );
 }
 
-/** A featured item (`NavLink.featured`) is accented so it stands out in its panel. */
-function menuItemClass(item: NavLink) {
-  return item.featured ? "rf-menu-item rf-menu-item-featured" : "rf-menu-item";
+function MenuEntry({item, dismiss}: {item:NavLink; dismiss:()=>void}) {
+  const Icon = item.featured === "assessment" ? CalendarCheck : Landmark;
+  const Arrow = item.external ? ArrowUpRight : ArrowRight;
+  return (
+    <NavItemLink item={item} className={item.featured ? "rf-menu-item rf-priority" : "rf-menu-item"}
+      onClick={dismiss}>
+      {item.featured && <Icon className="rf-priority-icon" aria-hidden size={19} strokeWidth={1.8} />}
+      <span className="rf-menu-item-head">
+        {item.index && <span className="rf-menu-index">{item.index}</span>}
+        <span className="rf-menu-label">{item.label}</span>
+        {item.featured && <Arrow className="rf-priority-arrow" size={17} aria-hidden />}
+      </span>
+      <span className="rf-menu-hint">{item.hint}</span>
+    </NavItemLink>
+  );
 }
 
 /** True for the group whose route we are currently on. */
@@ -61,13 +74,26 @@ function DesktopGroup({
   onClose: () => void;
 }) {
   const panelId = useId();
+  const toggle = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLUListElement>(null);
 
   return (
     <div
       className="rf-menu"
-      onMouseEnter={onOpen}
-      onMouseLeave={onClose}
-      onFocus={onOpen}
+      onPointerLeave={event => {
+        if (event.pointerType === "mouse") onClose();
+      }}
+      onKeyDown={event => {
+        if (event.key === "Escape" && open) {
+          onClose();
+          toggle.current?.focus();
+        }
+        if (event.key === "ArrowDown" && !panel.current?.contains(event.target as Node)) {
+          event.preventDefault();
+          onOpen();
+          requestAnimationFrame(() => panel.current?.querySelector("a")?.focus());
+        }
+      }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
           onClose();
@@ -77,9 +103,17 @@ function DesktopGroup({
       {/* `inline-flex`, so the box hugs the label and the chevron rather than
           stretching to the column — the hover scope below is this element, and
           a wider box would light the group from empty space beside it. */}
-      <span className="rf-menu-head inline-flex items-center gap-1">
+      <span
+        className="rf-menu-head inline-flex items-center gap-1"
+        onPointerEnter={event => {
+          // Only entering the trigger can open a menu. Removing the panel
+          // under a stationary pointer must never retrigger its entrance.
+          if (event.pointerType === "mouse") onOpen();
+        }}
+      >
         <Link
           href={group.href}
+          onClick={onClose}
           className="rf-nav-link"
           data-current={current || undefined}
         >
@@ -87,6 +121,7 @@ function DesktopGroup({
         </Link>
         <button
           type="button"
+          ref={toggle}
           className="rf-menu-toggle"
           aria-expanded={open}
           aria-controls={panelId}
@@ -104,7 +139,7 @@ function DesktopGroup({
         </button>
       </span>
 
-      <ul id={panelId} className="rf-menu-panel" data-open={open}>
+      <ul id={panelId} ref={panel} className="rf-menu-panel" data-open={open} inert={!open}>
         {group.items.map((item, i) => (
           <li
             key={item.href}
@@ -112,16 +147,7 @@ function DesktopGroup({
             // Items arrive in reading order rather than all at once.
             style={{ "--rf-stagger": `${i * 40}ms` } as CSSProperties}
           >
-            <NavItemLink item={item} className={menuItemClass(item)} onClick={onClose}>
-              <span className="rf-menu-item-head">
-                {item.index ? (
-                  <span className="rf-menu-index">{item.index}</span>
-                ) : null}
-                <span className="rf-menu-label">{item.label}</span>
-{item.featured ? <span className="rf-menu-badge">{item.featured}</span> : null}
-              </span>
-              <span className="rf-menu-hint">{item.hint}</span>
-            </NavItemLink>
+            <MenuEntry item={item} dismiss={onClose} />
           </li>
         ))}
       </ul>
@@ -348,22 +374,7 @@ export default function SiteNav({ cta }: { cta: ReactNode }) {
                     <ul className="mt-3 flex flex-col">
                       {group.items.map((item) => (
                         <li key={item.href}>
-                          <NavItemLink
-                            item={item}
-                            className={menuItemClass(item)}
-                            onClick={dismissMobile}
-                          >
-                            <span className="rf-menu-item-head">
-                              {item.index ? (
-                                <span className="rf-menu-index">
-                                  {item.index}
-                                </span>
-                              ) : null}
-                              <span className="rf-menu-label">{item.label}</span>
-{item.featured ? <span className="rf-menu-badge">{item.featured}</span> : null}
-                            </span>
-                            <span className="rf-menu-hint">{item.hint}</span>
-                          </NavItemLink>
+                          <MenuEntry item={item} dismiss={dismissMobile} />
                         </li>
                       ))}
                     </ul>

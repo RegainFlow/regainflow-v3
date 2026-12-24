@@ -222,6 +222,7 @@ export type RfLocation =
   | "industries_hub"
   /** A government sector in the home marquee, which opens gov.regainflow.com. */
   | "home_marquee"
+  | "home_industries"
   /** The three home sections that link into `/services` and `/company`. */
   | "home_production_gap"
   | "home_stage_summary"

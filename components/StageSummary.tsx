@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import PlayOnView from "@/components/stage-models/PlayOnView";
 import StageModel from "@/components/stage-models/StageModel";
-import { STAGES, type StageId } from "@/lib/content/stages";
+import { STAGES, type StageId } from "@/lib/content/stages";
 import { RF_EVENTS } from "@/lib/analytics/events";
 
 /**
@@ -61,7 +61,7 @@ export default function StageSummary() {
             {/* Deliberately not the `/services` heading — each route makes one
                 claim, and this one is the shape of the path. */}
             <p className="rf-eyebrow">How we work</p>
-            <h2 className="rf-h2 mt-5">Three stages. One accountable path.</h2>
+            <h2 className="rf-h2 mt-5">Four stages. One team.</h2>
           </div>
         </div>
 

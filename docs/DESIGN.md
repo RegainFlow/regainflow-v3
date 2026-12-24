@@ -1,6 +1,19 @@
 # RegainFlow — design system
 
-The brand and its implementation, in one place.
+## Commercial site
+
+See [the website plan and page inventory](WEBSITE.md) for the current commercial routes. The diagram and positioning sections below also document earlier layouts retained in the shared system.
+
+Use `app/(site)/marketing.css` and `components/home` for the commercial layout and homepage.
+The `.marketing` wrapper scopes the near-black canvas, Geist type and pill controls to this route group.
+The government site and shared publishing tools retain the base system below.
+
+The commercial header and footer use `components/brand/Wordmark.tsx`. The hero pairs
+the original `AsciiField` with `public/flow/glass.webp` or the Three.js particle sculpture.
+Keep both layers connected to the motion control and respect reduced motion on first load.
+The project reel has its own transport. Use technical illustrations in `public/flow` for
+published examples, with source evidence clearly labeled whenever it is fictional.
+
 
 This document describes **what the rules are and why they cannot be broken**. The
 [README](../README.md) describes **how the machinery works** — the Bayer matrix behind the
@@ -25,10 +38,10 @@ are **not defined**, and are listed as gaps at the end rather than invented here
 | | |
 |---|---|
 | **Name** | RegainFlow |
-| **Category** | AI engineering & transformation partner |
-| **Tagline** | AI transformation, from ambition to operation. |
-| **Audience** | Public agencies and complex organizations, across four industries: public safety; infrastructure and utilities; federal, state, and local government; and defense and aerospace. Engineering-led, focused on government and regulated environments, without excluding the complex commercial organizations the same engineering applies to. |
-| **Mission** | RegainFlow helps organizations move at the speed of their ambition. |
+| **Category** | AI engineering partner |
+| **Tagline** | We fix the work your team holds together by hand. |
+| **Audience** | Our main focus is manufacturing, especially aerospace and industrial gas turbines. We also build tools for healthcare teams, franchise operators, distributors, public agencies and energy producers. |
+| **Mission** | Give the people doing the work a direct line to the engineers who can fix it. |
 
 Source of truth: `lib/site.ts` and `lib/content/company.ts`. These are constants, not prose —
 import them, never retype them. `app/llms.txt/route.ts` generates from the same modules, so
@@ -120,7 +133,7 @@ text-shadows** rather than one, so the offset reads as a solid side instead of a
 |---|---|
 | Header, footer | `.rf-wordmark .rf-wordmark-3d` — the word, extruded |
 | Vector mark | `.rf-mark` with `.rf-mark-face` / `.rf-mark-depth`; 1.375rem tall, 1.5rem from `lg` |
-| Hero | ASCII monogram at ~232 columns, dot-rendered in two stacked layers |
+| Commercial hero | Glass or particle sculpture over the original ASCII field |
 | OG cards | The same two dot layers, 380px of a 1200px card |
 | Footer watermark | `REGAINFLOW` as SVG `text` with `textLength` |
 

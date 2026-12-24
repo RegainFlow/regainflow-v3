@@ -14,7 +14,7 @@ export const LAYERS: Layer[] = [
     index: "L1",
     name: "AI & Intelligence",
     enables:
-      "Systems that reason over your context and can be measured, not only demonstrated.",
+      "Read the inspection table, identify the right row and flag uncertain matches.",
     mechanisms: [
       "Agents",
       "RAG",
@@ -27,20 +27,20 @@ export const LAYERS: Layer[] = [
     index: "L2",
     name: "Data & Knowledge",
     enables:
-      "The right information reaching the model, with quality and access you can defend.",
+      "Connect documents to part numbers, revisions and source systems.",
     mechanisms: ["Pipelines", "Retrieval", "Quality", "Access", "Governance"],
   },
   {
     index: "L3",
     name: "Product & Workflow",
-    enables: "AI that lands inside the work people already do.",
+    enables: "Put evidence in the reviewer’s queue and capture the decision.",
     mechanisms: ["Applications", "Interfaces", "Integrations", "Automation"],
   },
   {
     index: "L4",
     name: "Platform & Operations",
     enables:
-      "Systems that stay reliable, observable, and affordable once they carry real load.",
+      "Track errors, access and operating cost. Run the same checks after releases.",
     mechanisms: [
       "Cloud",
       "Deployment",

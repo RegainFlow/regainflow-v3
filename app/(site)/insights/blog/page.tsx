@@ -9,7 +9,7 @@ import NewsletterSignup from "@/components/NewsletterSignup";
 import PageHeader from "@/components/PageHeader";
 import { getPosts } from "@/lib/blog.server";
 import { FEATURED_SLOTS } from "@/lib/content/blog";
-import { breadcrumbJsonLd, pageMetadata, serializeJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, pageMetadata, serializeJsonLd } from "@/lib/seo";
 import { RF_EVENTS } from "@/lib/analytics/events";
 
 export const metadata: Metadata = pageMetadata({
@@ -52,7 +52,7 @@ export default async function BlogPage() {
         open
         eyebrow="Insights"
         title="Blog"
-        lead="Posts by the RegainFlow engineers, from work in government, aerospace and regulated enterprise."
+        lead="Short notes from our engineers on the decisions, tests and tradeoffs behind the systems we build."
         meta={
           <p className="mt-5">
             <a
@@ -72,7 +72,7 @@ export default async function BlogPage() {
             <div className="max-w-[52ch]">
               <h2 className="rf-h3">The first post is being written.</h2>
               <p className="rf-body mt-4">
-                Nothing is published here yet. The reports and case studies are
+                Nothing is published here yet. Our reports and field guides are
                 the better read in the meantime.
               </p>
               <p className="mt-8">

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 640" width="1200" height="640">
+<title>Fan blade geometry and inspection detail</title>
+<defs>
+  <radialGradient id="space" cx=".7" cy=".38" r=".84"><stop stop-color="#1849bc"/><stop offset=".5" stop-color="#0a214f"/><stop offset="1" stop-color="#030710"/></radialGradient>
+  <linearGradient id="silver" x1="0" y1="0" x2=".92" y2="1">
+    <stop stop-color="#142449"/><stop offset=".18" stop-color="#62789e"/><stop offset=".28" stop-color="#e2f2ff"/><stop offset=".46" stop-color="#536888"/><stop offset=".67" stop-color="#0c1732"/><stop offset=".87" stop-color="#203d7a"/><stop offset="1" stop-color="#061027"/>
+  </linearGradient>
+  <linearGradient id="blue" x2="1" y2=".28"><stop stop-color="#194bca"/><stop offset=".52" stop-color="#b6e2ff"/><stop offset="1" stop-color="#3474ff"/></linearGradient>
+  <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#849ccc" opacity=".4"/></pattern>
+</defs>
+<rect width="1200" height="640" fill="url(#space)"/>
+<rect width="1200" height="640" fill="url(#grid)"/>
+<defs>
+ <linearGradient id="blade" gradientUnits="userSpaceOnUse" x1="-72" x2="41" y1="-435" y2="-403">
+   <stop stop-color="#010610"/><stop offset=".18" stop-color="#172645"/><stop offset=".46" stop-color="#405882"/><stop offset=".68" stop-color="#1c2d4b"/><stop offset=".9" stop-color="#090f1e"/><stop offset=".98" stop-color="#708cb9"/><stop offset="1" stop-color="#bdd9ff"/>
+ </linearGradient>
+ <radialGradient id="hub" cx=".3" cy=".29" r=".76"><stop stop-color="#cfe3ff"/><stop offset=".33" stop-color="#60769c"/><stop offset=".66" stop-color="#1d2b46"/><stop offset=".93" stop-color="#030915"/><stop offset="1" stop-color="#45659a"/></radialGradient>
+ <g id="fin">
+  <path d="M-12-127 Q-48-289-107-473 L-2-491 Q39-308 17-128Z" fill="url(#blade)" stroke="#849ecd"/>
+  <path d="M-8-132 Q-30-297-90-471 M-5-132 Q-19-276-69-475 M3-131 Q8-301-43-481 M10-131 Q29-304-18-484" fill="none" stroke="#93b8ff" opacity=".27"/>
+ </g>
+</defs>
+<g transform="translate(726 375) rotate(-23)">
+ <circle r="535" fill="#030710" stroke="url(#silver)" stroke-width="28"/>
+ <circle r="498" stroke="#345389" stroke-width="8"/>
+ <use xlink:href="#fin" transform="rotate(0)"/>
+ <use xlink:href="#fin" transform="rotate(12)"/>
+ <use xlink:href="#fin" transform="rotate(24)"/>
+ <use xlink:href="#fin" transform="rotate(36)"/>
+ <use xlink:href="#fin" transform="rotate(48)"/>
+ <use xlink:href="#fin" transform="rotate(60)"/>
+ <use xlink:href="#fin" transform="rotate(72)"/>
+ <use xlink:href="#fin" transform="rotate(84)"/>
+ <use xlink:href="#fin" transform="rotate(96)"/>
+ <use xlink:href="#fin" transform="rotate(108)"/>
+ <use xlink:href="#fin" transform="rotate(120)"/>
+ <use xlink:href="#fin" transform="rotate(132)"/>
+ <use xlink:href="#fin" transform="rotate(144)"/>
+ <use xlink:href="#fin" transform="rotate(156)"/>
+ <use xlink:href="#fin" transform="rotate(168)"/>
+ <use xlink:href="#fin" transform="rotate(180)"/>
+ <use xlink:href="#fin" transform="rotate(192)"/>
+ <use xlink:href="#fin" transform="rotate(204)"/>
+ <use xlink:href="#fin" transform="rotate(216)"/>
+ <use xlink:href="#fin" transform="rotate(228)"/>
+ <use xlink:href="#fin" transform="rotate(240)"/>
+ <use xlink:href="#fin" transform="rotate(252)"/>
+ <use xlink:href="#fin" transform="rotate(264)"/>
+ <use xlink:href="#fin" transform="rotate(276)"/>
+ <use xlink:href="#fin" transform="rotate(288)"/>
+ <use xlink:href="#fin" transform="rotate(300)"/>
+ <use xlink:href="#fin" transform="rotate(312)"/>
+ <use xlink:href="#fin" transform="rotate(324)"/>
+ <use xlink:href="#fin" transform="rotate(336)"/>
+ <use xlink:href="#fin" transform="rotate(348)"/>
+ <circle r="157" fill="#091127" stroke="url(#silver)" stroke-width="5"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(0)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(12)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(24)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(36)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(48)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(60)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(72)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(84)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(96)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(108)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(120)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(132)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(144)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(156)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(168)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(180)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(192)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(204)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(216)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(228)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(240)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(252)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(264)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(276)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(288)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(300)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(312)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(324)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(336)"/>
+ <circle cy="-144" r="4" fill="#416194" stroke="#a9c7ed" transform="rotate(348)"/>
+ <circle r="132" fill="url(#hub)" stroke="#95b8ed" stroke-width="2"/>
+ <circle r="119" fill="none" stroke="#061027" opacity=".6"/>
+ <circle r="108" fill="none" stroke="#cee4ff" opacity=".22"/>
+ <circle r="16" fill="url(#silver)"/>
+ <g transform="rotate(-48)"><path d="M-12-157 Q-48-289-107-473 L-2-491 Q39-308 17-157Z" fill="#145aff" fill-opacity=".68" stroke="#8fcaff" stroke-width="3"/></g>
+</g>
+<g fill="none" stroke="#79baff"><circle cx="368" cy="281" r="64" stroke-width="2"/><circle cx="368" cy="281" r="74" stroke-dasharray="3 6"/><path d="M304 281H132l-48 48H0 M368 196v26m0 120v26m-86-87h28m114 0h30" stroke-width="2"/></g>
+</svg>

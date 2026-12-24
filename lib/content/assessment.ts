@@ -92,28 +92,20 @@ export interface AssessmentPhase {
 
 export const ASSESSMENT_PHASES: AssessmentPhase[] = [
   {
-    index: "01",
-    name: "Qualification call",
-    detail:
-      "Thirty minutes, and it is qualification rather than the assessment itself. Bring whatever you already have — a stalled pilot, an initiative that has not started, a modernization program someone handed you, or just the suspicion that AI should be doing more here than it is.",
+    index: "01", name: "Bring one case",
+    detail: "In a 30-minute call, tell us what happened, who stepped in and how often it happens. A description is enough. Keep sensitive records in your systems.",
   },
   {
-    index: "02",
-    name: "Working assessment",
-    detail:
-      "We look at where the work actually gets stuck: the data you can reach, the systems it depends on and who owns them, the security requirements and compliance mandates it has to clear, the review steps nobody has counted, and the gap between what a demo proved and what production needs.",
+    index: "02", name: "Walk us through the work",
+    detail: "We trace the handoffs with the person who handled the case. Together we identify missing information, access restrictions and a way to measure the delay.",
   },
   {
-    index: "03",
-    name: "Written report",
-    detail:
-      "A short opportunity report — our honest read on what is worth doing first, what we would leave alone, and what it would genuinely take. Yours to keep and to act on, with or without us.",
+    index: "03", name: "Get a written recommendation",
+    detail: "You get a short opportunity report with the first change we’d try, what it depends on and what we’d leave alone. Sometimes the fix is a clearer approval rule.",
   },
   {
-    index: "04",
-    name: "Follow-up, if needed",
-    detail:
-      "If a focused audit or scoping session is needed to validate the recommendation, we include it at no cost. If the work is worth funding we will scope it together, and if it is not we will say so — telling you there is nothing here worth funding is a real outcome of this engagement.",
+    index: "04", name: "Check the recommendation",
+    detail: "If a question could change the decision, we include a focused follow-up at no charge. You can use the report yourself, ask us to scope a project or stop here.",
   },
 ];
 

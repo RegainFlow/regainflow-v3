@@ -1,4 +1,7 @@
 import "server-only";
+import { previewPublications, isIsolatedPreview } from "@/lib/preview-publications.server";
+
+import { studyArt } from "@/lib/content/study-art";
 
 import { supabase } from "@/lib/supabase";
 import type {
@@ -100,6 +103,7 @@ function toCaseStudy(row: CaseStudyRow): CaseStudy {
     ...(row.next_label ? { nextLabel: row.next_label } : {}),
     ...(row.image_url ? { image: row.image_url } : {}),
     ...(row.image_alt ? { imageAlt: row.image_alt } : {}),
+    ...studyArt(row.slug, row.image_url),
     ...(row.cta ? { cta: row.cta } : {}),
     ...(row.at_a_glance?.length ? { atAGlance: row.at_a_glance } : {}),
     ...(row.deliverables?.length ? { deliverables: row.deliverables } : {}),
@@ -137,6 +141,11 @@ export async function getCaseStudies(
     limit,
   }: { throwOnError?: boolean; featuredOnly?: boolean; limit?: number } = {},
 ): Promise<CaseStudy[]> {
+  if (isIsolatedPreview()) {
+    const {studies} = await previewPublications();
+    const matches = studies.filter(row => !featuredOnly || row.featured);
+    return matches.slice(0, limit).map(row => toCaseStudy(row as unknown as CaseStudyRow));
+  }
   try {
     // Built in stages rather than one chain, because `.order()` returns a
     // transform builder that no longer offers `.eq()` — filters have to be
@@ -177,6 +186,10 @@ export async function getCaseStudies(
  * neither. Same reasoning as `lib/reports.server.ts`.
  */
 export async function getCaseStudy(slug: string): Promise<CaseStudy | null> {
+  if (isIsolatedPreview()) {
+    const rows = await getCaseStudies();
+    return rows.find(row => row.slug === slug) ?? null;
+  }
   const { data, error } = await supabase()
     .from("case_studies")
     .select(COLUMNS)

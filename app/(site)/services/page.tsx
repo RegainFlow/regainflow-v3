@@ -1,51 +1,41 @@
 import type { Metadata } from "next";
-
+import Link from "next/link";
 import CapabilityLayers from "@/components/CapabilityLayers";
 import EngagementPath from "@/components/EngagementPath";
 import FreeAssessment from "@/components/FreeAssessment";
-import PageHeader from "@/components/PageHeader";
 import RegainFlowSystem from "@/components/RegainFlowSystem";
 import { breadcrumbJsonLd, pageMetadata, serializeJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "AI engineering services",
-  description:
-    "AI services in three stages: Discover sets the portfolio direction, Implement engineers the production system, and Scale runs it through managed AI operations.",
+  title: "Engineering services for operational workflows",
+  description: "Follow one inspection case from a delayed repair to a working fix. See how we connect data, test software and put your team in control.",
   path: "/services",
 });
 
 export default function ServicesPage() {
   return (
-    <>
-      {/* The lead used to open "Three stages and four layers", which asked a
-          first-time reader to hold a structure before they had any reason to
-          care about it. The structure is still on the page; it just no longer
-          leads. */}
-      <PageHeader
-        eyebrow="Services"
-        title="From the right decision to a production system your team can run."
-        lead="RegainFlow provides AI engineering services in three stages: Discover decides what is worth building, Implement builds the production system, and Scale runs it with your team until handoff. You can start or stop at any stage. We will not hand you something half-built and call it delivery."
-      />
-
-      {/* The engagement sequence sits above the engineering layers, not below
-          them. A reader arriving here wants to know how this is bought before
-          they want the four-layer inventory of what gets built — the layers
-          answer a question the sequence has to raise first. */}
+    <div className="rf-services">
+      <header className="flow-wrap rf-spread">
+        <div>
+          <p className="flow-kicker">Services</p>
+          <h1>One case.<br/>Start to finish<span>.</span></h1>
+        </div>
+        <div>
+          <p className="flow-deck">The same engineers who trace a delay with your staff build the fix and measure the result. Follow a sample rotor inspection through our four stages.</p>
+          <Link href="/assessment" className="flow-link">Estimate the cost of a delay</Link>
+        </div>
+      </header>
       <RegainFlowSystem />
+      <aside className="flow-wrap rf-crosslinks">
+        <Link href="/insights#lab" className="flow-link">Test an inspection answer</Link>
+        <Link href="/work" className="flow-link">Browse field guides</Link>
+      </aside>
       <EngagementPath />
       <CapabilityLayers />
-
-      {/* `FreeAssessment` closes this page instead of the shared `ClosingCTA`.
-          The two were byte-identical primaries stacked back to back, and the
-          free assessment is the specific thing we want asked for here. */}
       <FreeAssessment />
-
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: serializeJsonLd(breadcrumbJsonLd("Services", "/services")),
-        }}
-      />
-    </>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{
+        __html: serializeJsonLd(breadcrumbJsonLd("Services", "/services")),
+      }} />
+    </div>
   );
 }

@@ -35,7 +35,7 @@ export default function ReportCard({
   return (
     <Link
       href={`/insights/reports/${report.slug}`}
-      className="rf-card"
+      className="rf-card rf-public-report"
       data-rf-event={RF_EVENTS.reportOpened}
       data-rf-report={report.slug}
       data-rf-surface={surface}
@@ -105,7 +105,7 @@ export function ReportFeatured({
   return (
     <Link
       href={`/insights/reports/${report.slug}`}
-      className="rf-report-featured"
+      className="rf-report-featured rf-public-lead"
       data-rf-event={RF_EVENTS.reportOpened}
       data-rf-report={report.slug}
       data-rf-surface={`${surface}_featured`}
@@ -116,7 +116,7 @@ export function ReportFeatured({
           alt={`Cover of ${report.title}`}
           fill
           priority={priority}
-          sizes="(min-width: 1024px) 320px, (min-width: 768px) 40vw, 90vw"
+          sizes="(min-width: 1200px) 320px, (min-width: 768px) 26vw, 200px"
         />
       </div>
 
@@ -140,9 +140,9 @@ export function ReportFeatured({
           </ol>
         ) : null}
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+        <div className="rf-report-bottom">
           <ReportMeta report={report} />
-          <span className="rf-nav-link">Read the findings &rarr;</span>
+          <span className="rf-nav-link rf-read-report">Read the findings &rarr;</span>
         </div>
       </div>
     </Link>

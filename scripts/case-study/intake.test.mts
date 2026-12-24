@@ -95,8 +95,11 @@ describe("IntakeSchema", () => {
     }
   });
 
-  it("rejects an industry slug that is not a real group", () => {
-    assert.equal(parse({ industries: ["healthcare"] }).success, false);
+  it("accepts current and legacy industries and rejects unknown groups", () => {
+    assert.equal(parse({ industries: ["unknown-industry"] }).success, false);
+    for (const slug of ["manufacturing", "healthcare", "franchises", "distribution"]) {
+      assert.equal(parse({ industries: [slug] }).success, true, slug);
+    }
     assert.equal(parse({ industries: ["defense-aerospace"] }).success, true);
   });
 
