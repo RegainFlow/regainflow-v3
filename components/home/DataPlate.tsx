@@ -38,7 +38,6 @@ export default function DataPlate() {
   return (
     <div className="plate-bench">
       <div className="data-plate">
-        {[0, 1, 2, 3].map(i => <i key={i} className="rivet" />)}
         <p className="plate-maker">Rotor hub, stage 2</p>
         <div className="plate-serial">
           <span id="serial-name">Serial no.</span>

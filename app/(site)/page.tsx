@@ -25,9 +25,9 @@ export default function Home() {
             <h1>Historical intelligence for manufacturers</h1>
             <div className="hero-foot">
               <p>You’ve spent decades building your expertise. We make it accessible to every engineer who needs it.</p>
-              <Link className="button button-light" href={CONTACT_PATH} data-rf-event={RF_EVENTS.contactClicked} data-rf-location="hero">Bring us a case</Link>
+              <Link className="button" href={CONTACT_PATH} data-rf-event={RF_EVENTS.contactClicked} data-rf-location="hero">Bring us a case</Link>
             </div>
-            <p className="hero-hint" aria-hidden="true">This engine is made of its own paperwork. <span>Stop on a sheet to read it, or drag to turn.</span></p>
+            <p className="hero-hint" aria-hidden="true">Drawn in 10,000 points, one for each record an engine can collect. <span>Point at one to read it. Drag to turn.</span></p>
           </div>
         </section>
         <section className="passage passage-drawers" data-scene="drawers">
@@ -39,7 +39,7 @@ export default function Home() {
         <section className="passage passage-register" data-scene="register">
           <div>
             <h2>A complaint comes in. Which other lots had the same defect?</h2>
-            <p>Here are 300 lots, three years of production. Every square is one lot and the records behind it.</p>
+            <p>Here are 300 lots, three years of production. Every block is one lot and the records behind it.</p>
           </div>
         </section>
         <section className="passage passage-register" data-scene="register">

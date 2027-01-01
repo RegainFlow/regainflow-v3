@@ -11,7 +11,7 @@ export interface Sector {
   /** Nav and list line: what they make. */
   makes: string;
   machine: Machine;
-  /** Says what the sheets form, for readers who can't see the canvas. */
+  /** Says what the characters draw, for readers who can't see the canvas. */
   picture: string;
   question: string;
   lead: string;

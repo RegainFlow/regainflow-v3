@@ -42,8 +42,8 @@ const DESCRIPTION =
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f2f5fa",
-  colorScheme: "light",
+  themeColor: "#050912",
+  colorScheme: "dark",
 };
 
 export const metadata: Metadata = {

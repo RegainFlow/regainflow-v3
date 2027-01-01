@@ -7,7 +7,7 @@ import MachineStage from "@/components/records/MachineStage";
 import { RF_EVENTS } from "@/lib/analytics/events";
 import { SECTORS } from "@/lib/content/sectors";
 
-/** Every sector, beside a stage that rebuilds its sheets into the one in hand. */
+/** Every sector, beside a stage that regroups its points into the one in hand. */
 export default function SectorIndex({ surface }: { surface: string }) {
   const [active, show] = useState(0), [touched, touch] = useState(false);
   useEffect(() => {

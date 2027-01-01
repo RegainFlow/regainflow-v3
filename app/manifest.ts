@@ -18,8 +18,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: TAGLINE,
     start_url: "/",
     display: "standalone",
-    background_color: "#f2f5fa",
-    theme_color: "#f2f5fa",
+    background_color: "#050912",
+    theme_color: "#050912",
     // `any` only. A `maskable` duplicate would be a promise the art does
     // not keep — maskable means ≥10% safe padding on every side so Android can
     // crop to any shape, and this mark fills most of its canvas. The iOS

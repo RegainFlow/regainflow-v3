@@ -8,9 +8,10 @@ import "./site.css";
 import "./pages.css";
 import "./library.css";
 
-/** The lettering milled into data plates and drawn on old blueprints. */
-const lettering = localFont({ src: "./lettering.woff2", variable: "--lettering", display: "swap" });
-const face = localFont({ src: "./national-park.woff2", variable: "--face", weight: "200 800", display: "swap" });
+/** Pixel type for labels and for the characters the machines are typed in. */
+const pixel = localFont({ src: "./departure-mono.woff2", variable: "--pixel", display: "swap" });
+const martian = localFont({ src: "./martian-mono.woff2", variable: "--martian", weight: "100 800", display: "swap", declarations: [{ prop: "font-stretch", value: "75% 112.5%" }] });
+const face = localFont({ src: "./saira.woff2", variable: "--face", weight: "100 900", display: "swap" });
 
 /**
  * The marketing site's chrome. A route group rather than the root layout so
@@ -19,7 +20,7 @@ const face = localFont({ src: "./national-park.woff2", variable: "--face", weigh
  */
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
-    <div className={`marketing ${face.variable} ${lettering.variable}`}>
+    <div className={`marketing ${face.variable} ${martian.variable} ${pixel.variable}`}>
       <SiteHeader />
 
       {/* One `main` per layout, so the skip link resolves on every route.

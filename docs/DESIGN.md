@@ -4,30 +4,34 @@
 
 See [the website plan](WEBSITE.md) for routes and intent. These rules apply inside `.marketing`
 (everything in `app/(site)`). The rest of this document covers the government site and the
-shared `.rf-*` classes, which `app/(site)/library.css` resets for the paper theme.
+shared `.rf-*` classes, which `app/(site)/library.css` resets for the console theme.
 
-- **Colour.** Flow Blue `#2f6bff` is a ground: whole bands of it, flat. Paper `#f2f5fa` carries
-  reading, ink `#050912` carries text and rules. Blue text on paper uses `--flow-deep`. No
-  gradients, glows, tints of other hues or drop shadows.
-- **Type.** National Park (variable) for everything read, RegainFlow Lettering, a subset of
-  Routed Gothic, for what would be lettered on a drawing: serial numbers, column heads, captions.
-  Both are open licensed; the licenses sit beside the fonts in `app/(site)/`.
-- **Shape.** Square corners and full-strength 1.5px ink rules. Tables look like parts lists, the
-  footer is a drawing's title block, a project is a shop traveler. The data plate on the
-  homepage is rounded because a real one is.
+- **Colour.** A dark console. Void `#050912` is the ground, Navy `#0a1222` and `--band` carry panels.
+  Flow Blue `#2f6bff` marks what can be pressed or what is selected, always with white text. Blue
+  text uses `--flow-deep`. No other hues, drop shadows or glowing text.
+- **Type.** Martian Mono, condensed, for headings and labels. Saira for reading. Departure Mono, a
+  pixel face, for the smallest captions and for every character the machines are drawn with; set
+  it at multiples of 11px or it blurs. All three are open licensed; the licenses sit beside the
+  fonts in `app/(site)/`.
+- **Shape.** Square corners and hairline rules. Tables look like parts lists, a project is a shop
+  traveler. Nothing imitates paper.
 - **Missing records** are a dashed outline, everywhere.
 - **Headings** state the page's content or ask the engineer's question. No label above a heading,
   no slogan, no icon in a tile.
-- **Motion** explains something: sheets become a machine, lots sort by finding, a sign-off is
-  stamped. Reduced motion gets the finished state. Without WebGL 2 a still takes its place.
+- **Motion** explains something: points become a machine, lots sort by finding, a marker reads one
+  record. The homepage story follows the scrollbar on a damped spring with a top speed, and rests
+  at each step. Reduced motion cuts between the resting points. Without WebGL 2 a still takes its
+  place.
+- **Readouts are real.** A marker shows a labelled fictional record. No invented telemetry,
+  coordinates or status lights.
 
 | File | Holds |
 |---|---|
 | `app/(site)/site.css` | Tokens, header, footer, homepage, shared table and link styles |
 | `app/(site)/pages.css` | Industries, services, company, assessment, contact, guides |
-| `app/(site)/library.css` | Insights, and the shared `.rf-*` classes on paper |
-| `components/records/` | The WebGL sheets, the homepage story, the fictional register |
-| `lib/og.tsx` | Social cards: blue ground, title block along the bottom |
+| `app/(site)/library.css` | Insights, and the shared `.rf-*` classes in the console theme |
+| `components/records/` | The ASCII renderer, the homepage story, the fictional register |
+| `lib/og.tsx` | Social cards: dark ground, the ASCII engine, status row along the bottom |
 
 ---
 
@@ -149,7 +153,7 @@ text-shadows** rather than one, so the offset reads as a solid side instead of a
 |---|---|
 | Header, footer | `.rf-wordmark .rf-wordmark-3d` — the word, extruded |
 | Vector mark | `.rf-mark` with `.rf-mark-face` / `.rf-mark-depth`; 1.375rem tall, 1.5rem from `lg` |
-| Commercial header, footer | `components/brand/Wordmark.tsx`: ink face, blue depth, on paper |
+| Commercial header, footer | `components/brand/Wordmark.tsx`: light face, blue depth, on Void |
 | Footer watermark | `REGAINFLOW` as SVG `text` with `textLength` |
 
 The watermark is SVG rather than styled text because CSS `font-size` cannot guarantee the fit —
@@ -376,7 +380,7 @@ than scanning. Its rules come from `docs/blogs_seo/blog_ui_ux.md`; the reasoning
 - **Contrast, measured.** Dark body `#bcc4d0` on Void 11.0:1; light body `#2b3445` on
   `#f6f7fa` 11.7:1. Slate 6.7:1 dark, 7.0:1 light. Flow Soft links 7.4:1 dark, 6.2:1 light —
   and underlined, so colour is never the only cue.
-- **Theme.** Posts are always light, on the same paper as the rest of the commercial site.
+- **Theme.** Posts are always dark, on the same ground as the rest of the commercial site.
 - **First screen.** Breadcrumb, H1, deck, byline with published and updated dates, then key
   takeaways. A cover image, where there is one, sits below the takeaways, never above the title.
 - **Navigation.** Posts with three or more sections get a sticky TOC rail at lg and an

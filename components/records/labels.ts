@@ -1,6 +1,6 @@
 import type { SceneName } from "./cloud";
 
-/** What a visitor reads when they stop on a sheet. All fictional. */
+/** What a visitor reads when they stop on a point. All fictional. */
 const papers: Partial<Record<SceneName, [string, string][]>> = {
   turbofan: [
     ["Shop visit 3, induction sheet", "Received with borescope findings on stage 2. Customer reports rising oil use."],

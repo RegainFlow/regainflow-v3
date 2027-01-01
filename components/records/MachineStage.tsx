@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { runStage, type Machine, type SceneName } from "./stage";
 
-/** One machine at a time. Changing `kind` sends the sheets to the next one. */
+/** One machine at a time. Changing `kind` moves the points to the next one. */
 export default function MachineStage({ kind, later = [], center = false }: { kind: Machine; later?: Machine[]; center?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null), label = useRef<HTMLDivElement>(null);
   const wanted = useRef<Machine>(kind), first = useRef({ kind, later });
@@ -26,7 +26,8 @@ export default function MachineStage({ kind, later = [], center = false }: { kin
         }
         return { from, to, mix, verdict: 0, drift: 0 };
       },
-      place: (_, aspect) => ({ shift: [0, center ? 0 : .02], zoom: Math.min(1.16, Math.max(.5, aspect * .98)) }),
+      watch: [[-.2, .2], [.15, -.05], [.3, .25], [-.1, -.2], [.05, .1]], rain: .5,
+      place: (_, { aspect }) => ({ shift: [0, center ? 0 : .02], zoom: Math.min(1.16, Math.max(.5, aspect * .98)) }),
     });
     const handle = stop as typeof stop & { has: (name: SceneName) => boolean; prepare: (name: SceneName) => Promise<void> };
     return stop;

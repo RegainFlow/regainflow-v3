@@ -80,7 +80,7 @@ export default function BlogPostView({
   ];
 
   return (
-    <div className="rf-read" data-theme="light">
+    <div className="rf-read" data-theme="dark">
 
       {preview ? (
         <p className="rf-draft-banner rf-utility" role="status">

@@ -3,7 +3,7 @@
 Marketing site for RegainFlow: historical intelligence for manufacturers.
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · pnpm.
-The commercial site draws machines out of record sheets in plain WebGL 2, from small files in
+The commercial site draws machines as live ASCII in plain WebGL 2, from small files in
 `public/records/`, with a still image where WebGL 2 is missing. Its fonts and styles live in
 `app/(site)/`. Government pages keep their own layout and styles. Start with
 [docs/WEBSITE.md](docs/WEBSITE.md) and [docs/DESIGN.md](docs/DESIGN.md).
@@ -58,7 +58,7 @@ lockfile that ships.
 | `docs/DESIGN.md`           | The design system — brand, palette, type, the `.rf-*` contract                   |
 | `app/layout.tsx`           | Fonts, metadata, header, `main#main`, footer, organization JSON-LD               |
 | `app/globals.css` | Shared tokens and `.rf-*` classes, used by the government site and reset in `app/(site)/library.css` |
-| `components/records/`      | The WebGL record sheets, homepage story and the fictional lot register |
+| `components/records/`      | The WebGL ASCII renderer, homepage story and the fictional lot register |
 | `scripts/records/`         | Bakes machine geometry into `public/records/` |
 | `lib/site.ts`              | Domain, contact destinations, positioning copy, navigation tree                  |
 | `lib/content/` | Sectors, stages, company and other authored copy. Case studies and reports are **types only**; the data is in Supabase |
