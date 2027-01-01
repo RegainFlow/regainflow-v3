@@ -97,7 +97,8 @@ export function unpack(file: ArrayBuffer): Model {
 const head = /* glsl */`#version 300 es
 precision highp float;
 uniform mat3 turn; uniform vec4 lens;   // aspect, focal length, offset x, offset y
-uniform vec3 hub, drift, axis; uniform float angle, explode, time;
+uniform vec3 hub, drift, axis; uniform float angle, explode, time, parts;
+uniform float lit[16], sent[16];          // light on each part, progress of the records on their way to it
 vec4 project(vec3 v){
   float d = ${DIST.toFixed(1)}-v.z;
   return vec4(v.x*lens.y/lens.x+lens.z*d, v.y*lens.y+lens.w*d, (41.*d-80.)/39., d);
@@ -107,50 +108,63 @@ vec3 about(vec3 p, float spin){
   float c = cos(angle), s = sin(angle);
   return p*c + cross(axis,p)*s + axis*dot(axis,p)*(1.-c);
 }
-/** Where a point sits once its part has moved out. */
-vec3 placed(vec3 p, vec3 away, float spin){
-  return spin<.5 ? p+away*explode : about(p-hub,spin)+hub + (about(away-drift,spin)+drift)*explode;
+/** Parts leave one after another. Kept in step with unfold() below. */
+float unfold(float part){
+  float t = clamp(min(explode,1.)*1.4-.4*part/max(1.,parts-1.),0.,1.);
+  return t*t*(3.-2.*t)+max(0.,explode-1.);
+}
+vec3 placed(vec3 p, vec3 away, float spin, float part){
+  float e = unfold(part);
+  return spin<.5 ? p+away*e : about(p-hub,spin)+hub + (about(away-drift,spin)+drift)*e;
 }`;
 
 const bodyVertex = /* glsl */`${head}
 layout(location=0) in vec3 pos; layout(location=1) in vec3 away; layout(location=2) in vec4 normal; layout(location=3) in float part;
-uniform vec2 hot;
-out vec3 n, v; out float high, lit;
+out vec3 n, v; out float high, lamp;
 void main(){
-  v = turn*placed(pos,away,normal.w*127.); n = turn*about(normal.xyz,normal.w*127.); high = pos.y;
-  lit = abs(part-hot.x)<.5 ? hot.y : 0.;
+  v = turn*placed(pos,away,normal.w*127.,part); n = turn*about(normal.xyz,normal.w*127.); high = pos.y;
+  lamp = lit[int(part+.5)];
   gl_Position = project(v);
 }`;
 const bodyFragment = /* glsl */`#version 300 es
 precision highp float;
-in vec3 n, v; in float high, lit; uniform float front, fade; uniform vec3 flow; out vec4 color;
+in vec3 n, v; in float high, lamp; uniform float front, fade; uniform vec3 flow; out vec4 color;
 void main(){
   if(high>front) discard;
   vec3 eye = normalize(vec3(0.,0.,${DIST.toFixed(1)})-v), m = normalize(n);
   float face = abs(dot(m,eye)), rim = pow(1.-face,2.6);
   float key = max(0.,dot(face>0.&&dot(m,eye)<0.?-m:m, normalize(vec3(-.5,.75,.45))));
-  float l = .03+.085*key*key+.36*rim + lit*(.16+.3*key) + .9*exp(-(front-high)*9.)*step(front,3.1);
+  float l = .03+.085*key*key+.36*rim + lamp*(.1+.24*key) + .9*exp(-(front-high)*9.)*step(front,3.1);
   color = vec4(vec3(.02,.035,.07)*.6+flow*l, 1.)*fade*.9;
 }`;
 
+/** Which part is under the pointer: the body again, in flat part numbers. */
+const pickVertex = /* glsl */`${head}
+layout(location=0) in vec3 pos; layout(location=1) in vec3 away; layout(location=2) in vec4 normal; layout(location=3) in float part;
+flat out float id;
+void main(){ gl_Position = project(turn*placed(pos,away,normal.w*127.,part)); id = part+1.; }`;
+const pickFragment = /* glsl */`#version 300 es
+precision highp float; flat in float id; out vec4 color; void main(){ color = vec4(id/255.,0.,0.,1.); }`;
+
 const lineVertex = /* glsl */`${head}
 layout(location=0) in vec3 a; layout(location=1) in vec3 b; layout(location=2) in vec3 away; layout(location=3) in vec4 kind;
-uniform vec2 hot, size; uniform float width, scan;
+uniform vec2 size; uniform float width, scan, focus;
 out float side, level, high, warm;
 void main(){
-  vec3 va = turn*placed(a,away,kind.y*255.), vb = turn*placed(b,away,kind.y*255.);
+  float part = floor(kind.z*255.+.5);
+  vec3 va = turn*placed(a,away,kind.y*255.,part), vb = turn*placed(b,away,kind.y*255.,part);
   vec4 pa = project(va), pb = project(vb);
   bool end = gl_VertexID>1; float s = gl_VertexID%2==0 ? -1. : 1.;
   vec2 dir = (pb.xy/pb.w-pa.xy/pa.w)*size; dir = length(dir)<1e-4 ? vec2(1.,0.) : normalize(dir);
-  float mine = abs(kind.z*255.-hot.x)<.5 ? hot.y : 0.;
+  float mine = lit[int(part)];
   float w = width*(1.+mine*.5)*mix(.8,1.1,kind.x);
   vec4 p = end?pb:pa; vec3 v = end?vb:va;
   p.xy += (vec2(-dir.y,dir.x)*s + dir*(end?.35:-.35))*(w+1.)/size*p.w*2.;
   gl_Position = p; side = s*(w+1.); high = end?b.y:a.y;
   float near = smoothstep(-3.2,2.8,v.z);
   float pass = exp(-pow((high-scan)*3.2,2.));
-  level = kind.x*kind.x*mix(.28,.86,near)*(1.-.45*hot.y*(1.-mine)) + pass*.28*kind.x + mine*.5;
-  warm = clamp(mine + pass*.6 + near*.22*kind.x, 0., 1.);
+  level = kind.x*kind.x*mix(.28,.86,near)*(1.-.5*focus*(1.-mine)) + pass*.28*kind.x + mine*.3*mix(.5,1.,kind.x);
+  warm = clamp(mine*.85 + pass*.6 + near*.22*kind.x, 0., 1.);
 }`;
 const lineFragment = /* glsl */`#version 300 es
 precision highp float;
@@ -163,27 +177,33 @@ void main(){
   color = vec4(mix(mix(flow,soft,min(1.,level*1.1)),ice,clamp(warm+edge,0.,1.))*l, 0.);
 }`;
 
-/** The path a page takes from the floor to its part. Shared by pages and trails. */
+/**
+ * Old records stand in file drawers around the machine, one or more drawers to
+ * a part. A part's records leave in a stream, and `sent` says how far along it is.
+ */
 const flight = /* glsl */`
-layout(location=1) in vec4 home; layout(location=2) in vec3 target; layout(location=3) in vec3 away; layout(location=4) in vec2 lot; layout(location=5) in float status;
-uniform float feed, gather; uniform vec4 cell; uniform float tilt, read;
-float cycle(){ return fract(time*.045+home.w); }
-float aloft(){ float u = clamp((cycle()-.74)/.2,0.,1.); return u*u*(3.-2.*u); }
+layout(location=1) in vec4 home; layout(location=2) in vec3 target; layout(location=3) in vec3 away; layout(location=4) in vec2 lot; layout(location=5) in float status; layout(location=6) in vec3 tag;
+uniform float feed, gather, columns; uniform vec4 cell; uniform float tilt, read;
+float course(){ return (sent[int(tag.x+.5)]-home.w*.55)/.5; }
+float aloft(){ float u = clamp(course(),0.,1.); return u*u*(3.-2.*u); }
 vec3 along(float u){
-  vec3 t = target+away*explode, a = vec3(home.x,home.y+1.3,home.z), b = t*1.25+vec3(0.,-.5,0.);
+  vec3 t = placed(target,away,tag.y,tag.x), a = vec3(home.x*.94,home.y+2.4,home.z*.94), b = t+normalize(t*vec3(.35,1.,1.)+vec3(0.,-.4,.02))*1.5;
   float i = 1.-u; return home.xyz*i*i*i + a*3.*i*i*u + b*3.*i*u*u + t*u*u*u;
 }`;
 const pageVertex = /* glsl */`${head}
 layout(location=0) in vec2 corner;${flight}
 uniform float count, quiet;
+// Keeps pages off the headline: the lower left, or the whole foot of a tall screen.
+float hush(vec2 on){ return quiet>1. ? (quiet-1.)*(1.-smoothstep(-.32,.02,on.y))*.95 : lens.x>1.05 ? quiet*(1.-smoothstep(-.12,.12,on.x))*(1.-smoothstep(0.,.3,on.y))*.93 : 0.; }
 out vec2 uv; out float glow, block, sweep; flat out float mark, look;
 void main(){
-  float u = aloft()*feed, c = cycle();
-  float m = clamp(gather*1.55-fract(home.w*7.3)*.55,0.,1.); m = m*m*m*(m*(m*6.-15.)+10.);
+  float u = aloft()*feed, back = smoothstep(1.5,1.95,sent[int(tag.x+.5)]);
+  // The lots are laid down in a wave, left to right.
+  float m = clamp(gather*1.6-(lot.x/columns+.5)*.5-home.w*.1,0.,1.); m = m*m*m*(m*(m*6.-15.)+10.);
   vec2 q = corner-.5;
-  float rest = smoothstep(0.,.1,c)*(1.-step(.94,c));
-  float s = .135*mix(1.,.16,smoothstep(.55,1.,u));
-  vec3 p = turn*along(u) + mix(turn*vec3(q.x*.77,0.,-q.y), vec3(q.x*.77,q.y,0.), smoothstep(0.,.3,u))*s*2.;
+  float s = mix(.3,.4,smoothstep(0.,.35,u))*mix(1.,.2,smoothstep(.6,1.,u));
+  vec3 stand = vec3(-sin(tag.z)*q.x*.77,q.y+.5,cos(tag.z)*q.x*.77);
+  vec3 p = turn*along(u) + mix(turn*stand, vec3(q.x*.77,q.y,0.), smoothstep(0.,.3,u))*s;
   // In the register every page stands for one lot.
   vec2 g = lot*cell.xy; float st = sin(tilt), ct = cos(tilt);
   float across = (lot.x*cell.x+cell.z)/(cell.x*16.)*.5+.5;
@@ -192,15 +212,15 @@ void main(){
   vec2 f = g+q*cell.xy*vec2(.8,.78);
   vec3 r = vec3(f.x+cell.z, f.y*ct+cell.w+up*st, -f.y*st+up*ct);
   float air = sin(3.14159*m);
-  p = mix(p,r,m)+air*vec3(sin(home.w*40.)*1.2,cos(home.w*57.)*.7,1.6*fract(home.w*13.));
+  p = mix(p,r,m)+air*vec3(0.,.5+.3*home.w,1.3+.5*home.w);
   gl_Position = project(p);
   if(float(gl_InstanceID)>=count && gather<.001) gl_Position = vec4(2.,2.,2.,1.);
   uv = corner; block = m; mark = status; look = floor(fract(home.w*31.)*3.);
-  float far = smoothstep(-5.,3.,p.z);
-  // Keep the pages off the headline.
   vec2 on = gl_Position.xy/gl_Position.w;
-  rest *= 1.-quiet*(1.-smoothstep(-.12,.12,on.x))*(1.-smoothstep(0.,.3,on.y))*.93;
-  glow = mix(rest*mix(mix(.1,.3,far),.95,smoothstep(0.,.25,u))*feed, 1., m);
+  float still = mix(.13,.5,smoothstep(-5.,4.,p.z));
+  float seen = u<=0. ? still : mix(still,1.,smoothstep(0.,.12,u))*(1.-smoothstep(.95,1.,u));
+  seen = max(seen, still*back)*(1.-hush(on));
+  glow = mix(seen*feed, 1., m);
 }`;
 const pageFragment = /* glsl */`#version 300 es
 precision highp float;
@@ -224,15 +244,17 @@ void main(){
 }`;
 const trailVertex = /* glsl */`${head}${flight}
 uniform vec2 size; uniform float count, quiet;
+// Keeps pages off the headline: the lower left, or the whole foot of a tall screen.
+float hush(vec2 on){ return quiet>1. ? (quiet-1.)*(1.-smoothstep(-.32,.02,on.y))*.95 : lens.x>1.05 ? quiet*(1.-smoothstep(-.12,.12,on.x))*(1.-smoothstep(0.,.3,on.y))*.93 : 0.; }
 out float level, side;
 void main(){
-  float u = aloft()*feed, s = float(gl_VertexID/2)/20.*u, e = gl_VertexID%2==0?-1.:1.;
+  float go = course(), u = aloft()*feed, s = float(gl_VertexID/2)/20.*u, e = gl_VertexID%2==0?-1.:1.;
   vec4 a = project(turn*along(s)), b = project(turn*along(s+.01));
   vec2 dir = normalize((b.xy/b.w-a.xy/a.w)*size+1e-5);
   a.xy += vec2(-dir.y,dir.x)*e*1.5/size*a.w*2.; gl_Position = a; side = e*1.5;
-  level = smoothstep(u-.5,u,s)*.42*(1.-gather)*smoothstep(.01,.08,u)*(1.-smoothstep(.94,1.,cycle()));
-  level *= 1.-quiet*(1.-smoothstep(-.12,.12,a.x/a.w))*(1.-smoothstep(0.,.3,a.y/a.w));
-  if(u<.005||gather>.9||float(gl_InstanceID)>=count) gl_Position = vec4(2.,2.,2.,1.);
+  level = smoothstep(u-.55,u,s)*.5*(1.-gather)*smoothstep(.01,.08,u)*(1.-smoothstep(.9,1.25,go));
+  level *= 1.-hush(a.xy/a.w);
+  if(u<.005||go>1.25||gather>.9||float(gl_InstanceID)>=count) gl_Position = vec4(2.,2.,2.,1.);
 }`;
 const trailFragment = /* glsl */`#version 300 es
 precision highp float; in float level, side; uniform vec3 soft; out vec4 color;
@@ -277,6 +299,13 @@ export const rotation = (yaw: number, pitch: number) => {
   return [c, S * s, -C * s, 0, C, S, s, -S * c, C * c];
 };
 
+/** Most parts a machine may have, set by the arrays in the shaders. */
+export const PARTS = 16;
+const unfold = (explode: number, part: number, parts: number) => {
+  const t = Math.min(1, Math.max(0, Math.min(explode, 1) * 1.4 - .4 * part / Math.max(1, parts - 1)));
+  return t * t * (3 - 2 * t) + Math.max(0, explode - 1);
+};
+
 export function registerGrid(aspect: number) {
   const columns = aspect > 1.3 ? 30 : aspect > .95 ? 20 : 15;
   return { columns, rows: LOTS.length / columns };
@@ -290,7 +319,8 @@ export interface Frame {
   /** Pages flying to parts, pages gathered into the lot register, lots read. */
   feed: number; gather: number; verdict: number;
   cell: [number, number, number, number]; tilt: number;
-  hot: number; hotAmount: number; lot: number; lotAmount: number; pages: number; quiet: number; calm: boolean;
+  /** Light on each part, records on their way to each part (0 at rest to 2 back in the drawer), and how far the rest is dimmed. */
+  lit: readonly number[]; sent: readonly number[]; focus: number; lot: number; lotAmount: number; pages: number; quiet: number; calm: boolean;
 }
 
 export function createHolo(canvas: HTMLCanvasElement) {
@@ -317,16 +347,17 @@ export function createHolo(canvas: HTMLCanvasElement) {
           const at = u(name);
           if (!at) continue;
           if (typeof value === "number") gl.uniform1f(at, value);
+          else if (value.length === PARTS) gl.uniform1fv(at, value as number[]);
           else if (value.length === 9) gl.uniformMatrix3fv(at, false, value as number[]);
           else gl[`uniform${value.length as 2 | 3 | 4}fv`](at, value as number[]);
         }
       },
     };
   };
-  const withId = (v: string) => v.replace("flat out float mark, look;", "flat out float mark, look, id;").replace("void main(){\n  float u = aloft()*feed, c", "void main(){\n  id = float(gl_InstanceID);\n  float u = aloft()*feed, c");
+  const withId = (v: string) => v.replace("flat out float mark, look;", "flat out float mark, look, id;").replace("void main(){\n  float u = aloft()*feed, back", "void main(){\n  id = float(gl_InstanceID);\n  float u = aloft()*feed, back");
   const body = build(bodyVertex, bodyFragment), line = build(lineVertex, lineFragment), page = build(withId(pageVertex), pageFragment);
-  const trail = build(trailVertex, trailFragment), floor = build(floorVertex, floorFragment), screen = build(screenVertex, screenFragment);
-  if (!body || !line || !page || !trail || !floor || !screen) return null;
+  const trail = build(trailVertex, trailFragment), floor = build(floorVertex, floorFragment), screen = build(screenVertex, screenFragment), picker = build(pickVertex, pickFragment);
+  if (!body || !line || !page || !trail || !floor || !screen || !picker) return null;
 
   const upload = (data: ArrayBuffer | ArrayBufferView<ArrayBuffer>, target: number = gl.ARRAY_BUFFER) => { const made = gl.createBuffer(); gl.bindBuffer(target, made); gl.bufferData(target, data, gl.STATIC_DRAW); return made; };
   const attribute = (at: number, size: number, type: number, normal: boolean, stride: number, offset: number, each = 0) => {
@@ -355,16 +386,16 @@ export function createHolo(canvas: HTMLCanvasElement) {
     const faces = upload(model.index, gl.ELEMENT_ARRAY_BUFFER);
     gl.bindVertexArray(lineArray);
     const strokes = upload(model.lines); attribute(0, 3, gl.FLOAT, false, 40, 0, 1); attribute(1, 3, gl.FLOAT, false, 40, 12, 1); attribute(2, 3, gl.FLOAT, false, 40, 24, 1); attribute(3, 4, gl.UNSIGNED_BYTE, true, 40, 36, 1);
-    // Each page has a place on the floor and a spot on a part that doesn't turn.
-    const fixed: number[] = []; for (let i = 0; i < model.samples.length; i += 8) if (!model.samples[i + 7]) fixed.push(i);
-    const data = new Float32Array(PAGES * 10);
+    const spots = model.parts.map(() => [] as number[]); for (let i = 0; i < model.samples.length; i += 8) spots[model.samples[i + 6]].push(i);
+    const count = model.parts.length, drawers = count * Math.ceil(12 / count), deep = PAGES / drawers, data = new Float32Array(PAGES * 13);
     for (let i = 0; i < PAGES; i++) {
-      const a = i * 2.39996, r = 1.15 + Math.sqrt((i + .5) / PAGES) * 4.3, o = fixed[Math.floor(random() * fixed.length)];
-      data.set([Math.round(Math.cos(a) * r * 2.6) / 2.6 + (random() - .5) * .05, FLOOR, Math.round(Math.sin(a) * r * 2.2) / 2.2 + (random() - .5) * .05, random(), ...model.samples.subarray(o, o + 6)], i * 10);
+      const drawer = i % drawers, part = drawer % count, a = (drawer + .5) / drawers * Math.PI * 2, r = 3.15 + Math.floor(i / drawers) / deep * 2.1;
+      const on = spots[part], o = on[Math.floor(random() * on.length)] ?? 0;
+      data.set([Math.cos(a) * r, FLOOR, Math.sin(a) * r, random(), ...model.samples.subarray(o, o + 6), part, model.samples[o + 7], a], i * 13);
     }
     gl.bindVertexArray(pageArray);
     gl.bindBuffer(gl.ARRAY_BUFFER, corners); attribute(0, 2, gl.FLOAT, false, 0, 0);
-    const pages = upload(data); attribute(1, 4, gl.FLOAT, false, 40, 0, 1); attribute(2, 3, gl.FLOAT, false, 40, 16, 1); attribute(3, 3, gl.FLOAT, false, 40, 28, 1);
+    const pages = upload(data); attribute(1, 4, gl.FLOAT, false, 52, 0, 1); attribute(2, 3, gl.FLOAT, false, 52, 16, 1); attribute(3, 3, gl.FLOAT, false, 52, 28, 1); attribute(6, 3, gl.FLOAT, false, 52, 40, 1);
     gl.bindBuffer(gl.ARRAY_BUFFER, lots); attribute(4, 2, gl.FLOAT, false, 12, 0, 1); attribute(5, 1, gl.FLOAT, false, 12, 8, 1);
     gl.bindVertexArray(null);
     scenes.set(kind, { model, body: bodyArray, lines: lineArray, pages: pageArray, buffers: [points, faces, strokes, pages], triangles: model.index.length, strokes: model.lines.byteLength / 40 });
@@ -375,7 +406,40 @@ export function createHolo(canvas: HTMLCanvasElement) {
   const spinAt = (f: Frame) => f.calm ? .3 : f.time * looks[f.kind].turn;
   const cameraOf = (f: Frame) => ({ r: rotation(f.yaw, f.pitch), focal: FOCAL * f.zoom });
 
+  const viewOf = (f: Frame) => {
+    const { r, focal } = cameraOf(f), { hub, drift, parts } = scenes.get(f.kind)!.model;
+    return { turn: r, lens: [aspect, focal, ...f.shift], hub, drift, parts: parts.length, axis: looks[f.kind].axis, angle: spinAt(f), explode: f.explode, time: f.time, lit: f.lit, sent: f.sent };
+  };
+  /** A small window around the pointer, drawn in part numbers and read back a frame or two later so nothing waits on it. */
+  const WINDOW = 33, window_ = gl.createFramebuffer(), ids = gl.createTexture(), idDepth = gl.createRenderbuffer(), bytes = gl.createBuffer(), found = new Uint8Array(WINDOW * WINDOW * 4);
+  let fence: WebGLSync | null = null;
+  gl.bindTexture(gl.TEXTURE_2D, ids); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, WINDOW, WINDOW);
+  gl.bindRenderbuffer(gl.RENDERBUFFER, idDepth); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, WINDOW, WINDOW);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, window_); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ids, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, idDepth);
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, bytes); gl.bufferData(gl.PIXEL_PACK_BUFFER, found.length, gl.STREAM_READ); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+
   return {
+    /** Asks which part is at a place on screen, in -1…1 units. False while the last question is open. */
+    ask(f: Frame, x: number, y: number) {
+      const scene = scenes.get(f.kind);
+      if (fence || !scene) return false;
+      const half = WINDOW >> 1, [w, h] = [canvas.width, canvas.height];
+      gl.bindFramebuffer(gl.FRAMEBUFFER, window_); gl.viewport(half - Math.round((x * .5 + .5) * w), half - Math.round((y * .5 + .5) * h), w, h);
+      gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      picker.use(viewOf(f)); gl.bindVertexArray(scene.body); gl.drawElements(gl.TRIANGLES, scene.triangles, gl.UNSIGNED_INT, 0);
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, bytes); gl.bufferData(gl.PIXEL_PACK_BUFFER, found.length, gl.STREAM_READ); gl.readPixels(0, 0, WINDOW, WINDOW, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+      fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
+      return true;
+    },
+    /** The answer: a part, -1 for nothing there, undefined while it isn't back yet. */
+    answer() {
+      if (!fence || gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) return undefined;
+      gl.deleteSync(fence); fence = null;
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, bytes); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, found); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+      let part = -1, near = Infinity;
+      for (let i = 0; i < WINDOW * WINDOW; i++) if (found[i * 4]) { const d = (i % WINDOW - (WINDOW >> 1)) ** 2 + (Math.floor(i / WINDOW) - (WINDOW >> 1)) ** 2; if (d < near) { near = d; part = found[i * 4] - 1; } }
+      return part;
+    },
     has: (kind: Machine) => scenes.has(kind),
     async prepare(kind: Machine) { if (scenes.has(kind)) return; const model = await load(kind); if (!gl.isContextLost() && !scenes.has(kind)) add(kind, model); },
     parts: (kind: Machine) => scenes.get(kind)?.model.parts ?? [],
@@ -383,7 +447,7 @@ export function createHolo(canvas: HTMLCanvasElement) {
     resize(width: number, height: number, density: number, smooth: boolean) {
       ratio = density; canvas.width = Math.max(1, Math.round(width * density)); canvas.height = Math.max(1, Math.round(height * density));
       aspect = canvas.width / canvas.height; layLots(aspect);
-      const [w, h] = [canvas.width, canvas.height], samples = smooth ? Math.min(4, gl.getParameter(gl.MAX_SAMPLES)) : 0;
+      const [w, h] = [canvas.width, canvas.height], samples = Math.min(smooth ? 4 : 2, gl.getParameter(gl.MAX_SAMPLES));
       gl.bindTexture(gl.TEXTURE_2D, picture); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       for (const [key, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, key, value);
       gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, picture, 0);
@@ -396,14 +460,11 @@ export function createHolo(canvas: HTMLCanvasElement) {
     draw(f: Frame) {
       const scene = scenes.get(f.kind);
       if (!scene) return false;
-      const { r, focal } = cameraOf(f), [w, h] = [canvas.width, canvas.height];
-      const common = {
-        turn: r, lens: [aspect, focal, ...f.shift], hub: scene.model.hub, drift: scene.model.drift, axis: looks[f.kind].axis, angle: spinAt(f), explode: f.explode, time: f.time, size: [w, h],
-        fade: Math.min(1, f.form * 2), front: f.form >= 1 ? 9 : -3.2 + f.form * 6.4, hot: [f.hot, f.hotAmount], feed: f.feed, gather: f.gather, cell: f.cell, tilt: f.tilt, read: f.verdict, count: f.pages, pick: f.lot, amount: f.lotAmount, quiet: f.quiet,
-      };
+      const [w, h] = [canvas.width, canvas.height];
+      const common = { ...viewOf(f), size: [w, h], fade: Math.min(1, f.form * 2), front: f.form >= 1 ? 9 : -3.2 + f.form * 6.4, focus: f.focus, feed: f.feed, gather: f.gather, columns, cell: f.cell, tilt: f.tilt, read: f.verdict, count: f.pages, pick: f.lot, amount: f.lotAmount, quiet: f.quiet };
       const width = Math.max(.55, ratio * .5);
       // Lines crowd together on a small machine, and would add up to white.
-      const thin = Math.min(1, Math.max(.3, (h * f.zoom / (1000 * width)) ** .9));
+      const thin = Math.min(1, Math.max(.3, (h * f.zoom / (1000 * width)) ** .9)) * Math.min(1, ratio) ** .7;
       gl.bindFramebuffer(gl.FRAMEBUFFER, multi); gl.viewport(0, 0, w, h);
       gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(false);
@@ -430,9 +491,10 @@ export function createHolo(canvas: HTMLCanvasElement) {
     },
     /** Screen position of a sampled vertex, in -1…1 units, and how near it is. */
     project(f: Frame, sample: number) {
-      const s = scenes.get(f.kind)?.model.samples;
-      if (!s) return null;
-      const { r, focal } = cameraOf(f), p = [0, 1, 2].map(k => s[sample + k] + s[sample + 3 + k] * f.explode);
+      const model = scenes.get(f.kind)?.model;
+      if (!model) return null;
+      const s = model.samples, e = unfold(f.explode, s[sample + 6], model.parts.length);
+      const { r, focal } = cameraOf(f), p = [0, 1, 2].map(k => s[sample + k] + s[sample + 3 + k] * e);
       const [x, y, z] = [0, 1, 2].map(k => r[k] * p[0] + r[3 + k] * p[1] + r[6 + k] * p[2]), d = DIST - z;
       return { x: x * focal / aspect / d + f.shift[0], y: y * focal / d + f.shift[1], z };
     },
@@ -452,6 +514,7 @@ export function createHolo(canvas: HTMLCanvasElement) {
       for (const s of scenes.values()) { s.buffers.forEach(b => gl.deleteBuffer(b)); [s.body, s.lines, s.pages].forEach(a => gl.deleteVertexArray(a)); }
       scenes.clear(); gl.deleteBuffer(lots); gl.deleteBuffer(corners); gl.deleteTexture(picture);
       gl.deleteFramebuffer(target); gl.deleteFramebuffer(multi); gl.deleteRenderbuffer(paint); gl.deleteRenderbuffer(depth);
+      gl.deleteFramebuffer(window_); gl.deleteTexture(ids); gl.deleteRenderbuffer(idDepth); gl.deleteBuffer(bytes); if (fence) gl.deleteSync(fence); fence = null;
     },
   };
 }

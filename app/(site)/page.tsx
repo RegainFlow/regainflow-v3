@@ -34,7 +34,7 @@ export default function Home() {
               <p>You’ve spent decades building your expertise. We make it accessible to every engineer who needs it.</p>
               <Link className="button" href={CONTACT_PATH} data-rf-event={RF_EVENTS.contactClicked} data-rf-location="hero">Bring us a case</Link>
             </div>
-            <p className="hero-hint" aria-hidden="true"><span>Point at a part to read its record. Drag to turn.</span> Fictional records.</p>
+            <p className="hero-hint" aria-hidden="true"><span>Point at a part to send for its records. Click to hold it. Drag to turn.</span><span className="tap">Tap a part to send for its records. Swipe sideways to turn.</span> Fictional records.</p>
           </div>
         </section>
         <section className="passage passage-apart" data-scene="apart">
@@ -64,7 +64,7 @@ export default function Home() {
         </section>
       </RecordStory>
 
-      <section className="wrap questions" id="check">
+      <section className="wrap screen questions" id="check">
         <p>Your engineers ask three things of an old record.</p>
         <ol>
           <li>What happened before?</li>
@@ -77,7 +77,7 @@ export default function Home() {
         <DataPlate />
       </section>
 
-      <section className="sectors" id="industries">
+      <section className="screen sectors" id="industries">
         <div className="wrap sectors-head">
           <h2>We work with manufacturers of complex equipment</h2>
           <p>Products that stay in service for years, get repaired, and come back with questions.</p>
@@ -85,7 +85,7 @@ export default function Home() {
         <SectorIndex surface="home_industries" />
       </section>
 
-      <section className="wrap rollouts" id="rollouts">
+      <section className="wrap screen rollouts" id="rollouts">
         <header>
           <h2>Questions a new system leaves behind</h2>
           <p>A rollout moves the open work first. Older cases often stay where they were, and the links between them get lost on the way. We work alongside your provider on what’s left.</p>
@@ -93,7 +93,7 @@ export default function Home() {
         <Rollouts />
       </section>
 
-      <section className="wrap crew" id="team">
+      <section className="wrap screen crew" id="team">
         <h2>The two engineers who learn your job do the work</h2>
         <div className="crew-faces">
           {TEAM.map(member => (

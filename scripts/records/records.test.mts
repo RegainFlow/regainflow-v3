@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { MACHINES, unpack } from "../../components/records/holo";
+import { MACHINES, PARTS, unpack } from "../../components/records/holo";
 import { RECORDS } from "../../components/records/labels";
 import { LOTS, tally } from "../../components/records/lots";
 import { SECTORS } from "../../lib/content/sectors";
@@ -13,6 +13,9 @@ test("every machine unpacks into named parts, each with a record, and has a stil
     assert.ok([...model.hub, ...model.drift].length === 6 && [...model.hub, ...model.drift].every(Number.isFinite), `${machine} needs a hub and a drift`);
     assert.ok(model.index.length > 0 && model.lines.byteLength > 0, machine);
     assert.deepEqual([...model.parts].sort(), Object.keys(RECORDS[machine]).sort(), machine);
+    assert.ok(model.parts.length <= PARTS, `${machine} has more parts than the shaders hold`);
+    const sampled = new Set(Array.from({ length: model.samples.length / 8 }, (_, i) => model.samples[i * 8 + 6]));
+    assert.equal(sampled.size, model.parts.length, `${machine} has a part no record can fly to`);
     assert.ok(existsSync(`public/records/${machine}.webp`), machine);
   }
   for (const sector of SECTORS) assert.ok(MACHINES.includes(sector.machine), sector.slug);

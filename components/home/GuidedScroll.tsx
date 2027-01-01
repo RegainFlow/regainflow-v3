@@ -21,29 +21,49 @@ export default function GuidedScroll({ chapters }: { chapters: Chapter[] }) {
   useEffect(() => {
     const calm = matchMedia("(prefers-reduced-motion: reduce)"), links = [...bar.current!.querySelectorAll<HTMLElement>("a")];
     let stops: Stop[] = [], starts: number[] = [], glide = 0, goal = 0, from = 0, began = 0, span = 1, ended = 0;
-    let lastWheel = 0, peak = 0, sum = 0, touching = false, painted = 0;
+    let lastWheel = 0, peak = 0, sum = 0, touching = false, painted = 0, tabbed = 0;
 
-    /** Every chapter's top, with extra rests inside anything taller than the window. */
+    /** Document position, ignoring any transform an entrance is running. */
+    const topOf = (node: HTMLElement) => { let y = 0; for (let at: HTMLElement | null = node; at; at = at.offsetParent as HTMLElement | null) y += at.offsetTop; return y; };
+    /**
+     * Every chapter's top. A chapter taller than the window gets extra stops, and
+     * each one starts on a whole paragraph or row, so nothing is left cut in half.
+     */
     const measure = () => {
       const head = document.querySelector<HTMLElement>(".site-header")?.offsetHeight ?? 0, view = innerHeight - head - bar.current!.offsetHeight;
       const end = document.documentElement.scrollHeight - innerHeight;
       // Without WebGL the walkthrough is plain text, so its steps are the passages themselves.
-      const live = document.querySelector(".story")?.getAttribute("data-state") === "live", passages = document.querySelectorAll(".passage");
-      const found = chapters.map(({ id }, i) => {
-        const mark = document.getElementById(id), node = mark?.classList.contains("story-stop") && !live ? passages[i] : mark;
-        if (!node) return { y: 0, story: false };
-        const y = node.getBoundingClientRect().top + scrollY, story = node.classList.contains("story-stop");
-        return { y: story ? y : y - head, story };
-      });
-      starts = found.map(({ y }, i) => i ? Math.min(end, Math.round(y)) : 0);
+      const story = document.querySelector<HTMLElement>(".story"), live = story?.dataset.state === "live", passages = document.querySelectorAll<HTMLElement>(".passage");
       stops = [];
-      starts.forEach((y, chapter) => {
-        stops.push({ y, chapter });
-        if (found[chapter].story) return;
-        const next = starts[chapter + 1] ?? end;
-        for (let at = y + view * .86; at < next - view * .22; at += view * .86) stops.push({ y: Math.round(Math.min(at, end)), chapter });
+      const walk = (node: HTMLElement, chapter: number) => {
+        const top = topOf(node) - head;
+        let y = Math.max(0, Math.min(end, top));
+        stops.push({ y: Math.round(y), chapter });
+        const blocks = [...node.querySelectorAll<HTMLElement>("h1, h2, h3, p, li, dt, dd, figure, fieldset, .drums, form")].filter(block => block.offsetParent && !block.closest(".drum, .part-label"))
+          .map(block => { const at = topOf(block) - head; return { top: at, bottom: at + block.offsetHeight }; });
+        const last = Math.max(top, ...blocks.map(block => block.bottom)) + 24;
+        while (last > y + view + 24 && y < end) {
+          const cut = blocks.filter(block => block.bottom > y + view && block.top > y + view * .3);
+          const step = cut.length ? Math.min(...cut.map(block => block.top)) - 24 : y + view * .8;
+          y = Math.min(step, Math.max(y + view * .2, last - view));
+          stops.push({ y: Math.round(Math.min(y, end)), chapter });
+        }
+        return Math.round(Math.min(end, Math.max(0, top)));
+      };
+      starts = chapters.map(({ id }, i) => {
+        const mark = document.getElementById(id);
+        if (!mark) return 0;
+        if (!mark.classList.contains("story-stop")) return walk(mark, i);
+        if (!live) return passages[i] ? walk(passages[i], i) : 0;
+        const y = Math.round(story!.offsetTop - head + story!.offsetHeight / 4 * i);
+        stops.push({ y, chapter: i });
+        return y;
       });
-      if (end - stops.at(-1)!.y > 24) stops.push({ y: end, chapter: chapters.length - 1 });
+      const foot = document.querySelector<HTMLElement>(".title-block");
+      if (foot) walk(foot, chapters.length - 1);
+      stops.push({ y: end, chapter: chapters.length - 1 });
+      stops.sort((a, b) => a.y - b.y);
+      stops = stops.filter((stop, i) => stop.y === end ? stops.findIndex(other => other.y === end) === i : end - stop.y > 70 && (!i || stop.y - stops[i - 1].y > 24));
       paint();
     };
     const paint = () => {
@@ -98,16 +118,16 @@ export default function GuidedScroll({ chapters }: { chapters: Chapter[] }) {
     const key = (event: KeyboardEvent) => {
       const target = event.target as Element;
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || document.querySelector("dialog[open]")) return;
-      const way = event.key === "PageDown" || (event.key === " " && !event.shiftKey) ? 1 : event.key === "PageUp" || event.key === " " ? -1 : 0;
-      if (!way) { if (glide) halt(); return; }
+      const way = event.key === "PageDown" || event.key === "ArrowDown" || (event.key === " " && !event.shiftKey) ? 1 : event.key === "PageUp" || event.key === "ArrowUp" || event.key === " " ? -1 : 0;
+      if (!way) { if (glide) halt(); if (event.key === "Tab") tabbed = performance.now(); return; }
       if (target.closest("input, textarea, select, button, a, summary, [contenteditable]")) return;
       if (next(way)) event.preventDefault();
     };
-    // After dragging the scrollbar, finish on the nearest step of the walkthrough.
+    // After dragging the scrollbar, finish on the nearest stop.
     const rest = () => {
-      if (glide || touching || calm.matches || performance.now() - ended < 200 || !inStory(scrollY)) return;
+      if (glide || touching || calm.matches || performance.now() - ended < 200 || performance.now() - tabbed < 900 || matchMedia("(hover: none)").matches) return;
       const near = stops.reduce((a, b) => Math.abs(b.y - scrollY) < Math.abs(a.y - scrollY) ? b : a);
-      if (Math.abs(near.y - scrollY) > 6) go(near.y, 700);
+      if (Math.abs(near.y - scrollY) > 6 && (inStory(scrollY) || Math.abs(near.y - scrollY) < innerHeight * .35)) go(near.y, 700);
     };
     const touch = () => { touching = true; halt(); };
     const scrolled = () => { painted ||= requestAnimationFrame(paint); };

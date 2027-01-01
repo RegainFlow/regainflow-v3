@@ -17,14 +17,17 @@ shared `.rf-*` classes, which `app/(site)/library.css` resets for the console th
 - **Missing records** are a dashed outline, everywhere.
 - **Headings** state the page's content or ask the engineer's question. No label above a heading,
   no slogan, no icon in a tile.
-- **Motion** explains something: old pages fly into the part they describe, a machine comes
-  apart so its parts can be named, lots sort by finding. One scroll on the homepage carries the
+- **Motion** explains something: old records stand in file drawers around a machine and stream
+  into one part at a time, a machine comes apart so its parts can be named, lots sort by finding. One scroll on the homepage carries the
   page to the next section and stops there, and the bar along the bottom shows and jumps to
   sections. Reduced motion cuts between the resting points. Without WebGL 2 a still takes its
   place.
 - **Machines** are blueprints: glass surfaces, thin edges, faint hidden lines. Every piece belongs
   to a named part, and pointing at a part lights all of it. Turn the light down before adding more
   lines; they should be easy to look at for a minute.
+- **One screen each.** On a landscape window every homepage section fills one screen. Size its type
+  and padding with `--f`, which follows the tighter side of the window, and check 1366 × 650 and a
+  short, wide window as well as 1440 × 900.
 - **Readouts are real.** A label names a part and shows a fictional record, and says so. No invented telemetry,
   coordinates or status lights.
 
