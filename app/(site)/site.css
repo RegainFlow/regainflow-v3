@@ -207,6 +207,7 @@ body:has(.menu-sheet[open]) { overflow: hidden; }
 .story[data-failed] .story-passages { margin-top: 0; }
 .story[data-failed] .passage { opacity: 1; }
 .story[data-failed] .passage + .passage { margin-top: 0; padding-block: 80px; min-height: 0; }
+.story[data-failed] .passage > div { opacity: 1; transform: none; }
 .story[data-failed] .passage-register { background: var(--paper); }
 @media (max-width: 820px) {
   .passage-hero h1 { font-size: clamp(2.75rem, 13.2vw, 5.6rem); }
