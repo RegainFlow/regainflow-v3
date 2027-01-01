@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import CaseCall from "@/components/CaseCall";
+import GuidedScroll from "@/components/home/GuidedScroll";
 import DataPlate from "@/components/home/DataPlate";
 import Rollouts from "@/components/home/Rollouts";
 import SectorIndex from "@/components/home/SectorIndex";
@@ -14,26 +15,33 @@ import { CONTACT_PATH } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
+/** The sections named in the bar along the bottom of the page. */
+const CHAPTERS = [
+  { id: "engine", name: "Engine" }, { id: "parts", name: "Parts" }, { id: "complaint", name: "Complaint" }, { id: "findings", name: "Findings" },
+  { id: "check", name: "Check a repair" }, { id: "industries", name: "Industries" }, { id: "rollouts", name: "New systems" }, { id: "team", name: "Team" }, { id: "case", name: "Your case" },
+];
+
 const unverified = tally("missing", "conflict");
 
 export default function Home() {
   return (
     <>
       <RecordStory>
-        <section className="passage passage-hero" data-scene="turbofan">
+        <section className="passage passage-hero" data-scene="engine">
           <div>
             <h1>Historical intelligence for manufacturers</h1>
             <div className="hero-foot">
               <p>You’ve spent decades building your expertise. We make it accessible to every engineer who needs it.</p>
               <Link className="button" href={CONTACT_PATH} data-rf-event={RF_EVENTS.contactClicked} data-rf-location="hero">Bring us a case</Link>
             </div>
-            <p className="hero-hint" aria-hidden="true">Drawn in 10,000 points, one for each record an engine can collect. <span>Point at one to read it. Drag to turn.</span></p>
+            <p className="hero-hint" aria-hidden="true"><span>Point at a part to read its record. Drag to turn.</span> Fictional records.</p>
           </div>
         </section>
-        <section className="passage passage-drawers" data-scene="drawers">
+        <section className="passage passage-apart" data-scene="apart">
           <div>
-            <h2>The answer is usually on file</h2>
-            <p>Inspection sheets, repair decisions, test logs and service notes pile up for as long as a product stays in use. Some sit in the current system, some in the one it replaced, and some in a box offsite. When a problem comes back, an engineer goes looking by hand.</p>
+            <h2>Every part has a history</h2>
+            <p>Inspection sheets, repair decisions, test logs and service notes pile up for as long as a product stays in use. We pull them out of the old systems and boxes and tie each one to the part it describes.</p>
+            <p className="fiction">Fictional records</p>
           </div>
         </section>
         <section className="passage passage-register" data-scene="register">
@@ -56,7 +64,7 @@ export default function Home() {
         </section>
       </RecordStory>
 
-      <section className="wrap questions">
+      <section className="wrap questions" id="check">
         <p>Your engineers ask three things of an old record.</p>
         <ol>
           <li>What happened before?</li>
@@ -69,7 +77,7 @@ export default function Home() {
         <DataPlate />
       </section>
 
-      <section className="sectors">
+      <section className="sectors" id="industries">
         <div className="wrap sectors-head">
           <h2>We work with manufacturers of complex equipment</h2>
           <p>Products that stay in service for years, get repaired, and come back with questions.</p>
@@ -85,7 +93,7 @@ export default function Home() {
         <Rollouts />
       </section>
 
-      <section className="wrap crew">
+      <section className="wrap crew" id="team">
         <h2>The two engineers who learn your job do the work</h2>
         <div className="crew-faces">
           {TEAM.map(member => (
@@ -102,7 +110,8 @@ export default function Home() {
         </div>
       </section>
 
-      <CaseCall />
+      <CaseCall id="case" />
+      <GuidedScroll chapters={CHAPTERS} />
     </>
   );
 }

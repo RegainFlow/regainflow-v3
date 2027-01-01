@@ -105,6 +105,9 @@ function workshop() {
 
 type Kit = ReturnType<typeof workshop>;
 
+/** Names what follows it in the tree. The stage points at parts by these names. */
+function named<O extends T.Object3D>(part: string, object: O) { object.userData.part = part; return object; }
+
 // Swept airfoils, batched into one draw call per stage. The twist changes
 // continuously from root to tip. The section is illustrative, not to scale.
 function fan(g: T.Group, y: number, radius: number, n: number, mat: Surface) {
@@ -132,6 +135,7 @@ function fan(g: T.Group, y: number, radius: number, n: number, mat: Surface) {
   const blades=new T.InstancedMesh(geo,mat,n);
   for(let i=0;i<n;i++) blades.setMatrixAt(i,new T.Matrix4().makeRotationY(i*2*pi/n));
   blades.position.y=y;
+  blades.userData.spins=true;
   g.add(blades);
   return blades;
 }
@@ -141,13 +145,15 @@ function engine(k: Kit): Mechanism {
   const object=new T.Group(), axis=group(object);
   axis.rotation.z=-pi/2;
   const intake=group(axis), core=group(axis), hot=group(axis), exhaust=group(axis);
-  const rotor=group(intake);
+  named('Inlet case',intake); named('Core case',core); named('Turbine case',hot); named('Exhaust cone',exhaust);
+  const rotor=named('Fan blades',group(intake));
+  rotor.userData.spins=true;
   function shell(g:T.Group, from:number, to:number, r:number, end:number, mat:Surface, cut=false) {
     part(g,new T.CylinderGeometry(end,r,to-from,80,1,true,cut ? 1.15 : 0,cut ? 4 : 2*pi),mat,[0,(from+to)/2,0]);
   }
   const titanium=new T.MeshStandardMaterial({color:0x748397,metalness:.86,roughness:.29,side:T.DoubleSide});
   const graphite=new T.MeshStandardMaterial({color:0x192638,metalness:.63,roughness:.31,side:T.DoubleSide});
-  cyl(axis,[0,.13,0],.092,4.18,silver);
+  named('Main shaft',cyl(axis,[0,.13,0],.092,4.18,silver));
   shell(intake,-1.98,-1.39,1.35,1.38,navy);
   shell(intake,-1.39,-.86,1.38,1.12,silver,true);
   shell(intake,-.86,-.61,1.12,.90,navy,true);
@@ -166,7 +172,8 @@ function engine(k: Kit): Mechanism {
   // The outlet guide vanes stay fixed behind the rotating fan.
   cyl(intake,[0,-1.38,0],1.222,.035,dark,1.21,96);
   const guide=fan(intake,-1.495,1.204,40,graphite);
-  guide.scale.z=-1;
+  named('Guide vanes',guide).scale.z=-1;
+  guide.userData.spins=false;
   fan(rotor,-1.755,1.229,22,titanium);
   const spinner=new T.LatheGeometry(Array.from({length:41},(_,i)=>{
     const t=i/40*pi/2;
@@ -187,22 +194,22 @@ function engine(k: Kit): Mechanism {
     const y=-1.13+i*.195, r=.77-i*.022;
     cyl(core,[0,y,0],r*.6,.192,i%2?navy:dark);
     ring(core,y-.059,r*.64,.023,silver);
-    return fan(core,y,r,39,i%3===0?navy:titanium);
+    return named('Compressor blades',fan(core,y,r,39,i%3===0?navy:titanium));
   });
   ring(core,-.57,.83,.04,blue);
   ring(core,.62,.674,.034,silver);
   shell(hot,.7,1.6,.705,.76,navy,true);
   cyl(hot,[0,1,0],.43,.74,dark,.53);
   for(let i=0;i<18;i++) {
-    const chamber=group(hot);
+    const chamber=named('Combustor',group(hot));
     chamber.rotation.y=i*pi/9;
     cyl(chamber,[.54,.895,0],.076,.43,i%3?graphite:gold,.11,32);
     cyl(chamber,[.54,1.11,0],.108,.046,navy);
   }
-  const turbine=[1.23,1.41,1.59].map((y,i)=>fan(hot,y,.68+i*.025,32,i===1?gold:silver));
+  const turbine=[1.23,1.41,1.59].map((y,i)=>named('Turbine blades',fan(hot,y,.68+i*.025,32,i===1?gold:silver)));
   shell(exhaust,1.62,2.31,.79,.61,titanium);
   for(let j=0;j<6;j++){
-    const pipe=group(core);
+    const pipe=named('Oil and bleed lines',group(core));
     pipe.rotation.y=.28+j*.245;
     const run=new T.CatmullRomCurve3([
       new T.Vector3(1.084,-.91,0),new T.Vector3(.921,-.725,.02),
@@ -216,7 +223,7 @@ function engine(k: Kit): Mechanism {
   ring(exhaust,2.31,.6,.032,blue);
   cyl(exhaust,[0,2.19,0],.445,.81,dark,.075);
   for(let i=0;i<11;i++) {
-    const tube=group(core);
+    const tube=named('Oil and bleed lines',group(core));
     tube.rotation.y=1.1+i*.389;
     rod(tube,[.86,-.56,0],[.84,.52,.16],.023,i%3?(i%2?navy:silver):gold);
     rod(tube,[.84,.52,.16],[.65,.65,.13],.021,silver);
@@ -238,7 +245,7 @@ function engine(k: Kit): Mechanism {
   }
   for(let j=0;j<8;j++)ring(exhaust,1.7+j*.073,.776-j*.019,.011,j===3?gold:navy);
   for(let j=0;j<12;j++){
-    const conduit=group(core);
+    const conduit=named('Oil and bleed lines',group(core));
     conduit.rotation.y=1.06+j*.36;
     cyl(conduit,[.857,-.29,0],.039,.105,j%3?graphite:silver,.039,8);
     cyl(conduit,[.85,.28,.124],.035,.071,titanium,.035,8);
@@ -253,7 +260,7 @@ function engine(k: Kit): Mechanism {
 
 function scanner(k:Kit): Mechanism {
   const {group,box,ring,white,navy,silver,blue,light}=k;
-  const object=new T.Group(), gantry=group(object,0,.29,-.55);
+  const object=named('Base',new T.Group()), gantry=named('Gantry',group(object,0,.29,-.55));
   // Balance the gantry and the fully extended table about the yaw axis.
   object.position.z = -.42;
   gantry.rotation.x=pi/2;
@@ -264,7 +271,15 @@ function scanner(k:Kit): Mechanism {
   ring(gantry,-.13,1.44,.063,blue);
   k.bevel(object,[0,-.97,-.62],[2.28,.65,.97],.19,white);
   box(object,[0,-1.32,-.62],[2.42,.09,1.1],navy);
-  const sled=group(object,0,0,.8);
+  const sled=named('Patient table',group(object,0,0,.8));
+  // What the covers hide: detector modules, the tube and the ring that turns them.
+  const inner=named('Detector modules',group(gantry));
+  for(let i=0;i<26;i++){const arm=group(inner);arm.rotation.y=.62+i*.074;box(arm,[1.22,.06,0],[.13,.42,.085],silver);box(arm,[1.33,.06,0],[.06,.3,.07],navy);}
+  const source=named('X-ray tube',group(gantry));source.rotation.y=-1.62;
+  k.cyl(source,[1.17,.04,0],.17,.5,silver,.17,24);k.cyl(source,[1.17,.33,0],.1,.1,navy,.1,24);box(source,[1.17,-.02,.3],[.26,.3,.16],navy);box(source,[1.0,.04,0],[.06,.16,.26],blue);
+  const slip=named('Bearing and slip ring',group(gantry));
+  for(let i=0;i<3;i++)ring(slip,-.3-i*.055,1.06,.018,silver);
+  for(let i=0;i<30;i++){const a=i*pi/15,ball=new T.SphereGeometry(.036,8,6);k.part(slip,ball,silver,[Math.cos(a)*.96,-.35,Math.sin(a)*.96]);}
   box(object,[0,-.89,1.38],[.68,.83,1.7],silver);
   box(object,[0,-1.32,1.35],[.96,.11,2.12],navy);
   box(sled,[0,-.315,0],[.84,.13,3.83],white);
@@ -289,7 +304,11 @@ function scanner(k:Kit): Mechanism {
 
 function optics(k:Kit):Mechanism {
   const {box,group,bevel,navy,blue,light,silver,dark,ring,cyl,bolts}=k;
-  const object=new T.Group(),lens=group(object);
+  const object=named('Base plate',new T.Group()),lens=named('Lens barrel',group(object));
+  const glassware=named('Lens elements',group(lens));
+  for(let i=0;i<4;i++){const e=k.part(glassware,new T.SphereGeometry(.56+i*.05,32,10,0,2*pi,0,.62),silver,[0,-.62+i*.27,0]);e.scale.y=.55;ring(glassware,-.2+i*.27,.34+i*.03,.016,silver);}
+  const drives=named('Alignment actuators',group(object));
+  for(let i=0;i<3;i++){const arm=group(drives);arm.rotation.y=i*2*pi/3+.4;cyl(arm,[1.16,-.36,0],.085,.62,silver,.085,20);cyl(arm,[1.16,.03,0],.05,.2,navy,.05,16);box(arm,[1.07,.12,0],[.34,.07,.13],navy);}
   bevel(object,[0,-1.03,0],[2.49,.22,2.49],.103,navy);
   bevel(object,[0,-.84,0],[2.16,.19,2.16],.087,blue);
   for(let i=0;i<12;i++){
@@ -308,60 +327,32 @@ function optics(k:Kit):Mechanism {
   ring(lens,.775,.996,.026,silver);
   ring(lens,.82,.797,.031,light);
   const glass=new T.MeshPhysicalMaterial({color:0x205bfc,metalness:.6,roughness:.125,clearcoat:1,iridescence:.62});
-  const dome=k.part(lens,new T.SphereGeometry(.77,56,32),glass,[0,.8,0]);
+  const dome=named('Front element',k.part(lens,new T.SphereGeometry(.77,56,32),glass,[0,.8,0]));
   dome.scale.y=.39;
   for(let i=0;i<4;i++)ring(lens,.8+i*.08,.76-i*.098,.009,blue);
   return {object,moving:[lens],width:5.2,yaw:-.62,pitch:.54,move(t){lens.position.y=.08*Math.sin(t*1.45);lens.rotation.y=t*.22;}};
 }
 
 function rotor(k:Kit):Mechanism {
-  const object=new T.Group(), wheel=k.group(object);
+  const object=new T.Group(), wheel=named('Rotor disk',k.group(object));
   wheel.rotation.x=1.57;
-  const vanes=fan(wheel,0,1.68,36,k.silver);
+  const vanes=named('Blades',fan(wheel,0,1.68,36,k.silver));
+  // A fir-tree root under every blade, and the plate that locks the row in.
+  for(let i=0;i<36;i++){const root=named('Blade roots',k.group(wheel));root.rotation.y=i*pi/18;k.box(root,[.5,0,0],[.16,.42,.05],k.navy);k.box(root,[.45,0,0],[.05,.42,.085],k.navy);k.box(root,[.53,0,0],[.05,.42,.075],k.navy);}
+  const lock=named('Retaining plates',k.group(wheel));
+  for(const y of [-.3,.3]){k.ring(lock,y,.56,.024,k.silver);k.bolts(lock,y,.62,18,.02,k.navy);}
   k.ring(wheel,0,1.72,.029,k.blue);
   k.cyl(wheel,[0,0,0],.61,.75,k.navy,.52);
   k.ring(wheel,.38,.45,.073,k.silver);
-  k.bolts(wheel,.405,.42,21,.042,k.navy);
-  k.cyl(wheel,[0,.48,0],.348,.243,k.blue,.302);
-  k.cyl(wheel,[0,.613,0],.23,.085,k.dark);
-  k.ring(wheel,.664,.206,.018,k.light);
+  const coupling=named('Coupling',k.group(wheel));
+  k.cyl(coupling,[0,.48,0],.348,.243,k.blue,.302);
+  k.bolts(coupling,.405,.42,21,.042,k.navy);
+  k.cyl(coupling,[0,.613,0],.23,.085,k.dark);
+  k.ring(coupling,.664,.206,.018,k.light);
   return {object,width:5.56,yaw:-.62,pitch:.25,move(t){vanes.rotation.y=t*.28;}};
-}
-
-// Preserve all animation pivots, existing instanced fans and bolt circles.
-// Repeated rigid parts share one draw per material/geometry within a pivot.
-function batchParts({ object, moving = [] }: Mechanism) {
-  object.updateMatrixWorld(true);
-  const pivots = new Set(moving);
-  const batches = new Map<string, { pivot: T.Object3D; parts: T.Mesh[] }>();
-  function visit(node: T.Object3D, pivot: T.Object3D) {
-    if (pivots.has(node)) pivot = node;
-    if (node instanceof T.Mesh && node !== pivot && !(node instanceof T.InstancedMesh)) {
-      const key = `${pivot.id}:${node.geometry.id}:${node.material.id}`;
-      const batch = batches.get(key);
-      if (batch) batch.parts.push(node);
-      else batches.set(key, { pivot, parts: [node] });
-    }
-    for (const child of node.children) visit(child, pivot);
-  }
-  visit(object, object);
-  const inverse = new T.Matrix4(), local = new T.Matrix4();
-  for (const { pivot, parts } of batches.values()) {
-    if (parts.length < 2) continue;
-    const { geometry, material } = parts[0];
-    const batch = new T.InstancedMesh(geometry, material, parts.length);
-    inverse.copy(pivot.matrixWorld).invert();
-    parts.forEach((part, i) => {
-      batch.setMatrixAt(i, local.multiplyMatrices(inverse, part.matrixWorld));
-      part.removeFromParent();
-    });
-    pivot.add(batch);
-  }
 }
 
 export function model(kind:ObjectKind) {
   const factories:Record<ObjectKind,(k:Kit)=>Mechanism>={ turbofan:engine, scanner, optics, rotor };
-  const assembly = factories[kind](workshop());
-  batchParts(assembly);
-  return assembly;
+  return factories[kind](workshop());
 }

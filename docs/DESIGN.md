@@ -6,23 +6,26 @@ See [the website plan](WEBSITE.md) for routes and intent. These rules apply insi
 (everything in `app/(site)`). The rest of this document covers the government site and the
 shared `.rf-*` classes, which `app/(site)/library.css` resets for the console theme.
 
-- **Colour.** A dark console. Void `#050912` is the ground, Navy `#0a1222` and `--band` carry panels.
+- **Colour.** A hologram on a dark ground. Void `#050912` is the ground, Navy `#0a1222` and `--band` carry panels.
   Flow Blue `#2f6bff` marks what can be pressed or what is selected, always with white text. Blue
-  text uses `--flow-deep`. No other hues, drop shadows or glowing text.
+  text uses `--flow-deep`. No other hues, drop shadows or glowing text. Only the machines and the time blocks glow.
 - **Type.** Martian Mono, condensed, for headings and labels. Saira for reading. Departure Mono, a
-  pixel face, for the smallest captions and for every character the machines are drawn with; set
-  it at multiples of 11px or it blurs. All three are open licensed; the licenses sit beside the
+  pixel face, for the smallest captions; set it at multiples of 11px or it blurs. All three are open licensed; the licenses sit beside the
   fonts in `app/(site)/`.
 - **Shape.** Square corners and hairline rules. Tables look like parts lists, a project is a shop
   traveler. Nothing imitates paper.
 - **Missing records** are a dashed outline, everywhere.
 - **Headings** state the page's content or ask the engineer's question. No label above a heading,
   no slogan, no icon in a tile.
-- **Motion** explains something: points become a machine, lots sort by finding, a marker reads one
-  record. The homepage story follows the scrollbar on a damped spring with a top speed, and rests
-  at each step. Reduced motion cuts between the resting points. Without WebGL 2 a still takes its
+- **Motion** explains something: old pages fly into the part they describe, a machine comes
+  apart so its parts can be named, lots sort by finding. One scroll on the homepage carries the
+  page to the next section and stops there, and the bar along the bottom shows and jumps to
+  sections. Reduced motion cuts between the resting points. Without WebGL 2 a still takes its
   place.
-- **Readouts are real.** A marker shows a labelled fictional record. No invented telemetry,
+- **Machines** are blueprints: glass surfaces, thin edges, faint hidden lines. Every piece belongs
+  to a named part, and pointing at a part lights all of it. Turn the light down before adding more
+  lines; they should be easy to look at for a minute.
+- **Readouts are real.** A label names a part and shows a fictional record, and says so. No invented telemetry,
   coordinates or status lights.
 
 | File | Holds |
@@ -30,8 +33,8 @@ shared `.rf-*` classes, which `app/(site)/library.css` resets for the console th
 | `app/(site)/site.css` | Tokens, header, footer, homepage, shared table and link styles |
 | `app/(site)/pages.css` | Industries, services, company, assessment, contact, guides |
 | `app/(site)/library.css` | Insights, and the shared `.rf-*` classes in the console theme |
-| `components/records/` | The ASCII renderer, the homepage story, the fictional register |
-| `lib/og.tsx` | Social cards: dark ground, the ASCII engine, status row along the bottom |
+| `components/records/` | The hologram renderer, part records, the homepage story, the fictional register |
+| `lib/og.tsx` | Social cards: dark ground, the hologram engine, status row along the bottom |
 
 ---
 

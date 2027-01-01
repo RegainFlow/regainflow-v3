@@ -31,7 +31,7 @@ export default async function IndustryPage({ params }: Props) {
         <div>
           <p className="sector-name"><Link href="/industries">Industries</Link> / {sector.name}</p>
           <h1 className="site-h1">{sector.question}</h1>
-          <p className="sr-only">{sector.picture}, drawn in text characters.</p>
+          <p className="sr-only">{sector.picture}, drawn as a hologram that comes apart.</p>
         </div>
       </header>
 

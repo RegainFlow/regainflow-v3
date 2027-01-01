@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 
+import TimeBack, { blocksFor } from "@/components/TimeBack";
 import Wordmark from "@/components/brand/Wordmark";
 import { RF_EVENTS } from "@/lib/analytics/events";
 import { workflows } from "@/lib/content/workflow-review";
@@ -26,9 +27,11 @@ export default function TimeReview() {
 
   const blank = (i: number) => (
     <input type="number" inputMode="decimal" required min={0} max={LIMITS[i]} step={i === 0 ? 1 : "any"} aria-label={NAMES[i]} aria-invalid={wrong[i]}
-      aria-describedby={wrong[i] ? "blank-error" : undefined} value={values[i]} style={{ width: `${Math.max(2, values[i].length) * .62 + .75}em` }}
-      onChange={event => save({ ...entries, [index]: values.map((value, at) => at === i ? event.target.value : value) })} />
+      aria-describedby={wrong[i] ? "blank-error" : undefined} value={values[i]} style={{ "--long": Math.max(1, values[i].length) } as CSSProperties}
+      onChange={event => change(i, event.target.value)} />
   );
+  const change = (i: number, next: string) => save({ ...entries, [index]: values.map((value, at) => at === i ? next : value) });
+  const block = result ? blocksFor(result.hours).unit : 1;
   const bad = wrong.indexOf(true);
 
   return (
@@ -36,8 +39,8 @@ export default function TimeReview() {
       <section className="tally" aria-label="Estimate the cost of searching">
         <div className="tally-form">
           <h1>What does the searching cost you?</h1>
-          <label className="tally-sector">We make
-            <select value={index} onChange={event => pick(+event.target.value)}>
+          <label className="tally-sector"><span>We make</span>
+            <select value={index} style={{ "--long": work.sector.name.length } as CSSProperties} onChange={event => pick(+event.target.value)}>
               {workflows.map(({ sector }, i) => <option key={sector.slug} value={i}>{sector.name.toLowerCase()}</option>)}
             </select>
           </label>
@@ -50,8 +53,16 @@ export default function TimeReview() {
           <p>{sample ? "With these example numbers, searching costs" : "At your numbers, searching costs"}</p>
           <p className="tally-sum">{result ? money.format(result.annual) : "—"}</p>
           <p>a year. That’s {result ? amount.format(result.hours) : "—"} hours, or {result ? (result.hours / WORK_YEAR).toFixed(1) : "—"} people doing nothing else.</p>
-          <div className="tally-stack" aria-hidden="true"><i style={{ height: `${result ? 100 - goal : 100}%` }} /></div>
-          <p>Removing {result ? goal : "—"}% would free {result ? amount.format(result.recovered) : "—"} hours, worth {result ? money.format(result.value) : "—"}. That’s time your team gets back, before what the project costs. Cash savings depend on staffing.</p>
+          <TimeBack hours={result?.hours ?? 0} share={result ? goal : 0} />
+          <dl className="tally-piles">
+            <div><dt>Still searching</dt><dd>{result ? amount.format(result.hours - result.recovered) : "—"} hours</dd></div>
+            <div><dt>Back with your engineers</dt><dd>{result ? amount.format(result.recovered) : "—"} hours</dd><dd>worth {result ? money.format(result.value) : "—"} a year</dd></div>
+          </dl>
+          <label className="tally-slide">
+            <span>Slide to remove more of the searching</span>
+            <input type="range" min={0} max={100} value={result ? goal : 0} disabled={!result} style={{ "--at": `${result ? goal : 0}%` } as CSSProperties} aria-valuetext={`${goal}% of the searching removed`} onChange={event => change(3, event.target.value)} />
+          </label>
+          <small>Each block is {block === 1 ? "one working day" : `${amount.format(block)} working days`}. This is time, before what the project costs. Cash savings depend on staffing.</small>
         </div>
       </section>
 

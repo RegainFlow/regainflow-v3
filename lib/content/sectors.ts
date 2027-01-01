@@ -1,4 +1,4 @@
-import type { Machine } from "@/components/records/cloud";
+import type { Machine } from "@/components/records/holo";
 
 /**
  * The manufacturing sectors we write for. Every public industry page comes
@@ -11,7 +11,7 @@ export interface Sector {
   /** Nav and list line: what they make. */
   makes: string;
   machine: Machine;
-  /** Says what the characters draw, for readers who can't see the canvas. */
+  /** Says what the drawing shows, for readers who can't see the canvas. */
   picture: string;
   question: string;
   lead: string;

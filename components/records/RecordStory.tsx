@@ -2,89 +2,83 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { placeRegister, runStage, type SceneName } from "./stage";
+import { runStage } from "./stage";
 
 /**
- * The walkthrough in screens of scrolling. Each step rests before the next one
- * begins, so a flick of the wheel lands on something readable.
+ * The walkthrough. Each step takes one screen of scrolling and rests on a whole
+ * number: 0 the engine, 1 the engine apart, 2 the lots, 3 the lots that matched.
+ * `GuidedScroll` moves the page between those rests.
  */
-const STEPS = [
-  { leave: [.45, .95] },                        // the engine
-  { enter: [1.15, 1.6], leave: [2.45, 2.9] },   // the archive
-  { enter: [3.3, 3.75], leave: [4.6, 5] },      // 300 lots
-  { enter: [5.15, 5.6] },                       // what we found
+const LAST = 3;
+/** Fastest the story moves, in steps a second, however hard the page is flung. */
+const PACE = 1.6;
+/** Records shown on the exploded engine, one of each kind the copy lists. */
+const NOTES = [
+  { part: "Fan blades", side: "below", title: "Repair decision", body: "Blend allowed on S/N 0300 to 0620" },
+  { part: "Compressor blades", side: "above", title: "Inspection sheet", body: "Scoring at 4 o’clock, within limits" },
+  { part: "Combustor", side: "below", title: "Service note", body: "Seal replaced twice, no cause found" },
+  { part: "Exhaust cone", side: "above", title: "Test log", body: "Run 88 failed, rerun passed" },
 ];
-const OPEN = [.5, 1.7], SORT = [2.5, 3.8], READ = [4.6, 5.7];
-const SCREENS = 6.4;
-/** Fastest the story moves, in screens a second, however hard the page is flung. */
-const PACE = 1.5;
-
-/** Where each step sits still. Reduced motion cuts straight from one to the next. */
-const RESTS = [0, 2, 4.2, 5.8], restAt = (goal: number) => RESTS[goal < 1 ? 0 : goal < 3.1 ? 1 : goal < 5 ? 2 : 3];
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
-const part = (v: number, [from, to]: number[]) => { const t = clamp((v - from) / (to - from)); return t * t * (3 - 2 * t); };
+const part = (v: number, from: number, to: number) => { const t = clamp((v - from) / (to - from)); return t * t * (3 - 2 * t); };
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export default function RecordStory({ children }: { children: ReactNode }) {
-  const root = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), label = useRef<HTMLDivElement>(null), gauge = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), label = useRef<HTMLDivElement>(null), notes = useRef<HTMLDivElement>(null);
   const [state, settle] = useState<"still" | "live" | "failed">("still");
 
   useEffect(() => {
     const host = root.current!, passages = [...host.querySelectorAll<HTMLElement>("[data-scene]")];
     let born = 0, last = 0, at = -1, speed = 0;
-    const stop = runStage(canvas.current!, {
-      label: label.current,
-      first: ["scatter", "turbofan"], later: ["drawers", "register"],
-      quiet: .3,
-      watch: [[.52, .2], [.3, .3], [.72, .02], [.42, -.02], [.62, .3]],
+    return runStage(canvas.current!, {
+      label: label.current, notes: [...notes.current!.children] as HTMLElement[], first: "turbofan",
+      clear: aspect => aspect > 1.05 ? [-.02, -.35, .62, .75] : [-.6, .1, .3, .7],
+      register: aspect => aspect > 1.05 ? [-.88, -.84, .88, .3] : [-.9, -.86, .9, .2],
       onReady: () => settle("live"),
       onFail: () => settle("failed"),
-      scene(now) {
+      scene(now, { aspect, calm }) {
         born ||= now;
         const step = Math.min(.05, (now - last) / 1000 || .016); last = now;
-        const goal = Math.max(0, -host.getBoundingClientRect().top / innerHeight);
-        // A damped spring follows the scrollbar: no steps from a wheel, no snap at the end.
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) { at = restAt(goal); speed = 0; }
+        const goal = Math.min(LAST, Math.max(0, -host.getBoundingClientRect().top / (host.offsetHeight / (LAST + 1))));
+        if (calm) { at = Math.round(goal); speed = 0; }
         else if (at < 0) at = goal;
+        // A damped spring follows the scrollbar: no steps from a wheel, no snap at the end.
         else for (let i = 0; i < 4; i++) {
-          speed += ((goal - at) * 42 - speed * 13) * step / 4;
-          speed = Math.max(-PACE, Math.min(PACE, speed));
+          speed = Math.max(-PACE, Math.min(PACE, speed + ((goal - at) * 90 - speed * 19) * step / 4));
           at += speed * step / 4;
         }
         passages.forEach((passage, i) => {
-          const { enter, leave } = STEPS[i], shown = (enter ? part(at, enter) : 1) * (leave ? 1 - part(at, leave) : 1);
-          passage.style.setProperty("--show", shown.toFixed(3));
-          passage.toggleAttribute("data-away", shown < .02);
+          const show = part(at, i - .5, i - .2) * (i === LAST ? 1 : 1 - part(at, i + .16, i + .44));
+          passage.style.setProperty("--show", (i ? show : 1 - part(at, .16, .44)).toFixed(3));
+          passage.toggleAttribute("data-away", show < .02 && !(i === 0 && at < .4));
         });
-        gauge.current?.style.setProperty("--at", clamp(at / (SCREENS - 1)).toFixed(4));
-        const drift = Math.max(0, at - .4) * 2.6, verdict = part(at, READ);
-        if (at <= OPEN[0]) {
-          const age = clamp((now - born) / 2600);
-          return age < 1 ? { from: "scatter", to: "turbofan", mix: age, verdict, drift } : { from: "turbofan", to: "turbofan", mix: 0, verdict, drift };
-        }
-        const sorting = at > SORT[0], to: SceneName = sorting ? "register" : "drawers";
-        if (!stop.has?.(to)) return { from: "turbofan", to: "turbofan", mix: 0, verdict, drift };
-        return sorting ? { from: "drawers", to, mix: clamp((at - SORT[0]) / (SORT[1] - SORT[0])), verdict, drift }
-          : { from: "turbofan", to, mix: clamp((at - OPEN[0]) / (OPEN[1] - OPEN[0])), verdict, drift };
+        const wide = aspect > 1.05, apart = part(at, .12, .92), gather = clamp((at - 1.12) / .8), lay = part(at, 1.1, 1.9), age = calm ? 1 : clamp((now - born) / 2600);
+        const hero = { shift: wide ? [.42, .12] : [.04, .36], zoom: wide ? Math.min(1.22, aspect * .72) : Math.max(.5, aspect * .95), yaw: .6, pitch: .2 };
+        const open = { shift: wide ? [.03, -.13] : [0, -.22], zoom: wide ? Math.min(.7, aspect * .44) : aspect * .5, yaw: .36, pitch: .2 };
+        return {
+          kind: "turbofan", form: Math.min(age, 1 - clamp((at - 1.15) / .5)), explode: (1 - part(age, 0, 1)) * .9 + apart + part(at, 1.05, 1.7) * .5,
+          feed: part(age, .4, 1), gather, verdict: part(at, 2.12, 2.88),
+          quiet: wide ? 1 - apart : 0,
+          // The lots are laid out for a camera at rest, so it settles there as they gather.
+          shift: [mix(mix(hero.shift[0], open.shift[0], apart), 0, lay), mix(mix(hero.shift[1], open.shift[1], apart), 0, lay)],
+          zoom: mix(mix(hero.zoom, open.zoom, apart), 1, lay), yaw: mix(hero.yaw, open.yaw, apart), pitch: mix(hero.pitch, open.pitch, apart),
+        };
       },
-      place(name, grid) {
-        const { aspect } = grid, wide = aspect > 1.05;
-        if (name === "register") return wide ? placeRegister(grid, .92, .6, [0, -.3]) : placeRegister(grid, .92, .58, [0, -.36]);
-        if (name === "drawers") return { shift: [0, wide ? -.62 : -.5], zoom: wide ? 1.05 : .8 };
-        return wide ? { shift: [.46, .12], zoom: Math.min(1.3, aspect * .76) } : { shift: [.04, .36], zoom: Math.max(.5, aspect * .98) };
-      },
-    }) as ReturnType<typeof runStage> & { has?: (name: SceneName) => boolean };
-    return stop;
+    });
   }, []);
 
   return (
-    <div className="story" ref={root} data-state={state} style={{ "--screens": SCREENS } as React.CSSProperties}>
+    <div className="story" ref={root} data-state={state}>
       <div className="story-stage">
         <canvas ref={canvas} aria-hidden="true" />
-        <div className="sheet-label" ref={label} data-open="false" aria-hidden="true"><strong /><span /></div>
         <div className="story-passages">{children}</div>
-        <div className="story-gauge" ref={gauge} aria-hidden="true" />
+        <div className="part-notes" ref={notes} aria-hidden="true">
+          {NOTES.map(note => <div key={note.part} data-part={note.part} data-side={note.side}><p><em>{note.part}</em><strong>{note.title}</strong><span>{note.body}</span></p></div>)}
+        </div>
+        <div className="part-label" ref={label} data-open="false" aria-hidden="true"><p><em /><strong /><span /></p></div>
       </div>
+      {["engine", "parts", "complaint", "findings"].map((id, i) => <i key={id} id={id} className="story-stop" style={{ top: `${i * 25}%` }} />)}
     </div>
   );
 }

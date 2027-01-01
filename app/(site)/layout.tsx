@@ -8,7 +8,7 @@ import "./site.css";
 import "./pages.css";
 import "./library.css";
 
-/** Pixel type for labels and for the characters the machines are typed in. */
+/** Pixel type for labels. */
 const pixel = localFont({ src: "./departure-mono.woff2", variable: "--pixel", display: "swap" });
 const martian = localFont({ src: "./martian-mono.woff2", variable: "--martian", weight: "100 800", display: "swap", declarations: [{ prop: "font-stretch", value: "75% 112.5%" }] });
 const face = localFont({ src: "./saira.woff2", variable: "--face", weight: "100 900", display: "swap" });
