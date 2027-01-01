@@ -13,7 +13,7 @@
 
 import { z } from "zod";
 
-import { INDUSTRY_GROUPS } from "@/lib/content/industries";
+import { STUDY_TAGS } from "@/lib/content/industries";
 
 /** Mirrors `case_studies_slug_kebab`. Duplicated so the failure is a sentence
  *  rather than a Postgres constraint name after an image has been paid for. */
@@ -22,8 +22,6 @@ export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** Static segments beside `insights/[slug]`: resolved first, so a study with
  *  one of these slugs would be unreachable. */
 export const RESERVED_SLUGS = ["blog", "reports", "case-studies", "studio-prototype"];
-
-const GROUP_SLUGS = INDUSTRY_GROUPS.map((group) => group.slug);
 
 const nonEmpty = z.string().trim().min(1);
 
@@ -120,7 +118,7 @@ export const IntakeSchema = z
     artifacts: z.array(artifact).optional(),
     section_headings: sectionHeadings.optional(),
 
-    industries: z.array(z.enum(GROUP_SLUGS as [string, ...string[]])).optional(),
+    industries: z.array(z.enum(STUDY_TAGS as [string, ...string[]])).optional(),
     sort_order: z.number().int().min(0).optional(),
     featured: z.boolean().optional(),
 

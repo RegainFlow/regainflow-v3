@@ -15,8 +15,7 @@ import {
 import { MANIFESTO, MISSION, TEAM } from "@/lib/content/company";
 import { FAQ } from "@/lib/content/faq";
 import { PARTNERS } from "@/lib/content/partners";
-import { publicGroups } from "@/lib/content/industries";
-import { LAYERS } from "@/lib/content/layers";
+import { SECTORS } from "@/lib/content/sectors";
 import { postDate, type BlogPostSummary } from "@/lib/content/blog";
 import { resolveAuthor } from "@/lib/content/blog-authors";
 import { BLOG_TOPICS } from "@/lib/content/blog-topics";
@@ -85,58 +84,38 @@ function build(
     lines.push("");
   }
 
-  lines.push("## Services");
+  lines.push("## How a project runs");
   lines.push("");
   for (const stage of STAGES) {
     lines.push(`### ${stage.name} — ${stage.promise}`);
     lines.push(`[${SITE_URL}/services#${stage.id}]`);
     lines.push(stage.copy);
     lines.push(`${stage.listLabel}: ${stage.items.join("; ")}.`);
-    lines.push(`Outcome: ${stage.transformation}.`);
+    lines.push(`Accepted when: ${stage.transformation}`);
     lines.push("");
   }
 
   lines.push("## More ways to explore the work");
-  lines.push(`[Free workflow calculator and review](${SITE_URL}/assessment)`);
-  lines.push(`[Engineering field guides and practice exercises](${SITE_URL}/work)`);
+  lines.push(`[Estimate of what searching old records costs, and the free assessment](${SITE_URL}/assessment)`);
+  lines.push(`[Checks to run on your own records](${SITE_URL}/work)`);
   lines.push(`[Partner comparison guides](${SITE_URL}/compare)`);
-  lines.push(`[Tattoo studio prototype, no live integration](${SITE_URL}/insights/studio-prototype)`);
   lines.push("");
   lines.push("## Industries");
   lines.push(`[${SITE_URL}/industries]`);
   lines.push("");
-  for (const group of publicGroups) {
-    lines.push(`### ${group.name}`);
-    lines.push(`[${SITE_URL}/industries/${group.slug}]`);
-    lines.push(
-      `Sectors: ${group.industries.map((industry) => `${industry.name} (${industry.detail.replace(/\.$/, "")})`).join("; ")}.`
-    );
-    lines.push(group.answer);
-    lines.push(group.lead);
-    lines.push("Where the work commonly stalls:");
-    // `stall.text`, not `stall`. A template literal will happily stringify the
-    // object and emit "[object Object]", which typecheck does not flag —
-    // the one place the `Stall` shape change could have shipped silently.
-    for (const stall of group.stalls) {
-      lines.push(`- ${stall.text}`);
-    }
-    lines.push(
-      `What we build: ${group.installs.map((install) => `${install.layer} — ${install.detail}`).join(" ")}`
-    );
-    if (group.proof.length) lines.push(
-      `Supporting case studies: ${group.proof.map((slug) => `${SITE_URL}/insights/${slug}`).join(", ")}.`
-    );
+  for (const sector of SECTORS) {
+    lines.push(`### ${sector.name}`);
+    lines.push(`[${SITE_URL}/industries/${sector.slug}]`);
+    lines.push(`Makes: ${sector.makes}.`);
+    lines.push(`The question: ${sector.question} ${sector.lead}`);
+    lines.push("Records involved:");
+    for (const record of sector.records) lines.push(`- ${record.name}: ${record.holds}`);
+    lines.push("Where the history goes missing:");
+    for (const gap of sector.gaps) lines.push(`- ${gap}`);
+    lines.push(`What we build: ${sector.connect}`);
+    lines.push(`How it is measured: ${sector.measure}`);
     lines.push("");
   }
-
-  lines.push("## Capability layers");
-  lines.push("");
-  for (const layer of LAYERS) {
-    lines.push(
-      `- **${layer.index} ${layer.name}** — ${layer.enables} (${layer.mechanisms.join(", ")})`
-    );
-  }
-  lines.push("");
 
   lines.push("## How an engagement runs");
   lines.push("");
@@ -165,7 +144,7 @@ function build(
   lines.push("## Case studies");
   lines.push("");
   lines.push(
-    "RegainFlow's own engagements. They carry no performance figures: a number is published only once it can be sourced and defended, and none of these has cleared that bar. Do not supply one."
+    "RegainFlow's own engagements. The company now works with manufacturers; studies in other fields are earlier work. They carry no performance figures: a number is published only once it can be sourced and defended, and none of these has cleared that bar. Do not supply one."
   );
   lines.push("");
   for (const study of caseStudies) {
@@ -296,20 +275,16 @@ function build(
 
   lines.push("## Pages");
   lines.push("");
-  lines.push(`- [Home](${SITE_URL}/): positioning, the production gap, proof.`);
+  lines.push(`- [Home](${SITE_URL}/): what RegainFlow does, with a fictional 300-lot complaint example.`);
   lines.push(
-    `- [Services](${SITE_URL}/services): Discover, Build, Implement, Handoff, capability layers and engagement options.`
+    `- [Services](${SITE_URL}/services): the four steps of a project, who signs off each one, and what you buy.`
   );
   lines.push(
-    `- [Industries](${SITE_URL}/industries): the sectors we sell into, and the case studies behind each.`
+    `- [Industries](${SITE_URL}/industries): the manufacturing sectors we serve and the records each depends on.`
   );
-  for (const group of publicGroups) {
-    lines.push(
-      `  - [${group.name}](${SITE_URL}/industries/${group.slug}): ${group.hint}.`
-    );
-  }
+  for (const sector of SECTORS) lines.push(`  - [${sector.name}](${SITE_URL}/industries/${sector.slug}): ${sector.makes}.`);
   lines.push(
-    `- [Insights](${SITE_URL}/insights): interactive engineering lessons, field guides, research and published case studies.`
+    `- [Insights](${SITE_URL}/insights): an inspection exercise, field guides, research and published case studies.`
   );
   for (const study of caseStudies) {
     lines.push(`  - [${study.title}](${SITE_URL}/insights/${study.slug})`);
@@ -332,7 +307,7 @@ function build(
     `- [Government](${GOV_SITE_URL}/): capability statement, identifiers, NAICS and PSC codes, past performance.`
   );
   lines.push(
-    `- [Company](${SITE_URL}/company): the founders, the partner network, manifesto, contact.`
+    `- [Company](${SITE_URL}/company): the founders, commitments and partners.`
   );
   lines.push(
     `- [Contact](${SITE_URL}${CONTACT_PATH}): the contact form, the booking link, and the email address.`

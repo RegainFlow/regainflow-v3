@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import type { CaseStudy } from "@/lib/content/case-studies";
 import { TEAM, type TeamMember } from "@/lib/content/company";
 import { FAQ } from "@/lib/content/faq";
-import type { IndustryGroup } from "@/lib/content/industries";
+import type { Sector } from "@/lib/content/sectors";
 import type { Report } from "@/lib/content/reports";
 import type { BlogPost } from "@/lib/content/blog";
 import { STAGES } from "@/lib/content/stages";
@@ -114,7 +114,7 @@ export function pageMetadata({
   const fullTitle = `${title} | ${SITE_NAME}`;
   const card = {
     url: image?.url ?? "/opengraph-image",
-    alt: image?.alt ?? `${SITE_NAME}, software and AI engineering`,
+    alt: image?.alt ?? `${SITE_NAME}, historical intelligence for manufacturers`,
     ...OG_CARD,
   };
   const images = segmentCard ? {} : { images: [card] };
@@ -189,7 +189,7 @@ export function organizationJsonLd() {
     logo: `${SITE_URL}/icon.png`,
     image: `${SITE_URL}/opengraph-image`,
     description:
-      "RegainFlow builds AI systems for manufacturers, healthcare teams and franchise operators.",
+      "RegainFlow connects decades of inspection, repair, test and service records so manufacturers can find what happened before and whether it applies to the equipment in front of them.",
     areaServed: "US",
     address: {
       "@type": "PostalAddress",
@@ -343,15 +343,15 @@ export function caseStudyJsonLd(study: CaseStudy) {
  * jurisdictions we have not worked in would be the same class of unbacked claim
  * as an invented figure.
  */
-export function industryJsonLd(group: IndustryGroup) {
+export function sectorJsonLd(sector: Sector) {
   return {
     "@context": "https://schema.org",
     "@type": "Service",
-    "@id": `${SITE_URL}/industries/${group.slug}/#service`,
-    name: `AI engineering for ${group.name}`,
-    description: group.lead,
-    serviceType: group.industries.map((industry) => industry.name),
-    url: `${SITE_URL}/industries/${group.slug}`,
+    "@id": `${SITE_URL}/industries/${sector.slug}/#service`,
+    name: `Engineering history for ${sector.name.toLowerCase()}`,
+    description: sector.metaDescription,
+    serviceType: "Manufacturing records and engineering history",
+    url: `${SITE_URL}/industries/${sector.slug}`,
     areaServed: { "@type": "Country", name: "United States" },
     provider: { "@id": `${SITE_URL}/#organization` },
     isPartOf: { "@id": `${SITE_URL}/#website` },

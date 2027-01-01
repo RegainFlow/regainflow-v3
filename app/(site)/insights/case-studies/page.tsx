@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import CaseStudyCard from "@/components/CaseStudyCard";
-import ClosingCTA from "@/components/ClosingCTA";
+import CaseCall from "@/components/CaseCall";
+import PageHeader from "@/components/PageHeader";
 import PublicationFallback from "@/components/PublicationFallback";
 import NewsletterSignup from "@/components/NewsletterSignup";
 import RelatedReading from "@/components/RelatedReading";
 import { getCaseStudies } from "@/lib/case-studies.server";
+import { isManufacturing, type CaseStudy } from "@/lib/content/case-studies";
 import { getReports } from "@/lib/reports.server";
 import {
   breadcrumbJsonLd,
@@ -16,13 +18,19 @@ import {
 } from "@/lib/seo";
 
 const DESCRIPTION =
-  "RegainFlow case studies: AI engineering work delivered in government, energy, aerospace and professional services, from retrieval platforms to evaluation.";
+  "RegainFlow case studies, starting with inspection records at an aerospace manufacturer, and earlier record search and data projects in other fields.";
 
 export const metadata: Metadata = pageMetadata({
   title: "Case studies",
   description: DESCRIPTION,
   path: "/insights/case-studies",
 });
+
+const StudyList = ({ studies }: { studies: CaseStudy[] }) => (
+  <ul className="rf-publications">
+    {studies.map(study => <li key={study.slug}><CaseStudyCard study={study} surface="case_studies_index" /></li>)}
+  </ul>
+);
 
 /** Reads the table, like the reports index. See `docs/content-cache.md`. */
 export const revalidate = 60;
@@ -44,22 +52,25 @@ export default async function CaseStudiesPage() {
     getReports(),
   ]);
   const studies=data??[];
+  const manufacturing = studies.filter(isManufacturing), elsewhere = studies.filter(study => !isManufacturing(study));
 
   return (
-    <div className="rf-soft">
-      <header className="flow-wrap rf-spread">
-        <div><Link className="flow-kicker" href="/insights">Insights</Link><h1>Case studies<span>.</span></h1></div>
-        <p className="flow-deck">Follow the work from the first constraint to the test that told us whether the fix held up.</p>
-      </header>
-      <section className="flow-wrap" aria-label="Published case studies">
-        {studies.length ? <ul className="rf-publications">
-          {studies.map(study=><li key={study.slug}><CaseStudyCard study={study} surface="case_studies_index"/></li>)}
-        </ul> : <PublicationFallback kind="studies" unavailable={data===null}/>}
+    <div>
+      <PageHeader title="Case studies" lead="What we were asked, what stood in the way, and the test that told us whether it worked." />
+      <section className="wrap" aria-label="Published case studies">
+        {studies.length ? <>
+          <StudyList studies={manufacturing} />
+          {elsewhere.length > 0 && <>
+            <h2 className="site-h2 library-break">Earlier work in other fields</h2>
+            <p className="library-note">We focus on manufacturers now. These projects are where we learned to search records people have to rely on.</p>
+            <StudyList studies={elsewhere} />
+          </>}
+        </> : <PublicationFallback kind="studies" unavailable={data===null}/>}
       </section>
-      <aside className="flow-wrap rf-crosslinks">
-        <Link href="/work" className="flow-link">Try a field guide</Link>
-        <Link href="/compare" className="flow-link">Compare engineering partners</Link>
-      </aside>
+      <p className="wrap actions library-links">
+        <Link href="/work" className="link">Try a field guide</Link>
+        <Link href="/compare" className="link">Compare engineering partners</Link>
+      </p>
       <RelatedReading
         title="The research behind the work"
         items={reports.slice(0, 3).map((report) => ({ kind: "report" as const, report }))}
@@ -73,7 +84,7 @@ export default async function CaseStudiesPage() {
         </div>
       </section>
 
-      <ClosingCTA />
+      <CaseCall />
 
       <script
         type="application/ld+json"

@@ -206,47 +206,12 @@ export const DEFAULT_SECTION_HEADINGS = {
   },
   artifacts: {
     eyebrow: "Selected artifacts",
-    title: "Reconstructed, not screenshotted.",
+    title: "Diagrams from the project",
   },
   deliverables: {
     title: "What the client received",
   },
 } as const;
 
-/**
- * Every study that counts as proof for an industry group.
- *
- * Takes the fetched studies rather than reading a module-level array, which is
- * what the move to the table forced and is the better shape anyway: the caller
- * already has the data and this stays a pure function.
- *
- * **Two sources, in this order.** `IndustryGroup.proof` is a curated override —
- * the studies this page should lead with, in the order it should lead with
- * them. Everything after is every published study whose `industries` claims the
- * group, in the `sort_order` the caller already fetched them in.
- *
- * That second half is the change: a study published without a repository edit
- * still reaches its industry page. `proof` survives because "which study leads
- * this page" is an editorial decision a global `sort_order` cannot express, but
- * a group with an empty `proof` is no longer a group with an empty band.
- *
- * Deduped by slug, so naming a study in `proof` *and* in its own `industries`
- * lists it once. That overlap is the normal case rather than a mistake — it is
- * the relationship being declared from both ends.
- */
-export function studiesForIndustry(
-  group: { slug: string; proof: string[] },
-  studies: CaseStudy[],
-): CaseStudy[] {
-  const curated = group.proof
-    .map((slug) => studies.find((study) => study.slug === slug))
-    .filter((study): study is CaseStudy => study !== undefined);
-
-  const led = new Set(curated.map((study) => study.slug));
-
-  const claimed = studies.filter(
-    (study) => !led.has(study.slug) && study.industries?.includes(group.slug),
-  );
-
-  return [...curated, ...claimed];
-}
+/** Studies shown first. The others stay published as earlier work. */
+export const isManufacturing = (study: Pick<CaseStudy, "industry">) => /manufactur|aerospace|turbine|machinery/i.test(study.industry);

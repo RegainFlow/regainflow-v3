@@ -2,16 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PostList } from "@/components/BlogArchive";
-import ClosingCTA from "@/components/ClosingCTA";
-import DitherReveal from "@/components/DitherReveal";
+import CaseCall from "@/components/CaseCall";
 import NewsletterSignup from "@/components/NewsletterSignup";
-import ProjectReel from "@/components/home/ProjectReel";
+import PageHeader from "@/components/PageHeader";
 import InspectionLesson from "@/components/InspectionLesson";
-import Pills from "@/components/Pills";
 import ReportCard, { ReportFeatured } from "@/components/ReportCard";
 import { getPosts } from "@/lib/blog.server";
 import CaseStudyCard from "@/components/CaseStudyCard";
 import PublicationFallback from "@/components/PublicationFallback";
+import { isManufacturing } from "@/lib/content/case-studies";
+import { projects } from "@/lib/content/projects";
 import { getCaseStudies } from "@/lib/case-studies.server";
 import { getReports } from "@/lib/reports.server";
 import {
@@ -23,7 +23,7 @@ import {
 import { RF_EVENTS } from "@/lib/analytics/events";
 
 const DESCRIPTION =
-  "Free engineering walkthroughs, field guides and research from the people building software for manufacturing and other operations.";
+  "Case studies, field guides, reports and posts about finding the right record in decades of manufacturing history, and testing whether the answer holds up.";
 
 export const metadata: Metadata = pageMetadata({
   title: "Insights from our engineers",
@@ -49,152 +49,49 @@ export default async function InsightsPage() {
   const studies=studyData??[];
   const [latestReport, ...otherReports] = reports;
 
-  const sections = [
-    { label: "Watch the film", href: "#film" },
-    { label: "Hands-on lesson", href: "#lab" },
-    {label: "Field guides", href: "/work"},
-    { label: "Case studies", href: "#studies" },
-    { label: "Reports", href: "#reports" },
-    posts.length > 0 && { label: "Blog", href: "#blog" },
-  ].filter((section) => section !== false);
-
   return (
-    <div className="rf-soft">
-      <header className="flow-wrap rf-spread">
-        <div><p className="flow-kicker">Insights</p><h1>Notes from the engineers<span>.</span></h1></div>
-        <div>
-          <p className="flow-deck">Take a test we use, see where a system broke down or read the research behind a decision. Start with something you can try at work today.</p>
-          <div className="mt-6"><Pills label="Insights sections" items={sections} /></div>
-        </div>
-      </header>
-      <div className="flow-wrap rf-screening" id="film">
-        <ProjectReel featured />
-      </div>
-      <section className="flow-wrap rf-research" id="studies">
-        <div className="rf-index-head"><h2 className="flow-title">Case studies<span>.</span></h2>
-          <Link href="/insights/case-studies" className="flow-link">All case studies</Link>
-        </div>
-        {studies.length ? <ul className="rf-publications">
-          {studies.map(study=><li key={study.slug}><CaseStudyCard study={study} surface="featured"/></li>)}
-        </ul> : <PublicationFallback kind="studies" unavailable={studyData===null}/>}
-      </section>
+    <div>
+      <PageHeader title="Insights" lead="Tests we use, what broke when we ran them, and research on where this kind of work pays off." />
       <InspectionLesson />
-      <div className="flow-wrap rf-playbook">
-        <h2 className="flow-title">From the field<span>.</span></h2>
-        {[
-          ["Booking exercise","Who gets the booking? Try the five-artist simulation","/insights/studio-prototype"],
-          ["Payroll","Why matching totals can hide two errors","/work#payroll"],
-          ["Manufacturing","How to find a part by its symptoms","/work#engineering-search"],
-          ["Franchises","What changes when the customer doubles a custom order?","/work#estimates"],
-          ["Healthcare","Which authorization covers the visit?","/work#denials"],
-          ["Engineering partners","Which questions to ask before you sign","/compare"],
-        ].map(([tag,title,url])=><Link key={url} href={url}><span>{tag}</span>{title}</Link>)}
-      </div>
 
-      {latestReport ? (
-        <section
-          id="reports"
-          className="rf-section rf-section-open bg-rf-navy scroll-mt-24"
-          aria-labelledby="reports-title"
-        >
-          <div className="rf-shell rf-band">
-            <div className="rf-grid gap-y-4">
-              <h2 id="reports-title" className="rf-h2 col-span-full lg:col-span-5">
-                Reports
-              </h2>
-              <p className="rf-body col-span-full max-w-[52ch] lg:col-span-6 lg:col-start-7 lg:pt-2">
-                Longer research we publish in full. Free to read, and each one
-                comes with an audio version.
-              </p>
-            </div>
+      <section className="wrap shelf" id="studies">
+        <header><h2 className="site-h2">Case studies</h2><Link href="/insights/case-studies" className="link">All case studies</Link></header>
+        {studies.length ? <ul className="rf-publications">
+          {(studies.some(isManufacturing) ? studies.filter(isManufacturing) : studies.slice(0, 2)).map(study => <li key={study.slug}><CaseStudyCard study={study} surface="featured" /></li>)}
+        </ul> : <PublicationFallback kind="studies" unavailable={studyData === null} />}
+      </section>
 
-            <div className="mt-10">
-              <ReportFeatured report={latestReport} surface="insights" />
-            </div>
+      <section className="wrap shelf film" id="film">
+        <header><h2 className="site-h2">One shop visit, one question</h2><p>A 28-second film about tracing a blade back to its inspection record.</p></header>
+        <video controls playsInline preload="none" poster="/work/engine.webp" src="/flow/shop-visit.mp4" aria-label="How RegainFlow links a shop visit to a blade inspection record">
+          <track kind="captions" srcLang="en" label="English" src="/flow/inspection.vtt" />
+        </video>
+      </section>
 
-            {otherReports.length > 0 ? (
-              <ul className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {otherReports.slice(0, 3).map((report, i) => (
-                  <li key={report.slug} className="h-full">
-                    <DitherReveal className="h-full" delay={(i % 3) * 90}>
-                      <ReportCard report={report} surface="insights" />
-                    </DitherReveal>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+      <section className="wrap shelf" id="guides">
+        <header><h2 className="site-h2">Field guides</h2><Link href="/work" className="link">All field guides</Link></header>
+        <ul className="shelf-list">
+          {projects.map(guide => <li key={guide.id}><Link href={`/work#${guide.id}`}><span className="cell">{guide.category}</span><strong>{guide.title}</strong></Link></li>)}
+          <li><Link href="/compare"><span className="cell">Choosing a partner</span><strong>What to ask Cyient, Quest Global and us</strong></Link></li>
+        </ul>
+      </section>
 
-            <p className="mt-10">
-              <Link
-                href="/insights/reports"
-                className="rf-nav-link"
-                data-rf-event={RF_EVENTS.secondaryClicked}
-                data-rf-location="insights_hub"
-                data-rf-target="reports"
-              >
-                All reports &rarr;
-              </Link>
-            </p>
-          </div>
-        </section>
-      ) : <section className="flow-wrap rf-research" id="reports">
-        <div className="rf-index-head"><h2 className="flow-title">Reports<span>.</span></h2>
-          <Link className="flow-link" href="/insights/reports">All reports</Link>
-        </div>
-        <PublicationFallback kind="reports" unavailable={reportData===null}/>
+      <section className="wrap shelf" id="reports">
+        <header><h2 className="site-h2">Reports</h2><Link href="/insights/reports" className="link" data-rf-event={RF_EVENTS.secondaryClicked} data-rf-location="insights_hub" data-rf-target="reports">All reports</Link></header>
+        {latestReport ? <ReportFeatured report={latestReport} surface="insights" /> : <PublicationFallback kind="reports" unavailable={reportData === null} />}
+        {otherReports.length > 0 && <ul className="report-row">
+          {otherReports.slice(0, 3).map(report => <li key={report.slug}><ReportCard report={report} surface="insights" /></li>)}
+        </ul>}
+      </section>
+
+      {posts.length > 0 && <section className="wrap shelf" id="blog">
+        <header><h2 className="site-h2">Blog</h2><Link href="/insights/blog" className="link" data-rf-event={RF_EVENTS.secondaryClicked} data-rf-location="insights_hub" data-rf-target="blog">All posts</Link></header>
+        <PostList posts={posts} page={1} total={posts.length} surface="insights" paginate={false} />
       </section>}
 
-      {posts.length > 0 ? (
-        <section
-          id="blog"
-          className="rf-section rf-section-open scroll-mt-24"
-          aria-labelledby="blog-title"
-        >
-          <div className="rf-shell rf-band">
-            <div className="rf-grid gap-y-4">
-              <h2 id="blog-title" className="rf-h2 col-span-full lg:col-span-5">
-                Blog
-              </h2>
-              <p className="rf-body col-span-full max-w-[52ch] lg:col-span-6 lg:col-start-7 lg:pt-2">
-                Shorter posts by the founders on what we keep seeing when AI
-                meets a real operating environment.
-              </p>
-            </div>
+      <div className="wrap shelf"><NewsletterSignup source="insights_hub" layout="split" /></div>
 
-            <div className="mt-10">
-              <PostList
-                posts={posts}
-                page={1}
-                total={posts.length}
-                surface="insights"
-                paginate={false}
-              />
-            </div>
-
-            <p className="mt-10">
-              <Link
-                href="/insights/blog"
-                className="rf-nav-link"
-                data-rf-event={RF_EVENTS.secondaryClicked}
-                data-rf-location="insights_hub"
-                data-rf-target="blog"
-              >
-                All posts &rarr;
-              </Link>
-            </p>
-          </div>
-        </section>
-      ) : null}
-
-      <section className="rf-section rf-section-open" aria-label="Newsletter">
-        <div className="rf-shell rf-blog-newsletter-wrap">
-          <div className="rf-blog-newsletter">
-            <NewsletterSignup source="insights_hub" layout="split" />
-          </div>
-        </div>
-      </section>
-
-      <ClosingCTA />
+      <CaseCall />
 
       <script
         type="application/ld+json"

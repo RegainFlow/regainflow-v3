@@ -5,7 +5,6 @@ import { postDate } from "@/lib/content/blog";
 import { resolveAuthor } from "@/lib/content/blog-authors";
 import { topicBySlug } from "@/lib/content/blog-topics";
 import { ogCard, ogFonts } from "@/lib/og";
-import { POSITIONING } from "@/lib/site";
 
 /**
  * A post's social card, at a stable URL.
@@ -36,7 +35,7 @@ export async function GET(
     ogCard({
       eyebrow: post ? (topicBySlug(post.topic)?.name ?? "Blog") : "Blog",
       title: post ? post.title : "Blog",
-      lead: post ? post.summary : `Notes from an ${POSITIONING}.`,
+      lead: post ? post.summary : "Notes from RegainFlow’s engineers.",
       meta,
     }),
     {

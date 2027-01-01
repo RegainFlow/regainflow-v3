@@ -1,145 +1,99 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarCheck, Download, RefreshCw } from "lucide-react";
-import Viewer from "@/components/industry/Viewer";
+
 import Wordmark from "@/components/brand/Wordmark";
-import { estimate } from "@/lib/estimate";
-import { workflows } from "@/lib/content/workflow-review";
-import { FREE_ASSESSMENT_HREF } from "@/lib/site";
 import { RF_EVENTS } from "@/lib/analytics/events";
+import { workflows } from "@/lib/content/workflow-review";
+import { estimate } from "@/lib/estimate";
+import { FREE_ASSESSMENT_HREF } from "@/lib/site";
 
-const money = new Intl.NumberFormat("en-US", {style:"currency", currency:"USD", maximumFractionDigits:0});
-const amount = new Intl.NumberFormat("en-US", {maximumFractionDigits:2});
-const limits = [1000000, 1440, 10000, 100];
-const names = ["Cases per month", "Minutes per case", "Hourly labor cost ($)", "Time reduction target (%)"];
-
-function Book() {
-  return <a className="flow-pill flow-primary" href={FREE_ASSESSMENT_HREF}
-    data-rf-event={RF_EVENTS.bookingClicked} data-rf-location="assessment">
-    <CalendarCheck size={18} aria-hidden />Book a free review
-  </a>;
-}
+const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const amount = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const LIMITS = [1000000, 1440, 10000, 100];
+const NAMES = ["Cases a month", "Minutes of searching per case", "Cost of an engineering hour, in dollars", "Share of the searching to remove, in percent"];
+/** One full-time year, for turning hours into people. */
+const WORK_YEAR = 2080;
 
 export default function TimeReview() {
   const [index, pick] = useState(0);
-  const [entries, save] = useState<Record<number,string[]>>({});
-  const work = workflows[index];
-  const values = entries[index] ?? work.inputs.map(String);
+  const [entries, save] = useState<Record<number, string[]>>({});
+  const work = workflows[index], values = entries[index] ?? work.inputs.map(String);
   const [cases, minutes, rate, goal] = values.map(Number);
-  const valid = values.map((value,i) => value!=="" && Number.isFinite(+value) && +value>=0 &&
-    +value<=limits[i] && (i!==0 || Number.isInteger(+value)));
-  const result = valid.every(Boolean) ? estimate(cases,minutes,rate,goal) : null;
+  const wrong = values.map((value, i) => value === "" || !(+value >= 0) || +value > LIMITS[i] || (i === 0 && !Number.isInteger(+value)));
+  const result = wrong.some(Boolean) ? null : estimate(cases, minutes, rate, goal);
   const sample = !entries[index];
-  function edit(i:number, value:string) {
-    const next = [...values];
-    next[i]=value;
-    save(previous => ({...previous,[index]:next}));
-  }
-  const hours = result ? amount.format(result.recovered) : "—";
-  const potential = result ? money.format(result.value) : "—";
-  const notes = [
-    ["Start here",work.test],["What we’d build",work.build],["How to check it",work.measure],
-  ];
 
-  return <>
-    <section className="rf-audit flow-wrap" aria-label="Build a workflow brief">
-      <header>
-        <div>
-          <p className="flow-kicker">Free engineering assessment</p>
-          <h1>Where does the<br/>work stall<span>?</span></h1>
+  const blank = (i: number) => (
+    <input type="number" inputMode="decimal" required min={0} max={LIMITS[i]} step={i === 0 ? 1 : "any"} aria-label={NAMES[i]} aria-invalid={wrong[i]}
+      aria-describedby={wrong[i] ? "blank-error" : undefined} value={values[i]} style={{ width: `${Math.max(2, values[i].length) * .62 + .75}em` }}
+      onChange={event => save({ ...entries, [index]: values.map((value, at) => at === i ? event.target.value : value) })} />
+  );
+  const bad = wrong.indexOf(true);
+
+  return (
+    <>
+      <section className="tally" aria-label="Estimate the cost of searching">
+        <div className="tally-form">
+          <h1>What does the searching cost you?</h1>
+          <label className="tally-sector">We make
+            <select value={index} onChange={event => pick(+event.target.value)}>
+              {workflows.map(({ sector }, i) => <option key={sector.slug} value={i}>{sector.name.toLowerCase()}</option>)}
+            </select>
+          </label>
+          <p className="tally-line">We get {blank(0)} {work.unit} a month. Each one takes {blank(1)} minutes of looking through records. An hour of that person’s time costs <span>${blank(2)}.</span> We’d like to remove <span>{blank(3)}%</span> of the looking.</p>
+          <p className="tally-note" id="blank-error" role={bad < 0 ? undefined : "alert"}>
+            {bad < 0 ? "Change any underlined number. What you type stays in this tab." : `${NAMES[bad]}: enter ${bad ? "a number" : "a whole number"} from 0 to ${amount.format(LIMITS[bad])}.`}
+          </p>
         </div>
-        <div>
-          <p className="flow-deck">Pick a workflow. Get a test plan you can run this week. Bring the results to a 30-minute call and our engineers will put their recommendation in writing.</p>
-          <div className="flow-actions"><Book/><a className="flow-link" href="#numbers">Build my brief</a></div>
+        <div className="tally-result" aria-live="polite" aria-atomic>
+          <p>{sample ? "With these example numbers, searching costs" : "At your numbers, searching costs"}</p>
+          <p className="tally-sum">{result ? money.format(result.annual) : "—"}</p>
+          <p>a year. That’s {result ? amount.format(result.hours) : "—"} hours, or {result ? (result.hours / WORK_YEAR).toFixed(1) : "—"} people doing nothing else.</p>
+          <div className="tally-stack" aria-hidden="true"><i style={{ height: `${result ? 100 - goal : 100}%` }} /></div>
+          <p>Removing {result ? goal : "—"}% would free {result ? amount.format(result.recovered) : "—"} hours, worth {result ? money.format(result.value) : "—"}. That’s time your team gets back, before what the project costs. Cash savings depend on staffing.</p>
         </div>
-      </header>
-      <div className="rf-sector-switch" role="group" aria-label="Choose your industry">
-        {workflows.map((w,i) => <button key={w.model} type="button" aria-pressed={i===index}
-          onClick={()=>pick(i)}>{w.sector}</button>)}
-      </div>
-      <div id="numbers" className="rf-bench">
-        <div className="rf-bench-scale">
-          <div className="rf-bench-top">
-            <span>0{index+1} / {work.label}</span>
-            <button type="button" onClick={() => save(previous=>{
-              const next = {...previous};
-              delete next[index];
-              return next;
-            })}><RefreshCw size={14} aria-hidden/> Reset</button>
+      </section>
+
+      <section className="wrap brief" aria-labelledby="brief-title">
+        <div className="brief-sheet">
+          <header><Wordmark /><p>{work.sector.name}</p></header>
+          <div className="brief-body">
+            <div>
+              <h2 id="brief-title">A test you can run this week</h2>
+              <p className="brief-question">{work.sector.question}</p>
+              <p>{work.test}</p>
+              <h3>Records to have at hand</h3>
+              <ul>{work.sector.records.map(record => <li key={record.name}>{record.name}</li>)}</ul>
+              <h3>What to write down</h3>
+              <p>{work.sector.measure}</p>
+            </div>
+            <div>
+              <dl>
+                <div><dt>Cases a month</dt><dd>{result ? amount.format(cases) : "—"}</dd></div>
+                <div><dt>Minutes of searching per case</dt><dd>{result ? minutes : "—"}</dd></div>
+                <div><dt>Hours a year</dt><dd>{result ? amount.format(result.hours) : "—"}</dd></div>
+                <div><dt>Labor a year</dt><dd>{result ? money.format(result.annual) : "—"}</dd></div>
+                <div><dt>Target reduction</dt><dd>{result ? `${goal}%` : "—"}</dd></div>
+                <div><dt>Labor freed a year</dt><dd>{result ? money.format(result.value) : "—"}</dd></div>
+              </dl>
+              <small>{sample ? "Example inputs. " : ""}Cases × minutes × 12 months. Hours shown as people use a {amount.format(WORK_YEAR)}-hour year. An estimate for planning; check it with the test before you budget.</small>
+              <table>
+                <thead><tr><th>Case</th><th>Minutes</th><th>Missed or wrong</th></tr></thead>
+                <tbody>{[1, 2, 3, 4, 5].map(n => <tr key={n}><td>{n}</td><td /><td /></tr>)}</tbody>
+              </table>
+            </div>
           </div>
-          <h2>{work.question}</h2>
-          <p className="rf-explanation">Use hands-on time only. Figures stay in this tab.</p>
-          {names.map((name,i) => {
-            const label = i===0 ? work.unit[0].toUpperCase()+work.unit.slice(1)+" per month" : name;
-            const max = Math.min(limits[i], Math.max([500,120,250,100][i], Number(values[i]) || 0));
-            return <div className="rf-adjust" key={name}>
-              <label htmlFor={"number-"+i}>{label}</label>
-              <input id={"number-"+i} type="number" required min={0} max={limits[i]}
-                step={i===0?1:"any"} inputMode={i===0?"numeric":"decimal"}
-                aria-invalid={!valid[i]} aria-describedby={!valid[i]?"limit-"+i:undefined}
-                value={values[i]} onChange={e=>edit(i,e.target.value)} />
-              <input type="range" min="0" max={max} value={valid[i]?+values[i]:0}
-                aria-label={label+" slider"} onChange={e=>edit(i,e.target.value)}
-                style={{backgroundSize:(valid[i]?100*Number(values[i])/max:0)+"% 3px"}}/>
-              {!valid[i] && <small role="alert" id={"limit-"+i}>Enter {i===0?"a whole number":"a value"} from 0 to {amount.format(limits[i])}.</small>}
-            </div>;
-          })}
+          <footer>
+            <p>Bring the result to a free call and we’ll tell you what we make of it.</p>
+            <div className="actions">
+              <a className="button" href={FREE_ASSESSMENT_HREF} data-rf-event={RF_EVENTS.bookingClicked} data-rf-location="assessment">Book a call</a>
+              <button type="button" className="link" disabled={!result} onClick={() => window.print()}>Print or save as PDF</button>
+            </div>
+            <p className="brief-url">regainflow.com/assessment</p>
+          </footer>
         </div>
-        <div className="rf-bench-view">
-          <p className="rf-bench-status">{sample?"Illustrative example":"Adjusted estimate"} / Annual</p>
-          <Viewer kind={work.model} label={work.sector} priority />
-          <div className="rf-bench-reading" aria-live="polite" aria-atomic>
-            <div><strong>{potential}</strong><span>Value of time freed</span></div>
-            <div><strong>{hours}</strong><span>Hours freed</span></div>
-          </div>
-          <p className="rf-explanation">This estimate values the hours your team could free up. Cash savings depend on staffing and project costs.</p>
-        </div>
-      </div>
-    </section>
-    <section className="rf-field-report flow-wrap" aria-labelledby="brief-title">
-      <header><Wordmark/><span>Workflow brief &nbsp; / &nbsp; {work.sector}</span></header>
-      <div className="rf-field-grid">
-        <div>
-          <h2 id="brief-title">{work.label}</h2>
-          <p>{work.question}</p>
-          <p className="rf-field-meta">{sample?"Sample inputs":"Adjusted inputs"} · Annual estimate</p>
-          {result ? <>
-            <div className="rf-field-value">{potential}</div>
-            <p>{hours} hours of staff time at the proposed target.</p>
-            <div className="rf-bar" aria-hidden><i style={{width:goal+"%"}}/></div>
-            <dl>
-              <div><dt>Current workload</dt><dd>{amount.format(cases)} {work.unit}/mo × {amount.format(minutes)} min</dd></div>
-              <div><dt>Annual hours</dt><dd>{amount.format(result.hours)} h × {money.format(rate)}/h</dd></div>
-              <div><dt>Current labor cost</dt><dd>{money.format(result.annual)}</dd></div>
-              <div><dt>Target reduction</dt><dd>{amount.format(goal)}%</dd></div>
-              <div><dt>Remaining hours</dt><dd>{amount.format(result.hours-result.recovered)} h/yr</dd></div>
-            </dl>
-          </> : <p role="alert">Correct the highlighted inputs to finish your brief.</p>}
-          <small>Estimate based on 12 months. Validate the target with a sample before budgeting. This is a planning exercise, not a savings guarantee.</small>
-        </div>
-        <div>
-          {notes.map(([label,detail],i)=><section key={label}>
-            <h3><span>0{i+1}</span>{label}</h3><p>{detail}</p>
-          </section>)}
-          <section><h3>Records to compare</h3><p>{work.sources}.</p></section>
-        </div>
-      </div>
-      <div className="rf-sample-log">
-        <h3>Run a quick check</h3>
-        <p>Time the same task before and after a change. Note any extra corrections. Use anonymous labels.</p>
-        <table>
-          <thead><tr><th>Sample</th><th>Before (min)</th><th>After (min)</th><th>Corrections or exceptions</th></tr></thead>
-          <tbody>{[1,2,3].map(n=><tr key={n}><td>0{n}</td><td/><td/><td/></tr>)}</tbody>
-        </table>
-      </div>
-      <div className="rf-field-end">
-        <div><h3>Want us to check the numbers?</h3><p>Bring one example to a free review. Keep confidential records in your systems.</p></div>
-        <button type="button" className="flow-pill" disabled={!result} onClick={()=>window.print()}>
-          <Download size={17} aria-hidden/>Print or save PDF
-        </button>
-        <a className="rf-print-url" href="https://www.regainflow.com/assessment">regainflow.com/assessment</a>
-      </div>
-    </section>
-  </>;
+      </section>
+    </>
+  );
 }

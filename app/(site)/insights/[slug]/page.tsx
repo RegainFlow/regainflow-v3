@@ -7,7 +7,7 @@ import { notFound } from "next/navigation";
 
 import Artifact from "@/components/case-study/Artifact";
 import TrackMap from "@/components/case-study/TrackMap";
-import ClosingCTA from "@/components/ClosingCTA";
+import CaseCall from "@/components/CaseCall";
 import Crumbs from "@/components/Crumbs";
 import ExploreWithAI from "@/components/ExploreWithAI";
 import RelatedReading, { type RelatedItem } from "@/components/RelatedReading";
@@ -17,6 +17,7 @@ import { getCaseStudies, getCaseStudy } from "@/lib/case-studies.server";
 import {
   DEFAULT_NEXT_LABEL,
   DEFAULT_SECTION_HEADINGS,
+  isManufacturing,
 } from "@/lib/content/case-studies";
 import {
   breadcrumbJsonLd,
@@ -120,8 +121,9 @@ export default async function CaseStudyPage({
     ...citing.map((post) => ({ kind: "post" as const, post })),
     ...studies
       .filter((other) => other.slug !== study.slug)
+      .filter((other) => isManufacturing(other) || !isManufacturing(study))
       .map((other) => ({ kind: "study" as const, study: other })),
-    ...reports.slice(0, 1).map((report) => ({ kind: "report" as const, report })),
+    ...reports.map((report) => ({ kind: "report" as const, report })),
   ].slice(0, RELATED_COUNT);
 
   const before = [
@@ -155,7 +157,7 @@ export default async function CaseStudyPage({
   };
 
   return (
-    <div className="rf-soft">
+    <div>
       <article className="rf-article">
         <header className="rf-section rf-section-open">
           <div className="rf-shell rf-post-head">
@@ -358,12 +360,11 @@ export default async function CaseStudyPage({
         </section>
       </article>
 
-      {/* Posts that cite this study first, then the other studies, then a
-          report: with three studies, a shelf of studies alone was the other
-          two every time, which `/insights` already shows. */}
+      {/* Posts that cite this study first, then other studies, then
+          reports. A manufacturing study only leads to manufacturing studies. */}
       <RelatedReading items={related} />
 
-      <ClosingCTA override={study.cta} />
+      <CaseCall override={study.cta} />
 
       <script
         type="application/ld+json"

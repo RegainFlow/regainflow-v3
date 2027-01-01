@@ -26,9 +26,8 @@ export default function ContactThanksPage() {
       <TrackOnMount event={RF_EVENTS.contactSubmitted} />
 
       <PageHeader
-        eyebrow="Message sent"
-        title="We have it. You will hear back."
-        lead="One of the two founders reads every message that comes in — there is no queue and no one it gets passed to. Expect a reply within one business day."
+        title="We got your message"
+        lead="One of the two founders will read it and write back, usually within one business day."
       />
 
       <section className="rf-section">
@@ -38,12 +37,12 @@ export default function ContactThanksPage() {
           <ul className="mt-6 flex flex-col gap-3">
             <li>
               <Link href="/insights" className="rf-nav-link">
-                Selected work &rarr;
+                Case studies and field guides
               </Link>
             </li>
             <li>
-              <Link href="/services#assessment" className="rf-nav-link">
-                What the free assessment covers &rarr;
+              <Link href="/assessment" className="rf-nav-link">
+                What the free assessment covers
               </Link>
             </li>
             <li>
@@ -54,7 +53,7 @@ export default function ContactThanksPage() {
                 rel="noopener noreferrer"
                 data-rf-event={RF_EVENTS.capabilityStatementOpened}
               >
-                Capability statement (PDF) &#8599;
+                Capability statement (PDF)
               </a>
             </li>
           </ul>

@@ -13,13 +13,13 @@ import { SITE_NAME, TAGLINE } from "@/lib/site";
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${SITE_NAME}: AI for Critical Operations`,
+    name: `${SITE_NAME}: historical intelligence for manufacturers`,
     short_name: SITE_NAME,
     description: TAGLINE,
     start_url: "/",
     display: "standalone",
-    background_color: "#050912",
-    theme_color: "#050912",
+    background_color: "#f2f5fa",
+    theme_color: "#f2f5fa",
     // `any` only. A `maskable` duplicate would be a promise the art does
     // not keep — maskable means ≥10% safe padding on every side so Android can
     // crop to any shape, and this mark fills most of its canvas. The iOS

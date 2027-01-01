@@ -23,7 +23,7 @@ export const FAQ: FaqItem[] = [
   {
     question: "What does RegainFlow do?",
     answer:
-      "RegainFlow engineers software that helps staff find evidence in records, check exceptions and route work for review. We connect it to the systems the team already uses and train them to run it.",
+      "RegainFlow recovers a manufacturer’s old inspection, repair, test and service records and connects them by part, serial number, lot and revision. An engineer can then see what happened before, what was decided, and whether that decision applies to the equipment in front of them.",
   },
   {
     question: "Who does RegainFlow work with?",
@@ -32,7 +32,7 @@ export const FAQ: FaqItem[] = [
   {
     question: "How does an engagement start?",
     answer:
-      "Start with a 30-minute conversation about one case. We then review the workflow, give you a written recommendation and include a focused follow-up if it would change the decision.",
+      "With a free 30-minute conversation about one case your team has closed. We follow how the answer was found, then give you a written recommendation.",
   },
   {
     question: "What does it cost to start?",
@@ -42,16 +42,26 @@ export const FAQ: FaqItem[] = [
   {
     question: "How is RegainFlow different from a typical AI consultancy?",
     answer:
-      "The engineers who trace the delay with your team also build the fix and measure the result. If the issue is an unclear approval rule, we’ll say so before recommending software.",
+      "The two engineers who sit with your team also build the system and run the test. Your people pick closed cases with known answers, run the current method and ours side by side, and score both. If a clearer approval rule would fix the problem, we say so before recommending software.",
+  },
+  {
+    question: "We are moving to a new ERP, MES or QMS. Do we still need this?",
+    answer:
+      "Often, yes. A rollout moves the open work first, and older cases and the links between them tend to stay behind. We work alongside the provider on that history. If your new system already covers it, we’ll tell you.",
+  },
+  {
+    question: "Who decides whether an earlier decision applies?",
+    answer:
+      "The client’s engineers. RegainFlow shows the source page, its effective date and any conflict, and lists what it could not verify. Disposition and approval stay with the people who hold that authority.",
   },
   {
     question: "Can our team take over the system afterwards?",
     answer:
-      "Yes, and it is designed for that from the start. Documentation, runbooks, and portability are built in, so a handoff is a decision rather than a rescue. You can continue together, scale down, or transfer cleanly — dependency is treated as a failure mode, not a business model.",
+      "Yes. A named owner on your team runs a case alone before we leave. You get the code, the test cases and the operating instructions, and support is optional.",
   },
   {
     question: "Where is RegainFlow based?",
     answer:
-      "Orlando, Florida, serving organizations across the United States. Work is done inside your repositories, your review process, and your delivery rhythm rather than at arm's length.",
+      "Orlando, Florida, serving manufacturers across the United States. The system runs inside infrastructure the client controls.",
   },
 ];

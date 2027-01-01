@@ -70,7 +70,6 @@ export default function PrivacyPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Privacy"
         title="What we collect, and why."
         lead={`${SITE_NAME} collects only what you type into a form on this site, plus anonymous analytics. Here is each piece and what it is used for.`}
       />

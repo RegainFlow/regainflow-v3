@@ -24,11 +24,11 @@ const ibmPlexMono = localFont({
   variable: "--font-ibm-plex-mono",
 });
 
-const TITLE = "RegainFlow | Software and AI for Operations";
+const TITLE = "RegainFlow | Historical intelligence for manufacturers";
 // Under 160 characters: it is the home page's search snippet and the fallback
 // for any page that sets none, and Google truncates past that.
 const DESCRIPTION =
-  "We help manufacturers, healthcare teams and franchise operators connect records, automate routine checks and measure the time they get back.";
+  "We connect decades of inspection, repair and service records so manufacturers can see what happened before and whether it applies to the part in hand.";
 
 /**
  * `viewportFit` is deliberately left at its default rather than set to
@@ -42,8 +42,8 @@ const DESCRIPTION =
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#050912",
-  colorScheme: "dark",
+  themeColor: "#f2f5fa",
+  colorScheme: "light",
 };
 
 export const metadata: Metadata = {

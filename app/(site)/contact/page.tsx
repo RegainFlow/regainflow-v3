@@ -5,7 +5,6 @@ import PageHeader from "@/components/PageHeader";
 import { RF_EVENTS } from "@/lib/analytics/events";
 import { breadcrumbJsonLd, pageMetadata, serializeJsonLd } from "@/lib/seo";
 import {
-  FREE_ASSESSMENT_CTA,
   FREE_ASSESSMENT_HREF,
   CONTACT_EMAIL,
   CONTACT_HREF,
@@ -13,85 +12,32 @@ import {
 } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Talk to an engineer",
+  title: "Tell us about a case",
   description:
-    "Tell RegainFlow where a repair, claim or quote got stuck. We usually reply within one business day. You can also book a free 30-minute assessment.",
+    "Tell RegainFlow about a case that sent someone back into the old records. We usually reply within one business day, or book a free 30-minute call.",
   path: "/contact",
 });
 
 /**
- * The canonical contact route.
- *
- * It replaced a `mailto:` that opened a client many visitors in this audience do
- * not have configured and left no record anywhere we could query. The booking
- * link is still here, and still the primary conversion — the form is for the
- * visitor who is not ready to put something in a calendar.
- *
- * Statically rendered. The Server Action behind the form is a POST to this same
- * route; nothing here reads `cookies()` or `searchParams`, so the page itself
- * stays prerendered and cacheable.
+ * The form is for a visitor who isn't ready to book. Statically rendered: the
+ * Server Action behind it posts to this same route.
  */
 export default function ContactPage() {
   return (
     <>
-      <PageHeader
-        eyebrow="Contact"
-        title="What held up the last case?"
-        lead="Tell us where work stopped, who stepped in and how often it happens. Leave out patient information, customer records and confidential files."
-      />
-
-      <section className="rf-section">
-        <div className="rf-shell rf-grid gap-y-14 py-14 md:py-18">
-          <div className="col-span-full lg:col-span-6">
-            <ContactForm source="/contact" />
-          </div>
-
-          <div className="col-span-full lg:col-span-4 lg:col-start-9">
-            <p className="rf-eyebrow">Or skip the form</p>
-            <h2 className="rf-h3 mt-5 max-w-[24ch]">
-              Book 30 minutes with us.
-            </h2>
-            <p className="rf-body mt-4 max-w-[38ch]">
-              Walk through one example with a founder. No slides or documents needed.
-            </p>
-
-            <div className="mt-7">
-              <a
-                href={FREE_ASSESSMENT_HREF}
-                className="flow-pill flow-primary"
-                data-rf-event={RF_EVENTS.bookingClicked}
-                data-rf-location="contact_page"
-              >
-                {FREE_ASSESSMENT_CTA}
-              </a>
-            </div>
-
-            {/* The address, still as a fact and still clickable. The form is the
-                route we ask for; this is the one a visitor who only trusts
-                their own mail client will use anyway. */}
-            <dl className="mt-12">
-              <dt className="rf-utility border-t border-rf-hairline pt-4">
-                Email
-              </dt>
-              <dd className="rf-body mt-2 break-words">
-                <a
-                  href={CONTACT_HREF}
-                  className="rf-text-link"
-                  data-rf-event={RF_EVENTS.contactClicked}
-                  data-rf-location="contact_page"
-                >
-                  {CONTACT_EMAIL}
-                </a>
-              </dd>
-
-              <dt className="rf-utility mt-8 border-t border-rf-hairline pt-4">
-                Location
-              </dt>
-              <dd className="rf-body mt-2">{LOCATION}</dd>
-            </dl>
-          </div>
+      <PageHeader title="Tell us about one case" lead="What did someone have to find, where did they look, and who was waiting? Leave out customer names, controlled data and files." />
+      <div className="contact-bench">
+        <div className="contact-sheet"><ContactForm source="/contact" /></div>
+        <div className="contact-other">
+          <h2>Or talk to a founder</h2>
+          <p>Thirty minutes, free. Describe the case and we’ll tell you whether we think it’s worth fixing. You don’t need slides.</p>
+          <p><a className="button" href={FREE_ASSESSMENT_HREF} data-rf-event={RF_EVENTS.bookingClicked} data-rf-location="contact_page">Book a call</a></p>
+          <dl>
+            <div><dt>Email</dt><dd><a className="link" href={CONTACT_HREF} data-rf-event={RF_EVENTS.contactClicked} data-rf-location="contact_page">{CONTACT_EMAIL}</a></dd></div>
+            <div><dt>Location</dt><dd>{LOCATION}</dd></div>
+          </dl>
         </div>
-      </section>
+      </div>
 
       <script
         type="application/ld+json"

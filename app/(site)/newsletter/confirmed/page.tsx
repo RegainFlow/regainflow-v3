@@ -28,7 +28,6 @@ export default async function NewsletterConfirmedPage({
     return (
       <>
         <PageHeader
-          eyebrow="Newsletter"
           title={
             state === "error"
               ? "That did not go through on our end."
@@ -54,7 +53,6 @@ export default async function NewsletterConfirmedPage({
       <TrackOnMount event={RF_EVENTS.newsletterConfirmed} />
 
       <PageHeader
-        eyebrow="Newsletter"
         title="You are subscribed."
         lead="New posts and reports will arrive as they are published. Every issue has a one-click unsubscribe."
       />

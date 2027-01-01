@@ -11,7 +11,7 @@ import { GOV_DESCRIPTION, GOV_SITE_URL, SITE_NAME, SITE_URL } from "@/lib/site";
  * Everything under here is served at gov.regainflow.com (see `proxy.ts`), so
  * relative canonicals resolve against the subdomain rather than `SITE_URL`.
  */
-const geist = localFont({src:"../(site)/geist.woff2", variable:"--public-geist", weight:"100 900",display:"swap"});
+const geist = localFont({src:"./geist.woff2", variable:"--public-geist", weight:"100 900",display:"swap"});
 
 const GOV_TITLE = `${SITE_NAME} for Government | Capability Statement & Past Performance`;
 

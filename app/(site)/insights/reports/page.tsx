@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
-import ClosingCTA from "@/components/ClosingCTA";
+import CaseCall from "@/components/CaseCall";
+import PageHeader from "@/components/PageHeader";
 import DitherReveal from "@/components/DitherReveal";
 import NewsletterSignup from "@/components/NewsletterSignup";
 import PublicationFallback from "@/components/PublicationFallback";
@@ -48,11 +48,8 @@ export default async function ReportsPage() {
   const [latest, ...rest] = reports;
 
   return (
-    <div className="rf-soft">
-      <header className="flow-wrap rf-spread">
-        <div><Link className="flow-kicker" href="/insights">Insights</Link><h1>Reports<span>.</span></h1></div>
-        <p className="flow-deck">Where does an AI investment pay off? Read our research, check the numbers and listen to the audio editions.</p>
-      </header>
+    <div>
+      <PageHeader title="Reports" lead="Where does an investment in AI pay off, and where does it stall? Our research in full, free to read, with an audio version of each." />
 
       {latest ? (
         <>
@@ -94,10 +91,10 @@ export default async function ReportsPage() {
           </section>
         </>
       ) : (
-        <div className="flow-wrap"><PublicationFallback kind="reports" unavailable={data===null}/></div>
+        <div className="wrap"><PublicationFallback kind="reports" unavailable={data===null}/></div>
       )}
 
-      <ClosingCTA />
+      <CaseCall />
 
       <script
         type="application/ld+json"

@@ -56,13 +56,11 @@ export default async function BlogArchivePage({
   return (
     <>
       <PageHeader
-        open
-        eyebrow="Insights"
         title={`Blog, page ${page}`}
         lead="Every post, newest first."
       />
 
-      <section className="rf-section rf-section-open rf-soft">
+      <section className="rf-section rf-section-open">
         <div className="rf-shell rf-blog-archive">
           <TopicChips />
           <div className="mt-8">

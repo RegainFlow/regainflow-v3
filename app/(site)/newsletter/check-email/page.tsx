@@ -18,7 +18,6 @@ export default function NewsletterCheckEmailPage() {
       <TrackOnMount event={RF_EVENTS.newsletterSubmitted} />
 
       <PageHeader
-        eyebrow="Newsletter"
         title="Check your email to confirm."
         lead={`We sent a link to the address you gave. Nothing is sent until you confirm, and the link works for ${CONFIRM_WINDOW_DAYS} days. If it is not there in a few minutes, check spam or quarantine.`}
       />

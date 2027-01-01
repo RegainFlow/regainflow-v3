@@ -4,16 +4,13 @@ import type { ReactNode } from "react";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 
-import "./marketing.css";
-import "./operations.css";
-import "./editorial.css";
+import "./site.css";
+import "./pages.css";
+import "./library.css";
 
-const geist = localFont({
-  src: "./geist.woff2",
-  variable: "--flow-geist",
-  weight: "100 900",
-  display: "swap",
-});
+/** The lettering milled into data plates and drawn on old blueprints. */
+const lettering = localFont({ src: "./lettering.woff2", variable: "--lettering", display: "swap" });
+const face = localFont({ src: "./national-park.woff2", variable: "--face", weight: "200 800", display: "swap" });
 
 /**
  * The marketing site's chrome. A route group rather than the root layout so
@@ -22,7 +19,7 @@ const geist = localFont({
  */
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
-    <div className={`marketing ${geist.variable}`}>
+    <div className={`marketing ${face.variable} ${lettering.variable}`}>
       <SiteHeader />
 
       {/* One `main` per layout, so the skip link resolves on every route.

@@ -26,7 +26,6 @@ export default async function NewsletterConfirmPage({
   return (
     <>
       <PageHeader
-        eyebrow="Newsletter"
         title="One click to confirm."
         lead="Confirm and you will get new posts and reports by email as they are published. Every issue has a one-click unsubscribe."
       />

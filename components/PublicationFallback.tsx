@@ -25,17 +25,17 @@ export default function PublicationFallback({ kind, unavailable }:{
   kind:keyof typeof archive; unavailable:boolean;
 }) {
   const title=kind==="studies"?"case studies":"reports";
-  if (!unavailable) return <p className="flow-copy">No {title} are published here yet.</p>;
-  if (process.env.VERCEL_ENV==="production") return <p className="flow-copy" role="status">
+  if (!unavailable) return <p className="library-note">No {title} are published here yet.</p>;
+  if (process.env.VERCEL_ENV==="production") return <p className="library-note" role="status">
     We couldn’t load the {title}. Please try again shortly.
   </p>;
   return <>
-    <p className="flow-copy" role="status">The live index is unavailable here. These links open published {title} on regainflow.com.</p>
+    <p className="library-note" role="status">The live index is unavailable here. These links open published {title} on regainflow.com.</p>
     <ul className="rf-publications">{archive[kind].map(([slug,tag,name])=>{
       const photo=studyArt(slug);
       return <li key={slug}><a className="rf-study" href={SITE_URL+"/insights/"+slug}>
         {photo && <Image src={photo.image} width={1024} height={506} alt={photo.imageAlt} unoptimized/>}
-        <span className="flow-kicker">{tag}</span><h3>{name}</h3>
+        <span className="cell">{tag}</span><h3>{name}</h3>
         <span className="flow-link">Open publication</span>
       </a></li>;
     })}</ul>

@@ -3,7 +3,6 @@ import { ImageResponse } from "next/og";
 import { reportDate } from "@/lib/content/reports";
 import { getReport } from "@/lib/reports.server";
 import { ogCard, ogFonts } from "@/lib/og";
-import { POSITIONING } from "@/lib/site";
 
 export const alt = "RegainFlow report";
 export const size = { width: 1200, height: 630 };
@@ -39,7 +38,7 @@ export default async function Image({ params }: { params: Promise<Params> }) {
       title: report ? report.title : "Reports",
       lead: report
         ? report.summary
-        : `Written research from an ${POSITIONING}.`,
+        : "Research from RegainFlow, free to read.",
       meta: report ? reportDate(report.published) : undefined,
     }),
     { ...size, fonts: await ogFonts() },

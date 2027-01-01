@@ -6,9 +6,9 @@ import { CONTACT_PATH } from "@/lib/site";
 
 /** Where a reader who hit a dead link most likely meant to go. */
 const WAYS_BACK = [
-  { label: "Services", href: "/services", hint: "What we do, in four stages" },
-  { label: "Industries", href: "/industries", hint: "Who we do it for" },
-  { label: "Field guides", href: "/work", hint: "Hands-on exercises" },
+  { label: "How we work", href: "/services", hint: "A project in four operations" },
+  { label: "Industries", href: "/industries", hint: "The manufacturers we work with" },
+  { label: "Field guides", href: "/work", hint: "Checks to run on your own records" },
   { label: "Reports", href: "/insights/reports", hint: "Research, with an audio version" },
   { label: "Blog", href: "/insights/blog", hint: "Shorter posts by the founders" },
   { label: "Company", href: "/company", hint: "Who we are" },

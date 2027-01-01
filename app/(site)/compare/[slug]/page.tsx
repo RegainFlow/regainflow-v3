@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+
+import CaseCall from "@/components/CaseCall";
+import PageHeader from "@/components/PageHeader";
 import { comparisons } from "@/lib/content/comparisons";
 import { breadcrumbJsonLd, pageMetadata, serializeJsonLd } from "@/lib/seo";
 
@@ -17,31 +20,24 @@ export async function generateMetadata(props:Props){
 
 export default async function Comparison(props:Props) {
   const c=await guide(props);
-  return <div className="flow-wrap">
-    <header className="rf-spread">
-      <div><Link className="flow-kicker" href="/compare">Compare partners</Link>
-        <h1>RegainFlow vs. {c.name}<span>.</span></h1></div>
-      <p className="flow-deck">{c.intro}</p>
-    </header>
-    <section className="rf-split rf-brief">
-      <div><h2>When to consider {c.name}</h2><p className="flow-copy">{c.offering}</p><p className="flow-copy">{c.scope}</p></div>
-      <div><h2>When to consider RegainFlow</h2><p className="flow-copy">{c.ourScope}</p>
-        <Link href="/insights#lab" className="flow-link">Try the inspection exercise</Link></div>
+  return <>
+    <PageHeader title={`RegainFlow or ${c.name}?`} lead={c.intro} />
+    <section className="wrap sector-work compare-sides">
+      <div><h2 className="site-h2">When to call {c.name}</h2><p>{c.offering}</p><p>{c.scope}</p></div>
+      <div><h2 className="site-h2">When to call us</h2><p>{c.ourScope}</p><p><Link href="/insights#lab" className="link">Try the inspection exercise</Link></p></div>
     </section>
-    <section className="rf-split rf-brief">
-      <div><h2>Run the same test.</h2><p className="flow-copy">{c.test}</p></div>
-      <ol>{c.questions.map(q=><li key={q}>{q}</li>)}</ol>
+    <section className="wrap parts">
+      <h2 className="site-h2">Give both teams the same test</h2>
+      <dl className="parts-list">
+        <div><dt>The test</dt><dd>{c.test}</dd></div>
+        <div><dt>What to ask afterward</dt><dd><ul>{c.questions.map(q => <li key={q}>{q}</li>)}</ul></dd></div>
+      </dl>
+      <p className="parts-foot sources">This is RegainFlow’s view of fit, from public material reviewed December 18, 2026. We have no affiliation with {c.name}. Sources: {c.sources.map(([label, url], i) => <span key={url}>{i > 0 && ", "}<a href={url} className="rf-text-link">{label}</a></span>)}.</p>
+      <p><Link className="link" href="/compare">All comparisons</Link></p>
     </section>
-    <footer className="rf-brief rf-sources">
-      <p>RegainFlow’s assessment of fit, based on public materials reviewed December 18, 2026. These are suggested evaluation exercises. We have no affiliation with {c.name}.</p>
-      {c.sources.map(([label,url])=><a key={url} href={url} className="flow-link">{c.name} · {label}</a>)}
-      <div className="flow-actions">
-        <Link className="flow-pill flow-primary" href="/assessment">Get a free assessment</Link>
-        <Link className="flow-link" href="/compare">All comparisons</Link>
-      </div>
-    </footer>
+    <CaseCall location="compare" />
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(
       breadcrumbJsonLd(`RegainFlow vs. ${c.name}`,`/compare/${c.slug}`,{name:"Compare",path:"/compare"})
     )}}/>
-  </div>;
+  </>;
 }

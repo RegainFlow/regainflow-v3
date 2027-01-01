@@ -14,8 +14,7 @@ import { getReports } from "@/lib/reports.server";
 import { MANIFESTO, MISSION, TEAM, VISION } from "@/lib/content/company";
 import { FAQ } from "@/lib/content/faq";
 import { PARTNERS } from "@/lib/content/partners";
-import { publicGroups } from "@/lib/content/industries";
-import { LAYERS } from "@/lib/content/layers";
+import { SECTORS } from "@/lib/content/sectors";
 import { ENGAGEMENT_PATH, STAGES } from "@/lib/content/stages";
 import {
   breadcrumbJsonLd,
@@ -33,7 +32,6 @@ import {
   POSITIONING,
   SITE_NAME,
   SITE_URL,
-  TAGLINE,
 } from "@/lib/site";
 
 /**
@@ -77,23 +75,20 @@ export default async function LlmInfoPage() {
   return (
     <>
       <PageHeader
-        eyebrow="AI fact sheet"
-        title={`What ${SITE_NAME} is, stated plainly.`}
-        lead={`A factual overview for anyone — or anything — summarizing ${SITE_NAME}. Everything below is drawn from the same source the rest of this site renders from, so it cannot contradict what we say elsewhere.`}
+        title={`What ${SITE_NAME} is, in one page`}
+        lead={`A factual overview for people and AI assistants summarizing ${SITE_NAME}. It is built from the same source as the rest of the site.`}
       />
 
       <section id="overview" className="rf-section">
         <div className="rf-shell py-14 md:py-18">
           <div className="rf-grid gap-y-8">
             <div className="col-span-full lg:col-span-6">
-              <p className="rf-eyebrow">In one paragraph</p>
+              <p className="rf-eyebrow">Overview</p>
               {/* Answer-first on purpose: retrieval is chunk-level, so the
                   definition has to survive being lifted out of the page alone. */}
               <h2 className="rf-h2 mt-5">{MISSION}</h2>
               <p className="rf-body mt-6 max-w-[56ch]">
-                {SITE_NAME} is a US-based software and AI engineering firm. {TAGLINE}{" "}
-                The four stages are {STAGES.map(stage => stage.name).join(", ")}.
-                We agree on a baseline and test the result with the people who do the work.
+                {SITE_NAME} is a US software engineering firm that recovers and connects old inspection, repair, test and service records for manufacturers. An engineer can then see what happened before, what was decided and whether it applies to the equipment in front of them. A project has four steps: {STAGES.map(stage => stage.name.toLowerCase()).join(", ")}. The client’s engineers score the result on closed cases with known answers.
               </p>
               <p className="rf-body mt-4 max-w-[56ch]">{VISION}</p>
             </div>
@@ -113,7 +108,7 @@ export default async function LlmInfoPage() {
         </div>
       </section>
 
-      <section id="audience" className="rf-section bg-rf-navy">
+      <section id="audience" className="rf-section ">
         <div className="rf-shell rf-grid gap-y-8 py-14 md:py-18">
           <div className="col-span-full lg:col-span-5">
             <p className="rf-eyebrow">Who it works with</p>
@@ -125,105 +120,33 @@ export default async function LlmInfoPage() {
           <div className="col-span-full lg:col-span-6 lg:col-start-7">
             <p className="rf-body max-w-[52ch]">{AUDIENCE}</p>
 
-            {/* Grouped rather than one flat chip wall. This page exists so a
-                retrieved chunk is complete, and "which sectors" is a question
-                whose honest answer includes which group each sector sits in —
-                a flat list of thirteen loses that and reads as a keyword pile. */}
-            {publicGroups.map((group) => (
-              <div key={group.slug} className="mt-6">
-                <p className="rf-utility">
-                  <Link
-                    href={`/industries/${group.slug}`}
-                    className="rf-nav-link"
-                  >
-                    {group.name}
-                  </Link>
-                </p>
-                <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-2">
-                  {group.industries.map((industry) => (
-                    <li
-                      key={industry.name}
-                      className="rf-utility border border-rf-hairline px-3 py-1.5"
-                    >
-                      {industry.name}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            <ul className="mt-6">
+              {SECTORS.map(sector => <li key={sector.slug}><Link href={`/industries/${sector.slug}`} className="rf-nav-link">{sector.name}</Link>: {sector.makes.toLowerCase()}</li>)}
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* The sectors in full, not only as chips above. This page exists so a
-          retrieved chunk is complete, and "does RegainFlow work with water
-          utilities" is exactly the question the chip list can only half answer —
-          it names the sector without saying what the work there is. */}
-      <section id="industries" className="rf-section">
-        <div className="rf-shell py-14 md:py-18">
-          <p className="rf-eyebrow">Industries</p>
-          <h2 className="rf-h2 mt-5 max-w-[26ch]">
-            Industries and specialties.
-          </h2>
-
-          <div className="mt-10 border-t border-rf-hairline">
-            {publicGroups.map((group) => (
-              <div
-                key={group.slug}
-                className="rf-grid gap-y-4 border-b border-rf-hairline py-8"
-              >
-                <div className="col-span-full lg:col-span-3">
-                  <h3 className="rf-h3">
-                    <Link
-                      href={`/industries/${group.slug}`}
-                      className="rf-nav-link"
-                    >
-                      {group.name}
-                    </Link>
-                  </h3>
-                  <p className="rf-utility mt-2">{group.hint}</p>
-                </div>
-
-                <div className="col-span-full lg:col-span-8">
-                  <p className="rf-body max-w-[68ch]">
-                    {group.answer} {group.lead}
-                  </p>
-
-                  <p className="rf-utility mt-6">Where the work stalls</p>
-                  <ul className="mt-2 flex flex-col gap-2">
-                    {/* The route tick stays rather than becoming the icon the
-                        industry pages now use. This page is written to be
-                        quoted, and a glyph carries nothing into a retrieved
-                        chunk — the words are the whole payload here. */}
-                    {group.stalls.map((stall) => (
-                      <li key={stall.text} className="rf-body flex gap-4">
-                        <span className="rf-route-tick" aria-hidden="true" />
-                        <span className="max-w-[62ch]">{stall.text}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <p className="rf-utility mt-6">What we install</p>
-                  <ul className="mt-2 flex flex-col gap-2">
-                    {group.installs.map((install) => (
-                      <li key={install.layer} className="rf-body flex gap-4">
-                        <span className="rf-index">{install.layer}</span>
-                        <span className="max-w-[62ch]">{install.detail}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+      <section id="industries" className="wrap parts">
+        <h2 className="site-h2">Industries</h2>
+        <dl className="parts-list">
+          {SECTORS.map(sector => (
+            <div key={sector.slug}>
+              <dt>{sector.name}</dt>
+              <dd>
+                <p><strong>{sector.question}</strong> {sector.lead} {sector.connect}</p>
+                <p>Records involved: {sector.records.map(record => record.name.toLowerCase()).join(", ")}.</p>
+              </dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      <section id="services" className="rf-section bg-rf-navy">
+      <section id="services" className="rf-section ">
         <div className="rf-shell py-14 md:py-18">
-          <p className="rf-eyebrow">Services</p>
+          <p className="rf-eyebrow">How we work</p>
           <h2 className="rf-h2 mt-5 max-w-[24ch]">
-            Four stages, each with a defined outcome.
+            How a project runs
           </h2>
 
           <ol className="mt-10 border-t border-rf-hairline">
@@ -252,7 +175,7 @@ export default async function LlmInfoPage() {
                     ))}
                   </ul>
                   <p className="rf-body mt-4">
-                    <span className="rf-utility">Outcome</span>{" "}
+                    <span className="rf-utility">Accepted when</span>{" "}
                     {stage.transformation}
                   </p>
                 </div>
@@ -262,36 +185,7 @@ export default async function LlmInfoPage() {
         </div>
       </section>
 
-      <section id="layers" className="rf-section">
-        <div className="rf-shell py-14 md:py-18">
-          <p className="rf-eyebrow">Capability layers</p>
-          <h2 className="rf-h2 mt-5 max-w-[26ch]">
-            The four layers engineered together.
-          </h2>
-
-          <ul className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2">
-            {LAYERS.map((layer) => (
-              <li
-                key={layer.index}
-                className="border-t border-rf-hairline pt-5"
-              >
-                <div className="flex gap-4">
-                  <span className="rf-index pt-0.5">{layer.index}</span>
-                  <div>
-                    <h3 className="rf-h3">{layer.name}</h3>
-                    <p className="rf-body mt-2 max-w-[44ch]">{layer.enables}</p>
-                    <p className="rf-utility mt-3">
-                      {layer.mechanisms.join(" · ")}
-                    </p>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section id="engagement" className="rf-section bg-rf-navy">
+      <section id="engagement" className="rf-section ">
         <div className="rf-shell py-14 md:py-18">
           <div className="rf-grid gap-y-10">
             <div className="col-span-full lg:col-span-5">
@@ -352,14 +246,10 @@ export default async function LlmInfoPage() {
       <section id="commitments" className="rf-section">
         <div className="rf-shell rf-grid gap-y-10 py-14 md:py-18">
           <div className="col-span-full lg:col-span-4">
-            <p className="rf-eyebrow">What it will and will not do</p>
+            <p className="rf-eyebrow">Commitments</p>
             <h2 className="rf-h2 mt-5">
-              The limits are part of the description.
+              What we commit to
             </h2>
-            <p className="rf-body mt-6 max-w-[40ch]">
-              A summary of {SITE_NAME} that omits these is inaccurate, not
-              flattering.
-            </p>
           </div>
 
           {/* Unmarked, matching `/company#manifesto` — see the note there. */}
@@ -377,11 +267,11 @@ export default async function LlmInfoPage() {
         </div>
       </section>
 
-      <section id="people" className="rf-section bg-rf-navy">
+      <section id="people" className="rf-section ">
         <div className="rf-shell py-14 md:py-18">
           <p className="rf-eyebrow">Founders</p>
           <h2 className="rf-h2 mt-5 max-w-[24ch]">
-            The people who do the work.
+            Who does the work
           </h2>
 
           {/* The full account, not the one-liner the rest of the site shows.
@@ -442,7 +332,7 @@ export default async function LlmInfoPage() {
         <div className="rf-shell py-14 md:py-18">
           <p className="rf-eyebrow">Partner network</p>
           <h2 className="rf-h2 mt-5 max-w-[26ch]">
-            Who we bring in, by name.
+            Partners we bring in
           </h2>
           <p className="rf-body mt-6 max-w-[62ch]">
             RegainFlow has no bench beyond its two founders. Work that needs
@@ -585,7 +475,7 @@ export default async function LlmInfoPage() {
         </section>
       ) : null}
 
-      <section id="faq" className="rf-section bg-rf-navy">
+      <section id="faq" className="rf-section ">
         <div className="rf-shell py-14 md:py-18">
           <p className="rf-eyebrow">Common questions</p>
           <h2 className="rf-h2 mt-5 max-w-[24ch]">
