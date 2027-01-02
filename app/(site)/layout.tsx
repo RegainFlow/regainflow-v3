@@ -8,10 +8,10 @@ import "./site.css";
 import "./pages.css";
 import "./library.css";
 
-/** Pixel type for labels. */
-const pixel = localFont({ src: "./departure-mono.woff2", variable: "--pixel", display: "swap" });
-const martian = localFont({ src: "./martian-mono.woff2", variable: "--martian", weight: "100 800", display: "swap", declarations: [{ prop: "font-stretch", value: "75% 112.5%" }] });
-const face = localFont({ src: "./saira.woff2", variable: "--face", weight: "100 900", display: "swap" });
+/** Mona Sans, with its width axis: wide for headings, normal for reading. */
+const face = localFont({ src: "./mona-sans.woff2", variable: "--face", weight: "200 900", display: "swap", declarations: [{ prop: "font-stretch", value: "75% 125%" }] });
+/** B612 Mono, drawn for aircraft cockpit displays. Labels and serial numbers only. */
+const mono = localFont({ src: "./b612-mono.woff2", variable: "--mono", weight: "400", display: "swap" });
 
 /**
  * The marketing site's chrome. A route group rather than the root layout so
@@ -20,7 +20,7 @@ const face = localFont({ src: "./saira.woff2", variable: "--face", weight: "100 
  */
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
-    <div className={`marketing ${face.variable} ${martian.variable} ${pixel.variable}`}>
+    <div className={`marketing ${face.variable} ${mono.variable}`}>
       <SiteHeader />
 
       {/* One `main` per layout, so the skip link resolves on every route.

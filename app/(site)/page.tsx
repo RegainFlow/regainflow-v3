@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import CaseCall from "@/components/CaseCall";
-import GuidedScroll from "@/components/home/GuidedScroll";
+import GuidedScroll, { type Chapter } from "@/components/home/GuidedScroll";
 import DataPlate from "@/components/home/DataPlate";
 import Rollouts from "@/components/home/Rollouts";
 import SectorIndex from "@/components/home/SectorIndex";
@@ -16,9 +16,11 @@ import { CONTACT_PATH } from "@/lib/site";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 /** The sections named in the bar along the bottom of the page. */
-const CHAPTERS = [
-  { id: "engine", name: "Engine" }, { id: "parts", name: "Parts" }, { id: "complaint", name: "Complaint" }, { id: "findings", name: "Findings" },
-  { id: "check", name: "Check a repair" }, { id: "industries", name: "Industries" }, { id: "rollouts", name: "New systems" }, { id: "team", name: "Team" }, { id: "case", name: "Your case" },
+const CHAPTERS: Chapter[] = [
+  { id: "engine", name: "Engine", icon: "engine" }, { id: "parts", name: "Parts", icon: "parts" },
+  { id: "complaint", name: "Complaint", icon: "complaint" }, { id: "findings", name: "Findings", icon: "findings" },
+  { id: "check", name: "Check a repair", icon: "clipboardList" }, { id: "industries", name: "Industries", icon: "industries" },
+  { id: "rollouts", name: "New systems", icon: "newSystems" }, { id: "team", name: "Team", icon: "team" }, { id: "case", name: "Your case", icon: "yourCase" },
 ];
 
 const unverified = tally("missing", "conflict");
@@ -34,7 +36,6 @@ export default function Home() {
               <p>You’ve spent decades building your expertise. We make it accessible to every engineer who needs it.</p>
               <Link className="button" href={CONTACT_PATH} data-rf-event={RF_EVENTS.contactClicked} data-rf-location="hero">Bring us a case</Link>
             </div>
-            <p className="hero-hint" aria-hidden="true"><span>Point at a part to send for its records. Click to hold it. Drag to turn.</span><span className="tap">Tap a part to send for its records. Swipe sideways to turn.</span> Fictional records.</p>
           </div>
         </section>
         <section className="passage passage-apart" data-scene="apart">

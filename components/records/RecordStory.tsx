@@ -60,7 +60,7 @@ export default function RecordStory({ children }: { children: ReactNode }) {
         return {
           kind: "turbofan", form: Math.min(age, 1 - clamp((at - 1.15) / .5)), explode: (1 - part(age, 0, 1)) * .9 + apart + part(at, 1.05, 1.7) * .5,
           feed: part(age, .4, 1), gather, verdict: part(at, 2.12, 2.88),
-          quiet: (wide ? 1 : 2) * (1 - apart),
+          quiet: (wide ? 1 : 2) * (1 - apart), flood: (calm ? 1 : part(age, .5, 1)) * (1 - part(at, .1, .55)),
           // The lots are laid out for a camera at rest, so it settles there as they gather.
           shift: [mix(mix(hero.shift[0], open.shift[0], apart), 0, lay), mix(mix(hero.shift[1], open.shift[1], apart), 0, lay)],
           zoom: mix(mix(hero.zoom, open.zoom, apart), 1, lay), yaw: mix(hero.yaw, open.yaw, apart), pitch: mix(hero.pitch, open.pitch, apart),

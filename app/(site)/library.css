@@ -2,13 +2,13 @@
  * Insights, reports, posts and studies. These share class names with the
  * government site through app/globals.css; here they take the console theme.
  */
-.marketing :is(.rf-eyebrow, .rf-utility, .rf-mech, .rf-tag, .rf-index, .rf-label) { font-family: var(--font-mono); font-size: .84rem; line-height: 1.35; letter-spacing: .005em; text-transform: none; font-weight: 400; }
+.marketing :is(.rf-eyebrow, .rf-utility, .rf-mech, .rf-tag, .rf-index, .rf-label) { font-family: var(--font-mono); font-size: .78rem; line-height: 1.35; letter-spacing: .005em; text-transform: none; font-weight: 400; }
 .marketing .rf-eyebrow::before, .marketing .rf-route-tick { display: none; }
 .marketing .rf-shell { max-width: 1760px; padding-inline: var(--gutter); }
 .marketing .rf-section { border: 0; }
-.marketing .rf-h1 { font-family: var(--font-head); font-stretch: 75%; font-size: clamp(2.1rem, 4.5vw, 5.3rem); line-height: 1.03; letter-spacing: -.06em; font-weight: 400; text-wrap: balance; }
-.marketing .rf-h2 { font-family: var(--font-head); font-stretch: 75%; font-size: clamp(1.6rem, 2.8vw, 3.2rem); line-height: 1.06; letter-spacing: -.06em; font-weight: 400; }
-.marketing .rf-h3 { font-family: var(--font-head); font-stretch: 75%; font-size: clamp(1.15rem, 1.5vw, 1.65rem); line-height: 1.16; letter-spacing: -.05em; font-weight: 400; }
+.marketing .rf-h1 { font-family: var(--font-head); font-stretch: 112%; font-size: clamp(2.1rem, 4.5vw, 5.3rem); line-height: 1.03; letter-spacing: -.04em; font-weight: 480; text-wrap: balance; }
+.marketing .rf-h2 { font-family: var(--font-head); font-stretch: 112%; font-size: clamp(1.6rem, 2.8vw, 3.2rem); line-height: 1.06; letter-spacing: -.04em; font-weight: 480; }
+.marketing .rf-h3 { font-family: var(--font-head); font-stretch: 112%; font-size: clamp(1.15rem, 1.5vw, 1.65rem); line-height: 1.16; letter-spacing: -.035em; font-weight: 480; }
 .marketing :is(.rf-body, .rf-lead) { color: var(--ink); font-size: 1.12rem; line-height: 1.5; }
 .marketing .rf-nav-link { color: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .22em; font-family: inherit; font-weight: 560; font-size: inherit; letter-spacing: 0; text-transform: none; }
 .marketing .rf-nav-link:hover { color: var(--flow-deep); text-decoration-thickness: 3px; }
@@ -29,9 +29,11 @@
 .shelf > header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 30px; border-top: var(--rule); padding-block: 20px clamp(24px, 3vw, 50px); }
 .shelf > header > p { max-width: 26em; }
 .film video { width: 100%; aspect-ratio: 16 / 9; display: block; background: var(--sheet); object-fit: cover; }
+.film-credit { margin-top: 14px; font-size: .9rem; color: var(--soft); }
+.film-credit .link { display: inline; min-height: 0; padding: 0; font-size: inherit; }
 .shelf-list li + li { border-top: var(--hair); }
 .shelf-list a { display: grid; grid-template-columns: 1fr 3fr; align-items: baseline; gap: 4px 24px; padding-block: clamp(14px, 1.4vw, 24px); margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
-.shelf-list strong { font-family: var(--font-head); font-stretch: 75%; font-size: clamp(1.15rem, 2.1vw, 2.35rem); font-weight: 400; line-height: 1.14; letter-spacing: -.06em; }
+.shelf-list strong { font-family: var(--font-head); font-stretch: 112%; font-size: clamp(1.15rem, 2.1vw, 2.35rem); font-weight: 480; line-height: 1.14; letter-spacing: -.04em; }
 .shelf-list a:hover { background: var(--band); color: var(--ink); } .shelf-list a:hover .cell { color: #fff; }
 .library-break { margin-top: var(--room); border-top: var(--rule); padding-top: 24px; }
 .library-note { max-width: 36em; font-size: 1.15rem; margin-block: 14px 34px; }
@@ -41,7 +43,7 @@
 .rf-study { display: flex; flex-direction: column; align-items: flex-start; height: 100%; }
 .rf-study img { width: 100%; aspect-ratio: 2.02; object-fit: cover; margin-bottom: 16px; filter: grayscale(1) contrast(1.05); transition: filter .25s; }
 .rf-study:hover img { filter: none; }
-.rf-study h3 { font-size: clamp(1.3rem, 1.95vw, 2.25rem); line-height: 1.12; letter-spacing: -.06em; margin-block: 6px 12px; font-weight: 400; }
+.rf-study h3 { font-size: clamp(1.3rem, 1.95vw, 2.25rem); line-height: 1.12; letter-spacing: -.04em; margin-block: 6px 12px; font-weight: 480; }
 .rf-study p { max-width: 38em; } .rf-study .link { margin-top: auto; }
 .rf-study:hover h3 { color: var(--flow-deep); }
 .report-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 44px); margin-top: clamp(40px, 5vw, 80px); }
@@ -56,7 +58,7 @@
 .lesson-sheet > p:first-child { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 20px; }
 .lesson-row { display: grid; grid-template-columns: 1.2fr 1fr 1.1fr; width: 100%; text-align: left; font-family: var(--font-mono); }
 p.lesson-row { border-block: var(--rule); padding-block: 8px; color: var(--soft); font-size: 1rem !important; }
-button.lesson-row { font-size: clamp(1.15rem, 2.1vw, 2.4rem); letter-spacing: -.05em; padding-block: .6em; border-bottom: var(--hair); }
+button.lesson-row { font-size: clamp(1.15rem, 2.1vw, 2.4rem); letter-spacing: -.035em; padding-block: .6em; border-bottom: var(--hair); }
 button.lesson-row:hover { background: var(--pale); }
 button.lesson-row[aria-pressed="true"] { background: #24304c; color: #fff; box-shadow: 0 0 0 10px #24304c; position: relative; }
 button.lesson-row[aria-pressed="true"][data-right="true"] { background: var(--flow); box-shadow: 0 0 0 10px var(--flow); }
@@ -66,8 +68,8 @@ button.lesson-row[aria-pressed="true"][data-right="true"] { background: var(--fl
 .marketing :is(.rf-cta-primary, .rf-pill[aria-current="page"]) { background: var(--flow); color: #fff; }
 .marketing :is(.rf-read-control, .flow-email, .rf-cta-primary, .rf-cta-secondary, .rf-pill):hover { background: var(--flow); border-color: var(--flow); color: #fff; }
 .marketing :is(.rf-cta-primary, .rf-cta-secondary, .rf-prose h2)::before { content: none !important; display: none !important; }
-.marketing .rf-prose h2 { font-family: var(--font-head); font-stretch: 75%; font-size: clamp(1.45rem, 2.2vw, 2.4rem); line-height: 1.12; letter-spacing: -.06em; font-weight: 400; color: var(--ink); }
-.marketing .rf-prose h3 { font-family: var(--font-head); font-stretch: 75%; letter-spacing: -.05em; font-size: clamp(1.15rem, 1.45vw, 1.5rem); font-weight: 400; color: var(--ink); }
+.marketing .rf-prose h2 { font-family: var(--font-head); font-stretch: 112%; font-size: clamp(1.45rem, 2.2vw, 2.4rem); line-height: 1.12; letter-spacing: -.04em; font-weight: 480; color: var(--ink); }
+.marketing .rf-prose h3 { font-family: var(--font-head); font-stretch: 112%; letter-spacing: -.035em; font-size: clamp(1.15rem, 1.45vw, 1.5rem); font-weight: 480; color: var(--ink); }
 .marketing :is(.rf-takeaways, .rf-audio, .rf-gate, .rf-blog-newsletter, .rf-figure-steps ol, .rf-figure-bars ul) { border: 0; border-block: var(--rule); border-radius: 0; box-shadow: none; background: none; padding-inline: 0; color: var(--ink); }
 .marketing .rf-takeaways li { font-size: 1.15rem; grid-template-columns: 2.6rem minmax(0, 1fr); color: var(--ink); }
 .marketing .rf-takeaways li + li { border-top: var(--hair); padding-top: .7rem; }

@@ -2,17 +2,22 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export interface Chapter { id: string; name: string }
+import Icon, { type IconName } from "@/components/Icon";
+
+export interface Chapter { id: string; name: string; icon: IconName }
 interface Stop { y: number; chapter: number }
 
 /** Time for a page of scrolling, and for one step of the engine walkthrough. */
-const PAGE = 950, STEP = 1500;
+const PAGE = 950, STEP = 1500, SWIPE = 820;
+/** The walkthrough's last resting point, by chapter. */
+const LAST_STEP = 3;
 const ease = (t: number) => .5 - .5 * Math.cos(Math.PI * t ** .82);
 
 /**
  * One scroll gesture glides to the next resting point, and the bar along the
- * bottom shows every section and jumps to it. Touch keeps native scrolling with
- * CSS snap points. With reduced motion only the bar is active, and it jumps.
+ * bottom shows every section and jumps to it. On a touchscreen one swipe moves the
+ * walkthrough one step, and the rest of the page scrolls natively. With reduced
+ * motion only the bar is active, and it jumps.
  */
 export default function GuidedScroll({ chapters }: { chapters: Chapter[] }) {
   const bar = useRef<HTMLElement>(null), travel = useRef<(chapter: number) => void>(() => {});
@@ -125,28 +130,63 @@ export default function GuidedScroll({ chapters }: { chapters: Chapter[] }) {
     };
     // After dragging the scrollbar, finish on the nearest stop.
     const rest = () => {
-      if (glide || touching || calm.matches || performance.now() - ended < 200 || performance.now() - tabbed < 900 || matchMedia("(hover: none)").matches) return;
+      if (glide || touching || calm.matches || performance.now() - ended < 200 || performance.now() - tabbed < 900) return;
+      // By touch the page rests where it is left, except part way through the walkthrough.
+      if (matchMedia("(hover: none)").matches && !(inStory(scrollY) && document.querySelector(".story[data-state=live]"))) return;
       const near = stops.reduce((a, b) => Math.abs(b.y - scrollY) < Math.abs(a.y - scrollY) ? b : a);
       if (Math.abs(near.y - scrollY) > 6 && (inStory(scrollY) || Math.abs(near.y - scrollY) < innerHeight * .35)) go(near.y, 700);
     };
-    const touch = () => { touching = true; halt(); };
+    /**
+     * The walkthrough on a touchscreen. The page follows the finger, and letting go
+     * moves one step in that direction however short the swipe was.
+     */
+    const story = document.querySelector<HTMLElement>(".story");
+    let finger: { x: number; y: number; at: number; time: number; from: number; held: boolean } | null = null;
+    const touch = (event: TouchEvent) => {
+      touching = true;
+      const { clientX: x, clientY: y } = event.touches[0], start = glide ? goal : scrollY, guided = !calm.matches && story?.dataset.state === "live" && story.contains(event.target as Node) && start < starts[LAST_STEP] + 40;
+      // A new swipe during a glide counts from where that glide was going.
+      finger = event.touches.length === 1 && guided ? { x, y, at: scrollY, time: event.timeStamp, from: start, held: false } : null;
+      if (!finger) halt();
+    };
+    const drag = (event: TouchEvent) => {
+      if (!finger) return;
+      const dx = event.touches[0].clientX - finger.x, dy = finger.y - event.touches[0].clientY;
+      if (event.touches.length > 1 || (!finger.held && Math.abs(dx) > Math.abs(dy) * 1.2 && Math.abs(dx) > 6)) { finger = null; return; }
+      if (!finger.held && Math.abs(dy) < 4) return;
+      // Above the first step the browser keeps its own pull to refresh.
+      if (!finger.held && dy < 0 && finger.from < 8) { finger = null; return; }
+      if (event.cancelable) event.preventDefault();
+      if (!finger.held) { finger.held = true; halt(); }
+      scrollTo({ top: finger.at + dy * .55, behavior: "instant" });
+    };
+    const lift = (event: TouchEvent) => {
+      touching = event.touches.length > 0;
+      if (!finger?.held) { finger = null; return; }
+      const dy = finger.y - event.changedTouches[0].clientY, { from: origin } = finger;
+      finger = null;
+      const stop = Math.abs(dy) < 22 ? undefined : dy > 0 ? stops.find(s => s.y > origin + 12) : stops.findLast(s => s.y < origin - 12);
+      go(stop?.y ?? origin, stop ? SWIPE : 320);
+    };
     const scrolled = () => { painted ||= requestAnimationFrame(paint); };
     addEventListener("wheel", wheel, { passive: false }); addEventListener("keydown", key); addEventListener("scroll", scrolled, { passive: true });
     addEventListener("scrollend", rest); addEventListener("touchstart", touch, { passive: true });
+    story?.addEventListener("touchmove", drag, { passive: false }); addEventListener("touchend", lift); addEventListener("touchcancel", lift);
     const size = new ResizeObserver(measure); size.observe(document.body); addEventListener("resize", measure);
     measure();
     return () => {
       halt(); cancelAnimationFrame(painted); size.disconnect(); removeEventListener("resize", measure);
       removeEventListener("wheel", wheel); removeEventListener("keydown", key); removeEventListener("scroll", scrolled);
       removeEventListener("scrollend", rest); removeEventListener("touchstart", touch);
+      story?.removeEventListener("touchmove", drag); removeEventListener("touchend", lift); removeEventListener("touchcancel", lift);
     };
   }, [chapters]);
 
   return (
     <nav className="chapters" aria-label="Sections of this page" ref={bar}>
-      {chapters.map(({ id, name }, i) => (
+      {chapters.map(({ id, name, icon }, i) => (
         <a key={id} href={`#${id}`} aria-current={i === active ? "location" : undefined}
-          onClick={event => { event.preventDefault(); travel.current(i); }}><span>{name}</span></a>
+          onClick={event => { event.preventDefault(); travel.current(i); }}><Icon name={icon} /><span>{name}</span></a>
       ))}
     </nav>
   );

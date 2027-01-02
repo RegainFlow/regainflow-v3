@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import CaseCall from "@/components/CaseCall";
+import SignOff from "@/components/SignOff";
 import { ENGAGEMENT_PATH, STAGES } from "@/lib/content/stages";
 import { breadcrumbJsonLd, pageMetadata, serializeJsonLd } from "@/lib/seo";
 
@@ -42,8 +43,7 @@ export default function ServicesPage() {
               <div className="op-sign">
                 <p className="cell">{i === LAST ? "Before we leave" : "Before the next operation"}</p>
                 <p>{stage.transformation}</p>
-                <p className="stamp" aria-hidden="true"><span>Accept</span><b>{stage.index}</b></p>
-                <p><span className="cell">Signed by</span>{stage.signoff}</p>
+                <SignOff step={i} by={stage.signoff} releases={i === LAST ? "Released to your team" : `Operation ${STAGES[i + 1].index} can start`} />
               </div>
             </section>
           ))}

@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import AskAi from "@/components/AskAi";
 import Wordmark from "@/components/brand/Wordmark";
+import Icon from "@/components/Icon";
 import NavItemLink from "@/components/NavItemLink";
 import NewsletterSignup from "@/components/NewsletterSignup";
 import { RF_EVENTS } from "@/lib/analytics/events";
@@ -32,6 +33,12 @@ export default function SiteFooter() {
             <ul>{group.items.map(item => <li key={item.href}><NavItemLink item={item}>{item.label}</NavItemLink></li>)}</ul>
           </nav>
         ))}
+        <a className="title-block-gov" href={GOV_SITE_URL} target="_blank" rel="noopener noreferrer" data-rf-event={RF_EVENTS.capabilityStatementOpened}>
+          <Icon name="security" />
+          <strong>Government buyers</strong>
+          <span>Our capability statement and past performance have their own site.</span>
+          <b>{new URL(GOV_SITE_URL).host}<Icon name="external" /></b>
+        </a>
         <div className="title-block-end">
           <span>&copy; {new Date().getFullYear()} RegainFlow</span>
           <div>
@@ -40,7 +47,6 @@ export default function SiteFooter() {
               <a key={profile.href} href={profile.href} target="_blank" rel="noopener noreferrer"
                 data-rf-event={RF_EVENTS.socialProfileOpened} data-rf-network={profile.label.toLowerCase()}>{profile.label}</a>
             ))}
-            <a href={GOV_SITE_URL} target="_blank" rel="noopener noreferrer" data-rf-event={RF_EVENTS.capabilityStatementOpened}>Government contracting</a>
             <Link href="/llm-info">AI fact sheet</Link>
             <Link href="/privacy">Privacy</Link>
           </div>

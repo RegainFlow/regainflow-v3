@@ -8,6 +8,8 @@ export interface Scene {
   shift: [number, number]; zoom: number; yaw?: number; pitch?: number;
   /** 1 keeps the pages out of the lower left, where a headline stands. */
   quiet?: number;
+  /** Loose records drifting into the engine, 0 to 1. */
+  flood?: number;
 }
 export interface StageOptions {
   /** Where the story is. Called once a frame, so it may read layout. */
@@ -198,7 +200,7 @@ export function runStage(canvas: HTMLCanvasElement, options: StageOptions) {
     const out = side === "left" ? Math.max(0, box + edge - x) : -Math.max(0, x + box + edge - width);
     options.label!.style.setProperty("--slip", `${out.toFixed(0)}px`);
   }
-  const blank: Frame = { kind: options.first, time: 0, yaw: 0, pitch: 0, shift: [0, 0], zoom: 1, form: 1, explode: 0, feed: 1, gather: 0, verdict: 0, cell, tilt: TILT, lit, sent, focus: 0, lot: -1, lotAmount: 0, pages: PAGES, quiet: 0, calm: false };
+  const blank: Frame = { kind: options.first, time: 0, yaw: 0, pitch: 0, shift: [0, 0], zoom: 1, form: 1, explode: 0, feed: 1, gather: 0, verdict: 0, cell, tilt: TILT, lit, sent, focus: 0, lot: -1, lotAmount: 0, pages: PAGES, quiet: 0, calm: false, flood: 0 };
 
   const spot = (event: PointerEvent) => {
     const box = canvas.getBoundingClientRect(), across = (event.clientX - box.left) / box.width, down = (event.clientY - box.top) / box.height;

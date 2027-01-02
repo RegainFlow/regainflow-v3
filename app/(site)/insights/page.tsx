@@ -62,10 +62,11 @@ export default async function InsightsPage() {
       </section>
 
       <section className="wrap shelf film" id="film">
-        <header><h2 className="site-h2">One shop visit, one question</h2><p>A 28-second film about tracing a blade back to its inspection record.</p></header>
-        <video controls playsInline preload="none" poster="/work/engine.webp" src="/flow/shop-visit.mp4" aria-label="How RegainFlow links a shop visit to a blade inspection record">
-          <track kind="captions" srcLang="en" label="English" src="/flow/inspection.vtt" />
+        <header><h2 className="site-h2">One shop visit, one question</h2><p>A 44-second film about a nicked blade and the inspection sheet that belongs to it. The story and its records are fictional.</p></header>
+        <video controls playsInline preload="none" poster="/flow/shop-visit.webp" src="/flow/shop-visit.mp4" aria-label="How RegainFlow links a shop visit to a blade inspection record">
+          <track kind="captions" srcLang="en" label="English" src="/flow/shop-visit.vtt" />
         </video>
+        <p className="film-credit">Music: <a href="https://glaciaere.bandcamp.com/track/waveform" className="link">“Waveform” by glaciære</a>, shortened and slightly sped up, <a href="https://creativecommons.org/licenses/by/4.0/" className="link">CC BY 4.0</a>. Footage generated with AI.</p>
       </section>
 
       <section className="wrap shelf" id="guides">

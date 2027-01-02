@@ -23,6 +23,8 @@ export const looks: Record<Machine, { yaw: number; pitch: number; axis: Vec3; tu
   robot: { yaw: -.4, pitch: .16, axis: [0, 1, 0], turn: 0 },
 };
 export const PAGES = LOTS.length, DIST = 15, FOV = .385, FOCAL = 1 / Math.tan(FOV / 2), FLOOR = -2.75;
+/** Where the turbofan's fan sits along its axis. */
+const MOUTH = -2.3;
 
 /* ---------- machine files ---------- */
 interface Model {
@@ -260,6 +262,45 @@ const trailFragment = /* glsl */`#version 300 es
 precision highp float; in float level, side; uniform vec3 soft; out vec4 color;
 void main(){ color = vec4(soft*level*smoothstep(1.5,.3,abs(side)),0.); }`;
 
+/**
+ * Loose records filling the empty side of the opening view. They hang far back on
+ * screen, then drift across and are drawn in through the engine's intake. `draw`
+ * is 0 to 1 along that way: most of it is spent hanging.
+ */
+const river = /* glsl */`
+layout(location=1) in vec4 seed; uniform float flood, mouth, quiet; uniform vec2 size;
+float hush(vec2 on){ return quiet>1. ? (quiet-1.)*(1.-smoothstep(-.32,.02,on.y))*.95 : lens.x>1.05 ? quiet*(1.-smoothstep(-.12,.16,on.x))*(1.-smoothstep(.02,.34,on.y))*.95 : 0.; }
+float draw(){ return fract(seed.w+time*.038); }
+vec3 drift_(float u){
+  float t = u*u*(1.6-.6*u), z = mix(-9.,-1.5,seed.z), d = ${DIST.toFixed(1)}-z, wide = step(1.05,lens.x);
+  vec2 on = mix(vec2(mix(-1.1,.5,seed.x),mix(.45,1.05,seed.y)), vec2(mix(-1.06,.16,seed.x),mix(.16,1.06,seed.y)), wide);
+  vec3 a = vec3((on.x-lens.z)*lens.x*d/lens.y, (on.y-lens.w)*d/lens.y+.12*sin(time*.5+seed.x*40.), z);
+  float q = seed.x*6.283, r = sqrt(seed.y)*1.15;
+  vec3 c = turn*vec3(mouth,cos(q)*r,sin(q)*r), b = turn*vec3(mouth-3.4,cos(q)*r*2.3+1.1,sin(q)*r*2.);
+  float i = 1.-t; return a*i*i*i+mix(a,b,.3)*3.*i*i*t+b*3.*i*t*t+c*t*t*t;
+}`;
+const riverVertex = /* glsl */`${head}
+layout(location=0) in vec2 corner;${river}
+out vec2 uv; out float glow, block, sweep; flat out float mark, look, id;
+void main(){
+  float u = draw(), a = sin(time*.35+seed.x*30.)*.7, tip = (seed.y-.5)*.5*(1.-u);
+  vec2 q = (corner-.5)*(seed.x>.62 ? vec2(1.,.74) : vec2(.77,1.));
+  q = mat2(cos(tip),sin(tip),-sin(tip),cos(tip))*q*mix(.56,.32,smoothstep(.5,.95,u));
+  vec3 p = drift_(u)+vec3(q.x*cos(a),q.y,q.x*sin(a));
+  gl_Position = project(p); uv = corner; block = 0.; sweep = 0.; mark = 0.; id = -9.; look = floor(seed.z*2.99);
+  vec2 on = gl_Position.xy/gl_Position.w;
+  glow = flood*smoothstep(0.,.1,u)*(1.-smoothstep(.93,.99,u))*mix(mix(.16,.5,seed.z),.9,smoothstep(.55,.9,u))*(1.-hush(on));
+}`;
+const wakeVertex = /* glsl */`${head}${river}
+out float level, side;
+void main(){
+  float u = draw(), s = mix(max(0.,u-.3),u,float(gl_VertexID/2)/20.), e = gl_VertexID%2==0?-1.:1.;
+  vec4 a = project(drift_(s)), b = project(drift_(s+.004));
+  vec2 dir = normalize((b.xy/b.w-a.xy/a.w)*size+1e-5);
+  a.xy += vec2(-dir.y,dir.x)*e*1.5/size*a.w*2.; gl_Position = a; side = e*1.5;
+  level = flood*.42*smoothstep(u-.3,u,s)*smoothstep(.3,.55,u)*(1.-smoothstep(.95,1.,u))*(1.-hush(a.xy/a.w));
+}`;
+
 const floorVertex = /* glsl */`${head}
 layout(location=0) in vec2 corner; out vec2 at;
 void main(){ at = (corner-.5)*17.; gl_Position = project(turn*vec3(at.x,${FLOOR.toFixed(2)},at.y)); }`;
@@ -321,6 +362,8 @@ export interface Frame {
   cell: [number, number, number, number]; tilt: number;
   /** Light on each part, records on their way to each part (0 at rest to 2 back in the drawer), and how far the rest is dimmed. */
   lit: readonly number[]; sent: readonly number[]; focus: number; lot: number; lotAmount: number; pages: number; quiet: number; calm: boolean;
+  /** Loose records drifting into the engine's intake, 0 to 1. */
+  flood: number;
 }
 
 export function createHolo(canvas: HTMLCanvasElement) {
@@ -356,8 +399,8 @@ export function createHolo(canvas: HTMLCanvasElement) {
   };
   const withId = (v: string) => v.replace("flat out float mark, look;", "flat out float mark, look, id;").replace("void main(){\n  float u = aloft()*feed, back", "void main(){\n  id = float(gl_InstanceID);\n  float u = aloft()*feed, back");
   const body = build(bodyVertex, bodyFragment), line = build(lineVertex, lineFragment), page = build(withId(pageVertex), pageFragment);
-  const trail = build(trailVertex, trailFragment), floor = build(floorVertex, floorFragment), screen = build(screenVertex, screenFragment), picker = build(pickVertex, pickFragment);
-  if (!body || !line || !page || !trail || !floor || !screen || !picker) return null;
+  const loose = build(riverVertex, pageFragment), wake = build(wakeVertex, trailFragment), trail = build(trailVertex, trailFragment), floor = build(floorVertex, floorFragment), screen = build(screenVertex, screenFragment), picker = build(pickVertex, pickFragment);
+  if (!body || !line || !page || !loose || !wake || !trail || !floor || !screen || !picker) return null;
 
   const upload = (data: ArrayBuffer | ArrayBufferView<ArrayBuffer>, target: number = gl.ARRAY_BUFFER) => { const made = gl.createBuffer(); gl.bindBuffer(target, made); gl.bufferData(target, data, gl.STATIC_DRAW); return made; };
   const attribute = (at: number, size: number, type: number, normal: boolean, stride: number, offset: number, each = 0) => {
@@ -368,6 +411,10 @@ export function createHolo(canvas: HTMLCanvasElement) {
 
   let seed = 9;
   const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  /** Loose records, spread evenly over the view and over time so they never bunch up. */
+  const LOOSE = 76, adrift = gl.createVertexArray();
+  gl.bindVertexArray(adrift); gl.bindBuffer(gl.ARRAY_BUFFER, corners); attribute(0, 2, gl.FLOAT, false, 0, 0);
+  const seeds = upload(new Float32Array(Array.from({ length: LOOSE }, (_, i) => [(i * .754878) % 1, (i * .56984) % 1, random(), (i * .618034 + random() * .01) % 1]).flat())); attribute(1, 4, gl.FLOAT, false, 16, 0, 1);
   const lots = gl.createBuffer(); let columns = 0;
   const layLots = (aspect: number) => {
     const grid = registerGrid(aspect);
@@ -481,6 +528,12 @@ export function createHolo(canvas: HTMLCanvasElement) {
       gl.bindVertexArray(scene.pages);
       if (f.feed > .01 && f.gather < .9 && !f.calm) { trail.use(common); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 42, PAGES); }
       page.use(common); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, PAGES);
+      if (f.flood > .01) {
+        const many = f.pages < PAGES ? LOOSE / 2 : LOOSE;
+        gl.bindVertexArray(adrift);
+        if (!f.calm) { wake.use({ ...common, flood: f.flood, mouth: MOUTH }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 42, many); }
+        loose.use({ ...common, flood: f.flood, mouth: MOUTH }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, many);
+      }
 
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, multi); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, target);
       gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
@@ -512,7 +565,7 @@ export function createHolo(canvas: HTMLCanvasElement) {
     dispose() {
       // Free the GPU copies now. Losing the context would also break a canvas that React remounts in development.
       for (const s of scenes.values()) { s.buffers.forEach(b => gl.deleteBuffer(b)); [s.body, s.lines, s.pages].forEach(a => gl.deleteVertexArray(a)); }
-      scenes.clear(); gl.deleteBuffer(lots); gl.deleteBuffer(corners); gl.deleteTexture(picture);
+      scenes.clear(); gl.deleteBuffer(lots); gl.deleteBuffer(seeds); gl.deleteVertexArray(adrift); gl.deleteBuffer(corners); gl.deleteTexture(picture);
       gl.deleteFramebuffer(target); gl.deleteFramebuffer(multi); gl.deleteRenderbuffer(paint); gl.deleteRenderbuffer(depth);
       gl.deleteFramebuffer(window_); gl.deleteTexture(ids); gl.deleteRenderbuffer(idDepth); gl.deleteBuffer(bytes); if (fence) gl.deleteSync(fence); fence = null;
     },

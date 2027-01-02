@@ -9,9 +9,9 @@ shared `.rf-*` classes, which `app/(site)/library.css` resets for the console th
 - **Colour.** A hologram on a dark ground. Void `#050912` is the ground, Navy `#0a1222` and `--band` carry panels.
   Flow Blue `#2f6bff` marks what can be pressed or what is selected, always with white text. Blue
   text uses `--flow-deep`. No other hues, drop shadows or glowing text. Only the machines and the time blocks glow.
-- **Type.** Martian Mono, condensed, for headings and labels. Saira for reading. Departure Mono, a
-  pixel face, for the smallest captions; set it at multiples of 11px or it blurs. All three are open licensed; the licenses sit beside the
-  fonts in `app/(site)/`.
+- **Type.** Mona Sans: wide and firm for headings, normal width for reading. B612 Mono, drawn for
+  aircraft cockpit displays, for serials, job numbers and short labels only. Both are open
+  licensed; the licenses sit beside the fonts in `app/(site)/`.
 - **Shape.** Square corners and hairline rules. Tables look like parts lists, a project is a shop
   traveler. Nothing imitates paper.
 - **Missing records** are a dashed outline, everywhere.
@@ -20,7 +20,8 @@ shared `.rf-*` classes, which `app/(site)/library.css` resets for the console th
 - **Motion** explains something: old records stand in file drawers around a machine and stream
   into one part at a time, a machine comes apart so its parts can be named, lots sort by finding. One scroll on the homepage carries the
   page to the next section and stops there, and the bar along the bottom shows and jumps to
-  sections. Reduced motion cuts between the resting points. Without WebGL 2 a still takes its
+  sections. On a touch screen one swipe moves the engine walkthrough exactly one step, however
+  long the swipe is. Reduced motion cuts between the resting points. Without WebGL 2 a still takes its
   place.
 - **Machines** are blueprints: glass surfaces, thin edges, faint hidden lines. Every piece belongs
   to a named part, and pointing at a part lights all of it. Turn the light down before adding more
@@ -28,6 +29,8 @@ shared `.rf-*` classes, which `app/(site)/library.css` resets for the console th
 - **One screen each.** On a landscape window every homepage section fills one screen. Size its type
   and padding with `--f`, which follows the tighter side of the window, and check 1366 × 650 and a
   short, wide window as well as 1440 × 900.
+- **The section bar** gives every homepage section an icon, so the bar still reads when it is narrow and
+  only the current section shows its name.
 - **Readouts are real.** A label names a part and shows a fictional record, and says so. No invented telemetry,
   coordinates or status lights.
 
