@@ -263,43 +263,64 @@ precision highp float; in float level, side; uniform vec3 soft; out vec4 color;
 void main(){ color = vec4(soft*level*smoothstep(1.5,.3,abs(side)),0.); }`;
 
 /**
- * Loose records filling the empty side of the opening view. They hang far back on
- * screen, then drift across and are drawn in through the engine's intake. `draw`
- * is 0 to 1 along that way: most of it is spent hanging.
+ * Wind. Air comes in from the upper left, gathers in front of the fan and either
+ * goes through the engine or closes around it, the way smoke shows a stream in a
+ * wind tunnel. Every thread keeps its own place in the stream, so none of them
+ * cross. `wind(s)` is a place along a thread: -1 far upstream, 0 at the fan.
  */
-const river = /* glsl */`
-layout(location=1) in vec4 seed; uniform float flood, mouth, quiet; uniform vec2 size;
-float hush(vec2 on){ return quiet>1. ? (quiet-1.)*(1.-smoothstep(-.32,.02,on.y))*.95 : lens.x>1.05 ? quiet*(1.-smoothstep(-.12,.16,on.x))*(1.-smoothstep(.02,.34,on.y))*.95 : 0.; }
-float draw(){ return fract(seed.w+time*.038); }
-vec3 drift_(float u){
-  float t = u*u*(1.6-.6*u), z = mix(-9.,-1.5,seed.z), d = ${DIST.toFixed(1)}-z, wide = step(1.05,lens.x);
-  vec2 on = mix(vec2(mix(-1.1,.5,seed.x),mix(.45,1.05,seed.y)), vec2(mix(-1.06,.16,seed.x),mix(.16,1.06,seed.y)), wide);
-  vec3 a = vec3((on.x-lens.z)*lens.x*d/lens.y, (on.y-lens.w)*d/lens.y+.12*sin(time*.5+seed.x*40.), z);
-  float q = seed.x*6.283, r = sqrt(seed.y)*1.15;
-  vec3 c = turn*vec3(mouth,cos(q)*r,sin(q)*r), b = turn*vec3(mouth-3.4,cos(q)*r*2.3+1.1,sin(q)*r*2.);
-  float i = 1.-t; return a*i*i*i+mix(a,b,.3)*3.*i*i*t+b*3.*i*t*t+c*t*t*t;
+const stream = /* glsl */`
+layout(location=1) in vec4 seed; uniform float flood, mouth, quiet; uniform vec2 size, point;
+float hush(vec2 on){ return quiet>1. ? (quiet-1.)*(1.-smoothstep(-.32,.02,on.y))*.9 : lens.x>1.05 ? quiet*(1.-smoothstep(-.12,.2,on.x))*(1.-smoothstep(-.1,.34,on.y))*.8 : 0.; }
+/** How far out from the axis this thread runs. Under 1 it goes through the fan. */
+float lane(){ return pow(seed.y,.66)*2.7; }
+vec3 wind(float s){
+  float q = seed.x*6.28318, n = lane(), t = clamp(s+1.,0.,1.), i = 1.-t;
+  vec2 e = vec2(cos(q),sin(q));
+  // Around the nacelle, then closing up again behind it.
+  float body = 1.75*smoothstep(-.34,.06,s)*(1.-.55*smoothstep(.3,1.,s)), r = n<1. ? n*mix(1.3,.55,smoothstep(0.,.5,s)) : sqrt(body*body+(n*n-1.)*1.1);
+  vec3 ring = vec3(0.,e.y,e.x)*r, at = turn*vec3(mouth+max(s,0.)*9.,ring.yz);
+  float tall = step(lens.x,1.05), d = ${DIST.toFixed(1)}+4.;
+  // Where the thread enters the picture: spread down the left edge, or the top on a tall screen.
+  vec2 from = mix(vec2(-1.28,.5+e.y*n*.27), vec2(-1.5+.3*e.x,.72+e.y*n*.16), tall);
+  vec3 start = vec3((from.x-lens.z)*lens.x*d/lens.y,(from.y-lens.w)*d/lens.y,-4.+e.x*n*1.1);
+  vec3 before = turn*vec3(mouth-3.,ring.yz*1.15), early = mix(start,before,.42)+vec3(0.,.9,0.);
+  vec3 p = s<0. ? start*i*i*i+early*3.*i*i*t+before*3.*i*t*t+at*t*t*t : at;
+  // Slow swells shared by neighbouring threads.
+  float loose = smoothstep(-.1,-.5,s)+.5*smoothstep(.25,1.,s);
+  return p+loose*vec3(0.,.3*sin(s*7.-time*.55+q*.9)+.16*sin(s*13.-time*.8+n*2.),.3*cos(s*6.-time*.45+q));
+}
+/** The pointer parts the stream. */
+vec4 part_(vec4 a){
+  vec2 to = (a.xy/a.w-point)*vec2(lens.x,1.); float d = length(to)+1e-4;
+  a.xy += to/d*.16*exp(-d*d*13.)*a.w/vec2(lens.x,1.);
+  return a;
+}
+float glow(float s, vec2 on){
+  float inside = lane()<1. ? 1.5*(1.-smoothstep(-.03,.06,s))+.75*smoothstep(.62,.72,s) : 1.;
+  return flood*inside*(1.+.7*step(lens.x,1.05))*smoothstep(-1.,-.8,s)*(1.-smoothstep(.55,1.15,s))*(1.-hush(on));
 }`;
-const riverVertex = /* glsl */`${head}
-layout(location=0) in vec2 corner;${river}
-out vec2 uv; out float glow, block, sweep; flat out float mark, look, id;
-void main(){
-  float u = draw(), a = sin(time*.35+seed.x*30.)*.7, tip = (seed.y-.5)*.5*(1.-u);
-  vec2 q = (corner-.5)*(seed.x>.62 ? vec2(1.,.74) : vec2(.77,1.));
-  q = mat2(cos(tip),sin(tip),-sin(tip),cos(tip))*q*mix(.56,.32,smoothstep(.5,.95,u));
-  vec3 p = drift_(u)+vec3(q.x*cos(a),q.y,q.x*sin(a));
-  gl_Position = project(p); uv = corner; block = 0.; sweep = 0.; mark = 0.; id = -9.; look = floor(seed.z*2.99);
-  vec2 on = gl_Position.xy/gl_Position.w;
-  glow = flood*smoothstep(0.,.1,u)*(1.-smoothstep(.93,.99,u))*mix(mix(.16,.5,seed.z),.9,smoothstep(.55,.9,u))*(1.-hush(on));
-}`;
-const wakeVertex = /* glsl */`${head}${river}
+const threadVertex = /* glsl */`${head}${stream}
 out float level, side;
 void main(){
-  float u = draw(), s = mix(max(0.,u-.3),u,float(gl_VertexID/2)/20.), e = gl_VertexID%2==0?-1.:1.;
-  vec4 a = project(drift_(s)), b = project(drift_(s+.004));
+  float k = float(gl_VertexID/2)/40., e = gl_VertexID%2==0?-1.:1., run = seed.z*.3+.16;
+  float front = fract(seed.w+time*(.05+.03*seed.z))*(2.2+run)-1., s = front-run*(1.-k);
+  vec4 a = part_(project(wind(s))), b = part_(project(wind(s+.006)));
   vec2 dir = normalize((b.xy/b.w-a.xy/a.w)*size+1e-5);
   a.xy += vec2(-dir.y,dir.x)*e*1.5/size*a.w*2.; gl_Position = a; side = e*1.5;
-  level = flood*.42*smoothstep(u-.3,u,s)*smoothstep(.3,.55,u)*(1.-smoothstep(.95,1.,u))*(1.-hush(a.xy/a.w));
+  level = glow(s,a.xy/a.w)*k*k*(1.-smoothstep(.97,1.,k))*mix(.2,.78,fract(seed.z*7.3));
 }`;
+const moteVertex = /* glsl */`${head}
+layout(location=0) in vec2 corner;${stream}
+out vec2 uv; out float level;
+void main(){
+  float s = fract(seed.w*3.7+seed.z+time*(.05+.035*fract(seed.z*5.1)))*2.2-1., kind = fract(seed.z*17.), big = kind>.93 ? 6. : kind>.6 ? 3. : 2.;
+  vec4 a = part_(project(wind(s))); vec2 on = a.xy/a.w;
+  a.xy += (corner-.5)*big*max(1.,size.y/900.)*2./size*a.w; gl_Position = a; uv = corner*2.-1.;
+  level = glow(s,on)*(kind>.93 ? .42 : .95)*(.55+.45*sin(time*1.3+seed.x*90.));
+}`;
+const moteFragment = /* glsl */`#version 300 es
+precision highp float; in vec2 uv; in float level; uniform vec3 soft, ice; out vec4 color;
+void main(){ color = vec4(mix(soft,ice,.5)*level*smoothstep(1.,.1,length(uv)),0.); }`;
 
 const floorVertex = /* glsl */`${head}
 layout(location=0) in vec2 corner; out vec2 at;
@@ -362,8 +383,8 @@ export interface Frame {
   cell: [number, number, number, number]; tilt: number;
   /** Light on each part, records on their way to each part (0 at rest to 2 back in the drawer), and how far the rest is dimmed. */
   lit: readonly number[]; sent: readonly number[]; focus: number; lot: number; lotAmount: number; pages: number; quiet: number; calm: boolean;
-  /** Loose records drifting into the engine's intake, 0 to 1. */
-  flood: number;
+  /** How much wind runs through the picture, 0 to 1, and where the pointer parts it. */
+  flood: number; point: readonly [number, number];
 }
 
 export function createHolo(canvas: HTMLCanvasElement) {
@@ -399,8 +420,8 @@ export function createHolo(canvas: HTMLCanvasElement) {
   };
   const withId = (v: string) => v.replace("flat out float mark, look;", "flat out float mark, look, id;").replace("void main(){\n  float u = aloft()*feed, back", "void main(){\n  id = float(gl_InstanceID);\n  float u = aloft()*feed, back");
   const body = build(bodyVertex, bodyFragment), line = build(lineVertex, lineFragment), page = build(withId(pageVertex), pageFragment);
-  const loose = build(riverVertex, pageFragment), wake = build(wakeVertex, trailFragment), trail = build(trailVertex, trailFragment), floor = build(floorVertex, floorFragment), screen = build(screenVertex, screenFragment), picker = build(pickVertex, pickFragment);
-  if (!body || !line || !page || !loose || !wake || !trail || !floor || !screen || !picker) return null;
+  const thread = build(threadVertex, trailFragment), mote = build(moteVertex, moteFragment), trail = build(trailVertex, trailFragment), floor = build(floorVertex, floorFragment), screen = build(screenVertex, screenFragment), picker = build(pickVertex, pickFragment);
+  if (!body || !line || !page || !thread || !mote || !trail || !floor || !screen || !picker) return null;
 
   const upload = (data: ArrayBuffer | ArrayBufferView<ArrayBuffer>, target: number = gl.ARRAY_BUFFER) => { const made = gl.createBuffer(); gl.bindBuffer(target, made); gl.bufferData(target, data, gl.STATIC_DRAW); return made; };
   const attribute = (at: number, size: number, type: number, normal: boolean, stride: number, offset: number, each = 0) => {
@@ -411,10 +432,10 @@ export function createHolo(canvas: HTMLCanvasElement) {
 
   let seed = 9;
   const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
-  /** Loose records, spread evenly over the view and over time so they never bunch up. */
-  const LOOSE = 76, adrift = gl.createVertexArray();
-  gl.bindVertexArray(adrift); gl.bindBuffer(gl.ARRAY_BUFFER, corners); attribute(0, 2, gl.FLOAT, false, 0, 0);
-  const seeds = upload(new Float32Array(Array.from({ length: LOOSE }, (_, i) => [(i * .754878) % 1, (i * .56984) % 1, random(), (i * .618034 + random() * .01) % 1]).flat())); attribute(1, 4, gl.FLOAT, false, 16, 0, 1);
+  /** One seed a thread or mote: angle and distance from the axis, character, and when it sets off. */
+  const THREADS = 620, MOTES = 2600, air = gl.createVertexArray();
+  gl.bindVertexArray(air); gl.bindBuffer(gl.ARRAY_BUFFER, corners); attribute(0, 2, gl.FLOAT, false, 0, 0);
+  const seeds = upload(new Float32Array(Array.from({ length: MOTES }, (_, i) => [(i * .754878) % 1, (i * .56984) % 1, random(), (i * .618034 + random() * .01) % 1]).flat())); attribute(1, 4, gl.FLOAT, false, 16, 0, 1);
   const lots = gl.createBuffer(); let columns = 0;
   const layLots = (aspect: number) => {
     const grid = registerGrid(aspect);
@@ -529,10 +550,10 @@ export function createHolo(canvas: HTMLCanvasElement) {
       if (f.feed > .01 && f.gather < .9 && !f.calm) { trail.use(common); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 42, PAGES); }
       page.use(common); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, PAGES);
       if (f.flood > .01) {
-        const many = f.pages < PAGES ? LOOSE / 2 : LOOSE;
-        gl.bindVertexArray(adrift);
-        if (!f.calm) { wake.use({ ...common, flood: f.flood, mouth: MOUTH }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 42, many); }
-        loose.use({ ...common, flood: f.flood, mouth: MOUTH }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, many);
+        const few = f.pages < PAGES ? .5 : 1, wind = { ...common, flood: f.flood, mouth: MOUTH, point: f.point };
+        gl.bindVertexArray(air);
+        thread.use(wind); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 82, THREADS * few);
+        mote.use(wind); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, MOTES * few);
       }
 
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, multi); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, target);
@@ -565,7 +586,7 @@ export function createHolo(canvas: HTMLCanvasElement) {
     dispose() {
       // Free the GPU copies now. Losing the context would also break a canvas that React remounts in development.
       for (const s of scenes.values()) { s.buffers.forEach(b => gl.deleteBuffer(b)); [s.body, s.lines, s.pages].forEach(a => gl.deleteVertexArray(a)); }
-      scenes.clear(); gl.deleteBuffer(lots); gl.deleteBuffer(seeds); gl.deleteVertexArray(adrift); gl.deleteBuffer(corners); gl.deleteTexture(picture);
+      scenes.clear(); gl.deleteBuffer(lots); gl.deleteBuffer(seeds); gl.deleteVertexArray(air); gl.deleteBuffer(corners); gl.deleteTexture(picture);
       gl.deleteFramebuffer(target); gl.deleteFramebuffer(multi); gl.deleteRenderbuffer(paint); gl.deleteRenderbuffer(depth);
       gl.deleteFramebuffer(window_); gl.deleteTexture(ids); gl.deleteRenderbuffer(idDepth); gl.deleteBuffer(bytes); if (fence) gl.deleteSync(fence); fence = null;
     },

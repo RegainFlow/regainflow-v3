@@ -212,3 +212,12 @@
   .brief-body > div + div { border-left: 0; border-top: var(--hair); }
   .contact-sheet { border-right: 0; border-bottom: var(--rule); padding-inline: var(--gutter); } .contact-other { padding: 40px var(--gutter) 56px; order: 2; } .tally-result { border-left: 0; border-top: var(--rule); }
 }
+
+/* The free assessment, priced. */
+.assessment-page #assessment { scroll-margin-top: calc(var(--bar) + 28px); }
+.assessment-head { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; margin-bottom: 32px; }
+@media (min-width: 901px) {
+  .assessment-head { display: grid; grid-template-columns: 1fr auto; gap: 8px 60px; align-items: end; } .assessment-head b { grid-area: 1 / 2 / 4 / 3; } .assessment-head .button { justify-self: start; margin-top: 12px; }
+}
+.assessment-head b { font-size: clamp(4.4rem, 9vw, 9rem); font-stretch: 112%; font-weight: 480; letter-spacing: -.055em; line-height: .95; color: var(--flow-deep); }
+.assessment-head p { max-width: 22em; }

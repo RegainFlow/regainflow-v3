@@ -61,6 +61,9 @@ export const GOV_PREVIEWS = {
 /** The canonical contact route. Every contact CTA on the site points here. */
 export const CONTACT_PATH = "/contact";
 
+/** What the free assessment is and how to book it. Every "Free assessment" button opens this, below the estimate. */
+export const ASSESSMENT_PATH = "/assessment#assessment";
+
 /**
  * The `mailto:`, kept as a pre-structured draft so an email arrives with the
  * three things we need in order to reply usefully.
@@ -135,6 +138,8 @@ export interface NavLink {
   href: string;
   /** One line, shown in the dropdown. Says what the section is for. */
   hint: string;
+  /** A still shown above the label in the desktop menu. */
+  picture?: string;
   /** Set only where the items genuinely are a sequence. */
   index?: string;
   /** Renders below a rule, as a secondary route out of the panel. */
@@ -164,7 +169,7 @@ export const NAV: NavGroup[] = [
   {
     label: "Industries",
     href: "/industries",
-    items: SECTORS.map(({ slug, name, makes }) => ({ label: name, href: `/industries/${slug}`, hint: makes })),
+    items: SECTORS.map(({ slug, name, makes, machine }) => ({ label: name, href: `/industries/${slug}`, hint: makes, picture: `/records/${machine}.webp` })),
   },
   {
     label: "How we work",
@@ -174,7 +179,7 @@ export const NAV: NavGroup[] = [
       { label: "Build the history", href: "/services#build", hint: "Recover the records and connect them" },
       { label: "Run both methods", href: "/services#implement", hint: "Compare against cases with known answers" },
       { label: "Hand it over", href: "/services#scale", hint: "Your team repeats the review without us" },
-      { label: "Free assessment", href: "/assessment", hint: "Estimate what the searching costs today", featured: "assessment" },
+      { label: "Cost calculator", href: "/assessment", hint: "Estimate what the searching costs today" },
     ],
   },
   {

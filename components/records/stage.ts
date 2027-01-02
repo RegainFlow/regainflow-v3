@@ -8,7 +8,7 @@ export interface Scene {
   shift: [number, number]; zoom: number; yaw?: number; pitch?: number;
   /** 1 keeps the pages out of the lower left, where a headline stands. */
   quiet?: number;
-  /** Loose records drifting into the engine, 0 to 1. */
+  /** Wind running through the engine, 0 to 1. */
   flood?: number;
 }
 export interface StageOptions {
@@ -132,6 +132,10 @@ export function runStage(canvas: HTMLCanvasElement, options: StageOptions) {
       yaw: (s.yaw ?? look.yaw) + turn + (calm ? 0 : Math.sin(time * .22) * .16), pitch: (s.pitch ?? look.pitch) + tilt,
       pages: width < 760 ? 180 : PAGES,
     };
+    if (!pointer.inside || calm) breeze[0] = breeze[1] = 9;
+    else if (breeze[0] > 2) [breeze[0], breeze[1]] = [pointer.x, pointer.y];
+    else { breeze[0] += (pointer.x - breeze[0]) * soon(9); breeze[1] += (pointer.y - breeze[1]) * soon(9); }
+    f.point = breeze;
     const whole = f.form >= 1 && f.gather < .02;
     point(f, now, whole);
 
@@ -188,6 +192,8 @@ export function runStage(canvas: HTMLCanvasElement, options: StageOptions) {
     if (!calm || now_ !== signature) { holo.draw(f); signature = now_; }
     wake();
   }
+  /** The pointer as the wind feels it: it trails the real one and lets go when the pointer leaves. */
+  const breeze: [number, number] = [9, 9];
   let step = -1;
   /** Which way the label opens. Decided when it opens, so it doesn't flip while being read. */
   function settle({ x, y }: { x: number; y: number }) {
@@ -200,7 +206,7 @@ export function runStage(canvas: HTMLCanvasElement, options: StageOptions) {
     const out = side === "left" ? Math.max(0, box + edge - x) : -Math.max(0, x + box + edge - width);
     options.label!.style.setProperty("--slip", `${out.toFixed(0)}px`);
   }
-  const blank: Frame = { kind: options.first, time: 0, yaw: 0, pitch: 0, shift: [0, 0], zoom: 1, form: 1, explode: 0, feed: 1, gather: 0, verdict: 0, cell, tilt: TILT, lit, sent, focus: 0, lot: -1, lotAmount: 0, pages: PAGES, quiet: 0, calm: false, flood: 0 };
+  const blank: Frame = { kind: options.first, time: 0, yaw: 0, pitch: 0, shift: [0, 0], zoom: 1, form: 1, explode: 0, feed: 1, gather: 0, verdict: 0, cell, tilt: TILT, lit, sent, focus: 0, lot: -1, lotAmount: 0, pages: PAGES, quiet: 0, calm: false, flood: 0, point: [9, 9] };
 
   const spot = (event: PointerEvent) => {
     const box = canvas.getBoundingClientRect(), across = (event.clientX - box.left) / box.width, down = (event.clientY - box.top) / box.height;

@@ -61,7 +61,7 @@ export default async function IndustryPage({ params }: Props) {
 
       {sector.slug === "defense-aerospace" && <GovCallout location={`industry_${sector.slug}`} />}
 
-      <CaseCall heading={sector.opening} body="Thirty minutes with a founder, free. Describe the case without naming the customer or sending files. Afterward you get a written read on whether it’s worth fixing." location={`industry_${sector.slug}`} />
+      <CaseCall heading={sector.opening} body="Describe the case without naming the customer or sending files. We’ll tell you in writing whether it’s worth fixing." location={`industry_${sector.slug}`} />
 
       <Link className="next-sector" href={`/industries/${next.slug}`} data-rf-event={RF_EVENTS.industryOpened} data-rf-industry={next.slug} data-rf-surface="industry_next">
         <span>Next industry</span><strong>{next.name}</strong>

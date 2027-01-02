@@ -31,6 +31,12 @@ shared `.rf-*` classes, which `app/(site)/library.css` resets for the console th
   short, wide window as well as 1440 × 900.
 - **The section bar** gives every homepage section an icon, so the bar still reads when it is narrow and
   only the current section shows its name.
+- **Wind** fills the space around the hero engine: fine streamlines and motes that go through the fan or
+  close around the nacelle, and part around the pointer. Don't float record sheets there; records
+  only move between their drawers and a part.
+- **Menus.** Every header item opens a panel of its pages on a wide screen. Each panel, the header
+  button, the footer and the closing section offer the free assessment, priced at $0. Keep that
+  offer the only solid blue block in view besides buttons.
 - **Readouts are real.** A label names a part and shows a fictional record, and says so. No invented telemetry,
   coordinates or status lights.
 

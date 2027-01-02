@@ -11,7 +11,7 @@ import RecordStory from "@/components/records/RecordStory";
 import { LOTS, tally } from "@/components/records/lots";
 import { RF_EVENTS } from "@/lib/analytics/events";
 import { TEAM } from "@/lib/content/company";
-import { CONTACT_PATH } from "@/lib/site";
+import { ASSESSMENT_PATH, CONTACT_PATH } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -20,7 +20,7 @@ const CHAPTERS: Chapter[] = [
   { id: "engine", name: "Engine", icon: "engine" }, { id: "parts", name: "Parts", icon: "parts" },
   { id: "complaint", name: "Complaint", icon: "complaint" }, { id: "findings", name: "Findings", icon: "findings" },
   { id: "check", name: "Check a repair", icon: "clipboardList" }, { id: "industries", name: "Industries", icon: "industries" },
-  { id: "rollouts", name: "New systems", icon: "newSystems" }, { id: "team", name: "Team", icon: "team" }, { id: "case", name: "Your case", icon: "yourCase" },
+  { id: "rollouts", name: "New systems", icon: "newSystems" }, { id: "team", name: "Team", icon: "team" }, { id: "case", name: "Free assessment", icon: "yourCase" },
 ];
 
 const unverified = tally("missing", "conflict");
@@ -34,7 +34,10 @@ export default function Home() {
             <h1>Historical intelligence for manufacturers</h1>
             <div className="hero-foot">
               <p>You’ve spent decades building your expertise. We make it accessible to every engineer who needs it.</p>
-              <Link className="button" href={CONTACT_PATH} data-rf-event={RF_EVENTS.contactClicked} data-rf-location="hero">Bring us a case</Link>
+              <div className="hero-ask">
+                <Link className="button" href={ASSESSMENT_PATH} data-rf-event={RF_EVENTS.secondaryClicked} data-rf-location="hero" data-rf-target="assessment">Get the free assessment</Link>
+                <Link className="link" href={CONTACT_PATH} data-rf-event={RF_EVENTS.contactClicked} data-rf-location="hero">Write to us</Link>
+              </div>
             </div>
           </div>
         </section>

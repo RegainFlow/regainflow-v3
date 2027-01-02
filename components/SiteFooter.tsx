@@ -6,7 +6,7 @@ import Icon from "@/components/Icon";
 import NavItemLink from "@/components/NavItemLink";
 import NewsletterSignup from "@/components/NewsletterSignup";
 import { RF_EVENTS } from "@/lib/analytics/events";
-import { CONTACT_EMAIL, CONTACT_HREF, GOV_SITE_URL, LOCATION, NAV, PROFILES, TAGLINE } from "@/lib/site";
+import { ASSESSMENT_PATH, CONTACT_EMAIL, CONTACT_HREF, GOV_SITE_URL, LOCATION, NAV, PROFILES, TAGLINE } from "@/lib/site";
 
 /** Laid out like the title block in the corner of an engineering drawing. */
 export default function SiteFooter() {
@@ -27,6 +27,11 @@ export default function SiteFooter() {
           </div>
           <AskAi />
         </div>
+        <Link className="title-block-offer" href={ASSESSMENT_PATH} data-rf-event={RF_EVENTS.secondaryClicked} data-rf-location="footer" data-rf-target="assessment">
+          <strong>Free assessment</strong>
+          <span>One real case, a 30-minute call and a written recommendation you keep.</span>
+          <b>$0<Icon name="nextStep" /></b>
+        </Link>
         {NAV.map(group => (
           <nav key={group.href} aria-label={group.label}>
             <p className="cell"><Link href={group.href}>{group.label}</Link></p>
