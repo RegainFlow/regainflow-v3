@@ -11,7 +11,6 @@ import Markdown from "@/components/Markdown";
 import NewsletterSignup from "@/components/NewsletterSignup";
 import PostCTA from "@/components/PostCTA";
 import ReadDepth from "@/components/ReadDepth";
-import ReadingModeToggle from "@/components/ReadingModeToggle";
 import ShareButton from "@/components/ShareButton";
 import { pickRelated } from "@/lib/blog.server";
 import { buildToc } from "@/lib/blog-toc";
@@ -22,7 +21,6 @@ import {
   type BlogPostSummary,
 } from "@/lib/content/blog";
 import { resolveAuthor } from "@/lib/content/blog-authors";
-import { READ_THEME_SCRIPT } from "@/lib/content/blog-reading";
 import { topicBySlug } from "@/lib/content/blog-topics";
 import {
   blogPostingJsonLd,
@@ -82,8 +80,7 @@ export default function BlogPostView({
   ];
 
   return (
-    <div className="rf-read rf-soft" data-theme="dark" suppressHydrationWarning>
-      <script dangerouslySetInnerHTML={{ __html: READ_THEME_SCRIPT }} />
+    <div className="rf-read" data-theme="dark">
 
       {preview ? (
         <p className="rf-draft-banner rf-utility" role="status">
@@ -133,7 +130,6 @@ export default function BlogPostView({
                 </p>
               </div>
               <div className="rf-byline-controls">
-                <ReadingModeToggle />
                 <ShareButton title={post.title} url={url} />
               </div>
               {preview ? null : <ExploreWithAI url={url} />}

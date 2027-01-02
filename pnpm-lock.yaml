@@ -41,9 +41,6 @@ importers:
       server-only:
         specifier: ^0.0.1
         version: 0.0.1
-      three:
-        specifier: 0.185.1
-        version: 0.185.1
     devDependencies:
       '@tailwindcss/postcss':
         specifier: ^4
@@ -87,6 +84,9 @@ importers:
       tailwindcss:
         specifier: ^4
         version: 4.3.3
+      three:
+        specifier: 0.185.1
+        version: 0.185.1
       tsx:
         specifier: ^4.23.12
         version: 4.23.12

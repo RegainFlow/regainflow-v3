@@ -2,36 +2,40 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { workflows } from "../../lib/content/workflow-review";
-import { groupBySlug, INDUSTRY_GROUPS, publicGroups } from "../../lib/content/industries";
-import { marketList } from "../../lib/content/markets";
+import { STUDY_TAGS } from "../../lib/content/industries";
+import { SECTORS } from "../../lib/content/sectors";
 import { studyArt } from "../../lib/content/study-art";
+import nextConfig from "../../next.config";
 import { NAV, SITE_URL } from "../../lib/site";
 import { studyEmail } from "../../lib/study-email";
 
-test("industry navigation resolves to unique pages in market order", () => {
+test("the menu, the record review and the industry pages name the same sectors", () => {
+  assert.equal(new Set(SECTORS.map(s => s.slug)).size, SECTORS.length);
   const links = NAV.find(item => item.href === "/industries")!.items;
-  assert.deepEqual(links.slice(0, marketList.length).map(item => item.href),
-    marketList.map(m => "/industries/" + m.slug));
-  assert.equal(new Set(INDUSTRY_GROUPS.map(g => g.slug)).size, INDUSTRY_GROUPS.length);
-  for (const market of marketList) {
-    assert.equal(groupBySlug(market.slug)?.name, market.name);
-  }
-  for (const slug of ["defense-aerospace", "public-safety", "federal-state-local", "infrastructure-utilities"]) {
-    assert.ok(groupBySlug(slug));
-  }
-  const manufacturing = groupBySlug("manufacturing")!;
-  assert.equal(marketList[0].slug, manufacturing.slug);
-  assert.match(manufacturing.metaTitle, /aerospace/i);
-  assert.ok(manufacturing.industries.some(i => /gas turbines/i.test(i.name)));
+  assert.deepEqual(
+    links.filter(link => link.href.startsWith("/industries/")).map(link => link.href),
+    SECTORS.map(s => "/industries/" + s.slug));
+  assert.deepEqual(workflows.map(w => w.sector.slug), SECTORS.map(s => s.slug));
+  for (const w of workflows) assert.ok(w.unit && w.test, w.sector.slug + " needs its own review");
 });
 
-test("the public lineup stays in sync without retiring historical tags", () => {
-  assert.deepEqual(marketList.map(m => m.slug), ["manufacturing", "healthcare", "franchises"]);
-  assert.deepEqual(workflows.map(w => w.sector), marketList.map(m => m.name));
-  assert.deepEqual(publicGroups.map(g => g.slug), [...marketList.map(m => m.slug), "defense-aerospace"]);
-  const links = NAV.find(item => item.href === "/industries")!.items;
-  assert.deepEqual(links.filter(link => !link.external).map(link => link.label), workflows.map(w => w.sector));
-  assert.ok(links.some(link => link.featured === "government" && link.external));
+test("published case studies keep the tags of the retired industry pages", () => {
+  for (const slug of ["manufacturing", "healthcare", "franchises", "federal-state-local", "public-safety", "infrastructure-utilities"]) {
+    assert.ok(STUDY_TAGS.includes(slug), slug);
+  }
+  assert.equal(new Set(STUDY_TAGS).size, STUDY_TAGS.length);
+});
+
+test("every retired industry address goes somewhere", async () => {
+  const config = ("redirects" in nextConfig ? nextConfig : (nextConfig as unknown as { default: typeof nextConfig }).default);
+  const redirects = await config.redirects!();
+  const pages = new Set(SECTORS.map(s => s.slug));
+  for (const slug of STUDY_TAGS.filter(tag => !pages.has(tag))) {
+    assert.ok(redirects.some(r => r.source === "/industries/" + slug), slug);
+  }
+  for (const slug of pages) {
+    assert.ok(!redirects.some(r => r.source === "/industries/" + slug), slug + " must not be redirected");
+  }
 });
 
 test("illustrated case studies open distinct, recipient-free email drafts", () => {

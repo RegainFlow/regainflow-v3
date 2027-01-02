@@ -1,33 +1,28 @@
-import Link from "next/link";
-import { IndustryIndex, Assessment } from "@/components/home/Sections";
+import CaseCall from "@/components/CaseCall";
+import SectorIndex from "@/components/home/SectorIndex";
+import { RF_EVENTS } from "@/lib/analytics/events";
 import { breadcrumbJsonLd, pageMetadata, serializeJsonLd } from "@/lib/seo";
 import { GOV_SITE_URL } from "@/lib/site";
-import { RF_EVENTS } from "@/lib/analytics/events";
 
 export const metadata = pageMetadata({
-  title: "AI engineering by industry",
-  description: "See how RegainFlow connects inspection records for manufacturers, resolves claim gaps for billing teams and standardizes quotes across franchise locations.",
+  title: "Manufacturing industries we serve",
+  description: "Medical devices, aircraft engines, gas turbines, defense systems, semiconductor tools, heavy equipment and industrial machinery: the record each one has to find.",
   path: "/industries",
 });
-
-export const revalidate = 60;
 
 export default function IndustriesPage() {
   return (
     <>
-      <header className="flow-wrap rf-spread">
-        <div>
-          <p className="flow-kicker">Industries we serve</p>
-          <h1>What’s holding up the next job<span>?</span></h1>
-        </div>
-        <p className="flow-deck">A repair waits for engineering. A payer denies a claim. Two stores quote the same order differently. See how we trace each problem back to the records behind it.</p>
+      <header className="wrap page-head">
+        <h1 className="site-h1">Manufacturing, and the records it leaves</h1>
+        <p>We work with companies whose products stay in service for years. Each sector keeps different paperwork and gets asked a different question about it.</p>
       </header>
-      <IndustryIndex standalone />
-      <aside className="flow-wrap rf-crosslinks">
-        <Link href="/industries/defense-aerospace" className="flow-link">Defense &amp; aerospace</Link>
-        <a href={GOV_SITE_URL} className="flow-link" data-rf-event={RF_EVENTS.capabilityStatementOpened} data-rf-location="industries_hub">Government contracting</a>
-      </aside>
-      <Assessment industry />
+      <SectorIndex surface="industries_hub" />
+      <section className="wrap page-note">
+        <h2>Make something else?</h2>
+        <p>If you can still be asked about a product years after you shipped it, the problem is probably familiar. Tell us what you build. Contracting officers will find our codes and past performance on the <a className="link" href={GOV_SITE_URL} data-rf-event={RF_EVENTS.capabilityStatementOpened} data-rf-location="industries_hub">government site</a>.</p>
+      </section>
+      <CaseCall location="industries_hub" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd("Industries", "/industries")) }} />
     </>
   );

@@ -1,12 +1,12 @@
 # RegainFlow — website
 
-Marketing site for RegainFlow, an AI engineering partner.
+Marketing site for RegainFlow: historical intelligence for manufacturers.
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · pnpm.
-The commercial homepage uses a preloaded WebP over the original ASCII field.
-Choosing Particles loads Three.js on demand. A 2D canvas draws the same geometry
-on devices without WebGL 2. The commercial shell loads Geist from `app/(site)/`.
-Government pages keep their own layout and styles.
+The commercial site draws machines as hologram blueprints in plain WebGL 2, from small files in
+`public/records/`, with a still image where WebGL 2 is missing. Its fonts and styles live in
+`app/(site)/`. Government pages keep their own layout and styles. Start with
+[docs/WEBSITE.md](docs/WEBSITE.md) and [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Requirements
 
@@ -30,10 +30,10 @@ lockfile that ships.
 
 | Route                                                          | Purpose                                                                                         |
 | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `/`                                                            | Interactive hero, selected work, industries, delivery and assessment. Featured work revalidates every minute. |
-| `/services`                                                    | Full Discover / Implement / Scale, the engagement path, the four capability layers, free assessment |
-| `/industries`                                                  | Six workflow examples, two specialty pages and published studies                       |
-| `/industries/[slug]`                                           | One group: sectors, where the work stalls, what we install, proof, and the assessment callout   |
+| `/` | The engine, the archive, the 300-lot walkthrough, the data plate and the sectors |
+| `/services` | A project as a shop traveler, what you buy, where it runs |
+| `/industries` | Seven manufacturing sectors. Retired industry addresses redirect here |
+| `/industries/[slug]` | One sector: its question, its records, what goes missing, what we build and how to judge it |
 | `/insights`                                                    | The hub: section pills, case studies, the newest report featured, blog rows, newsletter         |
 | `/insights/case-studies`                                       | Every case study, then the reports behind the work. A static segment, so `case-studies` is not a usable study slug |
 | `/insights/[slug]`                                             | One case study in full: context, constraints, our role, what we engineered, outcome, what next, then Related reading |
@@ -57,10 +57,11 @@ lockfile that ships.
 | -------------------------- | -------------------------------------------------------------------------------- |
 | `docs/DESIGN.md`           | The design system — brand, palette, type, the `.rf-*` contract                   |
 | `app/layout.tsx`           | Fonts, metadata, header, `main#main`, footer, organization JSON-LD               |
-| `app/globals.css`          | Palette tokens, type scale, the wave, navigation, cards, model styles, keyframes |
-| `lib/ascii/`               | The ASCII engine — `dither`, `field`, `monogram`                                 |
+| `app/globals.css` | Shared tokens and `.rf-*` classes, used by the government site and reset in `app/(site)/library.css` |
+| `components/records/`      | The WebGL hologram renderer, homepage story and the fictional lot register |
+| `scripts/records/`         | Bakes machine geometry into `public/records/` |
 | `lib/site.ts`              | Domain, contact destinations, positioning copy, navigation tree                  |
-| `lib/content/`             | Stages, layers, industries, company — authored copy. Case studies and reports are **types only**; the data is in Supabase |
+| `lib/content/` | Sectors, stages, company and other authored copy. Case studies and reports are **types only**; the data is in Supabase |
 | `lib/case-studies.server.ts` | Reads `public.case_studies`. Server only                                          |
 | `supabase/seed/`           | Authored rows, run by hand. Not migrations — see the file header                  |
 | `lib/seo.ts`               | JSON-LD builders and the `<` escape used before injection                        |
@@ -70,161 +71,16 @@ lockfile that ships.
 | `lib/mail.ts`              | Resend notification for contact submissions. Best-effort by design                |
 | `lib/email.ts`             | The newsletter's HTML emails: layout, confirmation, issue                          |
 | `supabase/migrations/`     | Schema: the form tables, `reports`, and `case_studies` — grants and RLS posture   |
-| `components/brand/`        | `AsciiField` (animated), `AsciiMonogram` (still)                                 |
+| `components/brand/` | `Wordmark` and the RF mark |
 | `components/Icon.tsx`      | The icon set. **The only module that may import `lucide-react`**                  |
 | `components/SiteNav.tsx`   | Desktop dropdowns and the mobile menu (the only navigation client component)     |
-| `components/stage-models/` | The isometric primitives and the four stage models                               |
-
-### The ASCII engine
-
-A dot halftone. `lib/ascii/dither.ts` maps a tone to one of ` · : •` through an
-8×8 Bayer matrix, so *density* traces the gradient and two neighbouring cells at
-the same tone can disagree. That disagreement is the texture. A per-cell
-threshold would band; random noise would fizz.
-
-The matrix is 8×8 rather than 4×4 because the ramp has only three intervals, so
-*all* the tonal resolution lives in the threshold — 64 steps between one dot and
-the next instead of 16. It is tone-neutral: swapping it changes measured ink
-density by nothing at all. What it buys is the monogram's extruded sides, which
-fade continuously with depth and terraced visibly at the coarser granularity.
-
-**Dots only — never block glyphs.** `▪ ▓ █` were tried and they fail
-structurally, not aesthetically. Square cells force `line-height` down to the
-monospace advance width (0.6), which is *less* than a glyph's em box, so block
-glyphs overlap their vertical neighbours and any dense region welds into a solid
-slab. No opacity or grid size fixes it. Every character in the ramp is ASCII or
-Latin-1: a glyph the font lacks falls back to another family with a different
-advance width and shears the whole grid.
-
-- **`field.ts`** — three wave trains bent by a slow vertical warp: two broad
-  sweeps crossing, and a shorter one at roughly twice the frequency for the
-  detail between them. A purely horizontal base read as scan lines; the bend is
-  what makes it water. A **black point** (0.46) matters more than it looks:
-  without it the dither marks about a quarter of the dark cells and the whole
-  field turns to grain instead of resolving into bands.
-
-  **Crests are shaped, not sinusoidal.** A sine is symmetric, and that symmetry
-  was the main reason the field read as a pattern rather than as water — real
-  swell has broad flat troughs and narrow crests. A gamma on the output buys the
-  asymmetry. It also costs density, because it drops the midtones where most
-  cells live, so it is paired with a `ceiling` of 1: the crests reach the largest
-  dot outright and the two together land within a few percent of the ink the flat
-  version carried. Measure that pairing rather than eyeballing it — the direction
-  is not obvious, and the gamma alone made the field a third *darker*.
-- **`monogram.ts`** — RF traced from `app/icon.png`. The R's bowl is a true
-  annulus, and almost everything else falls out of that: the outer disc reaches
-  back past the stem's right edge unaided, so there is no bottom bar, and the
-  sliver of Void that opens between stem and bowl needs no rule of its own. Two
-  details are easy to lose and both are load-bearing — the R's stem sits on a
-  *raised* baseline while its leg descends past it, and the F has no stem above
-  its mid arm, so its top arm hangs off the R's bowl.
-
-  **The extruded sides fade with depth.** Three flat tones read as an outline;
-  a continuous falloff reads as a solid. The front face, by contrast, is solid at
-  1.0 — the older "front never reaches 1.0" rule was guarding against block
-  glyphs welding into a slab, which is a property of the *ramp*, not of the tone.
-  A dot cannot weld at any density, and letting the face dither put roughly a
-  fifth of its cells on the smaller glyph, which read as noise.
-
-**The wordmark is the logo.** The navigation and footer render `RegainFlow` as
-text with a stacked `text-shadow` extrusion in Flow Blue, down and to the right
-along the isometric `+a` axis. No glyph component to keep in step, and it works
-at any string length.
-
-**Two extrusion axes, on purpose.** The wordmark and the stage diagrams share the
-isometric `+a` axis (0.866, −0.5, about 30°). The monogram does not: the icon's
-extrusion is steeper — a 4:5 slope, about 53° — and the mark follows the icon.
-Within the mark that slope does double duty, because the R's leg runs exactly
-parallel to the extrusion; both derive from one constant so they cannot drift
-apart, and that alignment is much of why it reads as one solid rather than as a
-letter with a shadow behind it.
-
-**`app/icon.png` is the source of truth for the mark, and the direction matters.**
-The letterform is drawn, not generated: the geometry in `monogram.ts` was traced
-off the PNG by sampling it and fitting primitives, so the favicon and the hero
-monogram are the same letterform because the code follows the file. (An earlier
-version of this ran the other way, generating the PNG from the geometry with a
-throwaway zlib encoder. That generator no longer exists.)
-
-Re-tracing, if the mark ever changes again: sample the PNG classifying each pixel
-to the *nearest* of Void / Flow Blue / warm white rather than thresholding on
-brightness — a strict threshold drops the antialiased boundary and insets every
-edge by a pixel or two, which shows up as a consistent one-cell shortfall on
-every outer edge at once. Then diff `isSolid()` against that mask on a fine grid.
-Check that diff and the rendered mark as two separate questions: at ~74 cells
-across, a letter unit is well under a cell, and chasing a sub-cell discrepancy
-into the geometry is how the letter-space definition gets corrupted.
-
-**Two tones, not two hues.** The hero monogram renders as two layers — front
-faces and extrusion — so they can be coloured separately. Both are blue; the
-*value* difference is what reads as three dimensions. A single flat colour
-collapsed R and F into one silhouette. The front layer is a window onto a
-gradient (`background-clip: text`) so a band of light can travel across it.
-
-**ASCII field animation.** The letterform is static, so `AsciiMonogram` is a
-plain server component with no loop and no hydration contract. `AsciiField`
-runs one `requestAnimationFrame` loop at 7fps, paused off-screen and on hidden
-tabs, and its phase advances with scroll offset as well as time — scrolling
-moves the water. It writes `textContent` through a ref and never through React
-(`suppressHydrationWarning` is there for exactly that), because an ancestor
-re-render would otherwise restore React's own child and snap the animation back.
-
-A drift was tried on the mark — its extrusion angle and depth breathing on two
-slow cycles — and taken back out. Two reasons, and the second is the real one.
-The front face is drift-invariant by construction (its silhouette is `isSolid`,
-which knows nothing about the extrusion), so animating cost a wasted 25,000-cell
-DOM write per frame for a layer that never changed. And the extrusion is only
-about five cells deep at the size this renders, so any amplitude small enough to
-read as calm moved its edge by well under a cell — what you saw was the dither
-flickering, not the mark turning. The grid is too coarse to carry the motion.
-
-Cells are **square**: `line-height` matches the monospace advance width, and
-`font-size` is derived from the container (`container-type: inline-size` plus a
-`--rf-cols` custom property). The monogram's geometry assumes square cells, and
-deriving the size means a grid fills its container by construction rather than
-by a lucky choice of constants.
-
-**The monogram wrapper centres itself; the `pre` inside it must not.** Firefox
-clips a `background-clip: text` background to the box of the containing block,
-and `container-type` makes the wrapper one — so an offset `pre` whose grid
-over-fills the height lost every glyph outside the wrapper's box, leaving a
-horizontal band through the middle of RF. Chrome paints the whole run and hides
-the difference entirely, so this will not show up in normal development.
-`.rf-ascii-mono` therefore goes auto-height and takes the `top: 50%` /
-`translate` itself, with the two layers at its origin. The field keeps the
-original arrangement on purpose: it paints a plain colour, so it was never
-affected, and its fade is a mask on a section-sized box that this would resize.
-
-Past the hero the motif carries through two devices and no more: `DitherReveal`
-resolves blocks out of dot-noise as they arrive, and `ProofStrip` holds one still
-field. Wavy section rules and wave bullets were tried and removed — repeated
-across every boundary the wave read as decoration. Section rules are plain
-hairlines; the wave belongs to the mark alone.
 
 ### Content lives in `lib/content`, not in components
 
 Home and `/services` render the same three services at different depths. Both read
 `lib/content/stages.ts`, so the summary and the full panels cannot drift. The same
-applies to layers, case studies, and company copy — and `app/llms.txt/route.ts`
+applies to sectors, case studies, and company copy — and `app/llms.txt/route.ts`
 generates from those modules too, so what an assistant quotes is what the site says.
-
-### The isometric models
-
-One coordinate helper (`components/stage-models/iso.tsx`) drives every model. The
-build sequences are declared only under `[data-play="true"]`, so the resting state —
-server output, JavaScript disabled, `prefers-reduced-motion` — is always the finished
-model. Nothing is hidden waiting on a trigger that might never fire.
-
-**The connection rule: a route may only begin and end at a `port` on a `BoxSpec`.**
-That is why solids are declared as objects rather than as inline props — a port is
-computed from the solid it belongs to, so a line cannot miss the face it is meant to
-touch. `Route` derives its own elbows, and every terminal gets a node. Reaching for
-`segment()` to draw a connection reintroduces the bug this file was rewritten to
-remove; `segment()` is for structure — posts and ground ties — not for flow.
-
-Three properties are worth re-checking after any model change, because a screenshot
-will not catch them: every route terminal lands on a solid face, no terminal lands on
-a *dimmed* (rejected) solid, and no vertex hangs outside the drawing's own ground.
 
 ### Analytics
 
@@ -594,9 +450,9 @@ clicks carry the `related_reading` surface.
 
 Authored during design, pending RegainFlow's commercial and legal review before launch:
 
-- the four "what this layer enables" lines in `lib/content/layers.ts`
-- the three principle detail lines and the manifesto entries in `lib/content/company.ts`
-- the engagement path in `lib/content/stages.ts` and the free assessment in `lib/content/assessment.ts`
+- the sector pages in `lib/content/sectors.ts`
+- the mission, vision and manifesto entries in `lib/content/company.ts`
+- the operations and engagement path in `lib/content/stages.ts` and the free assessment in `lib/content/assessment.ts`
 
 Deliberately absent:
 
@@ -611,19 +467,11 @@ Deliberately absent:
 
 ### Industries
 
-`lib/content/markets.ts` supplies the six links shared by the header, homepage and
-industry hub. Keep manufacturing first. Aircraft engines and industrial gas turbines
-are separate workflows within manufacturing. The next three markets are healthcare,
-franchises and distribution. The last two use the existing public agency and energy
-URLs. Defense and public safety remain accessible from the hub.
+`lib/content/sectors.ts` drives the seven sector pages, the menu, the sitemap entries, the
+assessment and the fact sheet. Each sector names a machine from `public/records/`. Only use
+published work as proof, and label invented examples as fictional. Industry pages retired in
+January 2027 redirect in `next.config.ts`.
 
-`lib/content/industries.ts` drives the eight pages, sitemap entries and list of sectors.
-Only use published work for proof. The interactive samples in `components/home/Example.tsx`
-are fictional. Each pair of brackets marks an exact match between a response and
-its source. Keep customer data out of these records.
-
-Featured case studies still come from the publishing pipeline. The homepage takes up
-to three featured studies, leading with aerospace if included. The slug mapping in
-`lib/content/study-art.ts` selects local illustrations for three existing stories.
-Other studies use their editorial images. The per-study mail link opens a draft in
+Case studies come from the publishing pipeline. The slug mapping in `lib/content/study-art.ts`
+selects local illustrations for existing stories; other studies use their editorial images. The per-study mail link opens a draft in
 the reader’s mail client. Separate outreach copy lives in [case-study-emails.md](docs/case-study-emails.md).

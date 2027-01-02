@@ -1,0 +1,87 @@
+/*
+ * Insights, reports, posts and studies. These share class names with the
+ * government site through app/globals.css; here they take the console theme.
+ */
+.marketing :is(.rf-eyebrow, .rf-utility, .rf-mech, .rf-tag, .rf-index, .rf-label) { font-family: var(--font-mono); font-size: .78rem; line-height: 1.35; letter-spacing: .005em; text-transform: none; font-weight: 400; }
+.marketing .rf-eyebrow::before, .marketing .rf-route-tick { display: none; }
+.marketing .rf-shell { max-width: 1760px; padding-inline: var(--gutter); }
+.marketing .rf-section { border: 0; }
+.marketing .rf-h1 { font-family: var(--font-head); font-stretch: 112%; font-size: clamp(2.1rem, 4.5vw, 5.3rem); line-height: 1.03; letter-spacing: -.04em; font-weight: 480; text-wrap: balance; }
+.marketing .rf-h2 { font-family: var(--font-head); font-stretch: 112%; font-size: clamp(1.6rem, 2.8vw, 3.2rem); line-height: 1.06; letter-spacing: -.04em; font-weight: 480; }
+.marketing .rf-h3 { font-family: var(--font-head); font-stretch: 112%; font-size: clamp(1.15rem, 1.5vw, 1.65rem); line-height: 1.16; letter-spacing: -.035em; font-weight: 480; }
+.marketing :is(.rf-body, .rf-lead) { color: var(--ink); font-size: 1.12rem; line-height: 1.5; }
+.marketing .rf-nav-link { color: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .22em; font-family: inherit; font-weight: 560; font-size: inherit; letter-spacing: 0; text-transform: none; }
+.marketing .rf-nav-link:hover { color: var(--flow-deep); text-decoration-thickness: 3px; }
+.marketing .rf-text-link { text-decoration: underline; text-underline-offset: .2em; }
+.marketing .rf-tag { border: var(--rule); border-radius: 0; padding: 3px 9px; color: var(--ink); background: none; }
+.marketing :is(.rf-card, .rf-case-cover, .rf-report-cover, .rf-public-report, .rf-public-lead, .rf-report-featured, .rf-blog-newsletter, .rf-pill, .rf-post-cta, .rf-author-box, .rf-disclosure, .rf-read-control, .flow-email, .rf-figure, .rf-gate) { border-radius: 0; box-shadow: none; }
+
+/* Forms */
+.marketing :is(.rf-input, .rf-textarea) { background: var(--paper); border: var(--rule); border-radius: 0; color: var(--ink); font: 500 1.1rem/1.4 var(--font-display); padding: .8em .9em; }
+.marketing :is(.rf-input, .rf-textarea)::placeholder { color: #8290af; opacity: 1; }
+.marketing :is(.rf-input, .rf-textarea):focus { outline: 3px solid var(--flow); outline-offset: 0; background: #0d1830; }
+.marketing .rf-label { color: var(--ink); font-size: .9rem; }
+.marketing :is(.rf-field-error, .rf-form-note, .rf-field-count) { font-size: .98rem; color: var(--soft); text-transform: none; letter-spacing: 0; }
+.marketing .rf-field-error { color: #ff9d8f; font-weight: 600; }
+
+/* Shelves on the hub */
+.shelf { padding-bottom: var(--room); scroll-margin-top: calc(var(--bar) + 20px); }
+.shelf > header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 30px; border-top: var(--rule); padding-block: 20px clamp(24px, 3vw, 50px); }
+.shelf > header > p { max-width: 26em; }
+.film video { width: 100%; aspect-ratio: 16 / 9; display: block; background: var(--sheet); object-fit: cover; }
+.film-credit { margin-top: 14px; font-size: .9rem; color: var(--soft); }
+.film-credit .link { display: inline; min-height: 0; padding: 0; font-size: inherit; }
+.shelf-list li + li { border-top: var(--hair); }
+.shelf-list a { display: grid; grid-template-columns: 1fr 3fr; align-items: baseline; gap: 4px 24px; padding-block: clamp(14px, 1.4vw, 24px); margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+.shelf-list strong { font-family: var(--font-head); font-stretch: 112%; font-size: clamp(1.15rem, 2.1vw, 2.35rem); font-weight: 480; line-height: 1.14; letter-spacing: -.04em; }
+.shelf-list a:hover { background: var(--band); color: var(--ink); } .shelf-list a:hover .cell { color: #fff; }
+.library-break { margin-top: var(--room); border-top: var(--rule); padding-top: 24px; }
+.library-note { max-width: 36em; font-size: 1.15rem; margin-block: 14px 34px; }
+.library-links { padding-block: 10px var(--room); }
+
+.rf-publications { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 5vw, 90px) clamp(16px, 2.4vw, 44px); }
+.rf-study { display: flex; flex-direction: column; align-items: flex-start; height: 100%; }
+.rf-study img { width: 100%; aspect-ratio: 2.02; object-fit: cover; margin-bottom: 16px; filter: grayscale(1) contrast(1.05); transition: filter .25s; }
+.rf-study:hover img { filter: none; }
+.rf-study h3 { font-size: clamp(1.3rem, 1.95vw, 2.25rem); line-height: 1.12; letter-spacing: -.04em; margin-block: 6px 12px; font-weight: 480; }
+.rf-study p { max-width: 38em; } .rf-study .link { margin-top: auto; }
+.rf-study:hover h3 { color: var(--flow-deep); }
+.report-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 44px); margin-top: clamp(40px, 5vw, 80px); }
+
+/* One wrong answer, one right page */
+.lesson { border-block: var(--rule); background: var(--band); color: var(--ink); margin-bottom: var(--room); }
+.lesson .wrap { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px clamp(28px, 5vw, 96px); align-items: center; padding-block: clamp(56px, 6.5vw, 120px); }
+.lesson p { font-size: 1.15rem; max-width: 33em; margin-top: 1.1em; font-weight: 400; }
+.lesson .lesson-answer { border-top: var(--rule); padding-top: 1em; min-height: 6em; }
+.lesson-sheet { border: var(--rule); background: var(--paper); color: var(--ink); padding: clamp(18px, 2.4vw, 42px); }
+.lesson .lesson-sheet > p { margin: 0; max-width: none; }
+.lesson-sheet > p:first-child { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 20px; }
+.lesson-row { display: grid; grid-template-columns: 1.2fr 1fr 1.1fr; width: 100%; text-align: left; font-family: var(--font-mono); }
+p.lesson-row { border-block: var(--rule); padding-block: 8px; color: var(--soft); font-size: 1rem !important; }
+button.lesson-row { font-size: clamp(1.15rem, 2.1vw, 2.4rem); letter-spacing: -.035em; padding-block: .6em; border-bottom: var(--hair); }
+button.lesson-row:hover { background: var(--pale); }
+button.lesson-row[aria-pressed="true"] { background: #24304c; color: #fff; box-shadow: 0 0 0 10px #24304c; position: relative; }
+button.lesson-row[aria-pressed="true"][data-right="true"] { background: var(--flow); box-shadow: 0 0 0 10px var(--flow); }
+
+/* Reading pages: square corners and hairline rules */
+.marketing :is(.rf-read-control, .flow-email, .rf-cta-primary, .rf-cta-secondary, .rf-pill, button.rf-button) { display: inline-flex; align-items: center; justify-content: center; gap: .6em; min-height: 52px; padding: .7em 1.2em; border: var(--rule); border-radius: 0; background: none; color: var(--ink); font: 560 1.08rem/1.2 var(--font-display); letter-spacing: 0; text-transform: none; text-decoration: none; cursor: pointer; }
+.marketing :is(.rf-cta-primary, .rf-pill[aria-current="page"]) { background: var(--flow); color: #fff; }
+.marketing :is(.rf-read-control, .flow-email, .rf-cta-primary, .rf-cta-secondary, .rf-pill):hover { background: var(--flow); border-color: var(--flow); color: #fff; }
+.marketing :is(.rf-cta-primary, .rf-cta-secondary, .rf-prose h2)::before { content: none !important; display: none !important; }
+.marketing .rf-prose h2 { font-family: var(--font-head); font-stretch: 112%; font-size: clamp(1.45rem, 2.2vw, 2.4rem); line-height: 1.12; letter-spacing: -.04em; font-weight: 480; color: var(--ink); }
+.marketing .rf-prose h3 { font-family: var(--font-head); font-stretch: 112%; letter-spacing: -.035em; font-size: clamp(1.15rem, 1.45vw, 1.5rem); font-weight: 480; color: var(--ink); }
+.marketing :is(.rf-takeaways, .rf-audio, .rf-gate, .rf-blog-newsletter, .rf-figure-steps ol, .rf-figure-bars ul) { border: 0; border-block: var(--rule); border-radius: 0; box-shadow: none; background: none; padding-inline: 0; color: var(--ink); }
+.marketing .rf-takeaways li { font-size: 1.15rem; grid-template-columns: 2.6rem minmax(0, 1fr); color: var(--ink); }
+.marketing .rf-takeaways li + li { border-top: var(--hair); padding-top: .7rem; }
+.marketing .rf-card { border: 0; border-top: var(--rule); border-radius: 0; background: none; padding: 1rem 0 0; }
+.marketing a.rf-card:hover .rf-h3 { color: var(--flow-deep); }
+.marketing .rf-glance > div { border: 0; border-top: var(--rule); border-radius: 0; background: none; padding: .9rem 0; }
+.marketing .rf-report-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 24px 48px; margin-top: clamp(40px, 5vw, 80px); }
+.marketing .rf-toc-inline { border-block: var(--rule); padding-block: .3rem; }
+.marketing .rf-toc-inline summary { font: 560 1.08rem/1.3 var(--font-display); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.rf-publications > :only-child { grid-column: 1 / -1; }
+
+@media (max-width: 900px) {
+  .rf-publications, .lesson .wrap, .report-row { grid-template-columns: minmax(0, 1fr); }
+  .shelf-list a { grid-template-columns: minmax(0, 1fr); }
+}

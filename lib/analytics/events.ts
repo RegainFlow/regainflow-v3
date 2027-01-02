@@ -116,8 +116,6 @@ export const RF_EVENTS = {
   /** The share button on a post, report or case study: native share sheet or
    *  copy-link. Carries `method` and `page` (blog_post, report, case_study). */
   pageShared: "page_shared",
-  /** Reading mode switched on a post. Carries `theme`. */
-  readingModeChanged: "reading_mode_changed",
   /** "Ask ChatGPT" / "Ask Claude" on a post, report or case study. `target`
    *  names the assistant and `surface` the kind of page. */
   exploreAi: "explore_ai",

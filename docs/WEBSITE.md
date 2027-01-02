@@ -2,39 +2,51 @@
 
 ## Direction
 
-**We own the fix.** A buyer should be able to identify a delay, see how our engineers approach it, and decide whether the work is worth funding. Start with aircraft engine overhaul. The same standard applies to gas turbines, billing, multi-location retail, distribution and public operations.
+**Historical intelligence for manufacturers.** A visitor should see within one screen that we work on old inspection, repair, test and service records, and that the answer to today's problem is often in them. The site speaks to manufacturing only. Sectors within manufacturing each get a page; the industries we left in January 2027 redirect to `/industries`.
 
-The approved glass stays on the homepage. RF is the interlocking mark traced from the original app icon. Use near-black #030509, paper #F6F8FF, cobalt #3969FF, source blue #98BCFF and muted #B1BBCE. Use Geist for reading and IBM Plex Mono for technical records. Align headings to the content margin. Give equipment illustrations room and keep an operator’s question beside the relevant mechanism.
+The look is a hologram blueprint on a dark ground. Old records are marks of light on a dial around the machine and sweep into the part they describe, and the machine comes apart to show its parts. See [DESIGN.md](DESIGN.md#commercial-site) for the rules.
 
 ## Page inventory and intent
 
 | Route family | What the visitor can do |
 | --- | --- |
-| Home | Transform the glass into the RF monogram, play the inspection film, explore industries or get an assessment. |
-| Services | Follow the same case across Discover, Build, Implement and Handoff. Rotate each stage model and open the four engineering layers. Trace the free review to the report. |
-| Assessment | Estimate annual handling time, change the assumptions, print a brief and book a human review. No lead form is required for the calculation. |
-| Industries | Navigate six markets and two specialty URLs. Compare the operational question to the baseline on each detail page. |
-| Insights | Watch the engine inspection, test a near miss on an inspection sheet, or explore field guides, reports and the blog. |
-| Field guides | Use illustrated exercises at `/work`. |
-| Case studies and reports | Read published rows in Supabase. The six editorial covers are local overrides. The original Storage objects remain available. |
-| Reports | Retain summaries, access controls, citation links and existing audio playback. |
-| Blog | Preserve posts, topic and author pages, pagination and draft preview protections. |
-| Compare | Review the Cyient and Quest Global guides, sources and questions for a side-by-side evaluation. |
-| Company | See the reason for founding the firm, the people responsible and the partners available. |
-| Contact and thanks | Send a short account of a delay or book directly. Keep server validation and success tracking. |
-| Fact sheet and machine-readable text | Use shared market and service definitions. Keep the sitemap aligned with editorial routes. |
-| Newsletter confirmation screens, privacy and government | Preserve existing copy where it describes actual product behavior or procurement records. Keep the separate government layout. |
+| Home | Turn a hologram engine and read the record on each part, scroll once to take it apart, watch 300 lots sort themselves for one complaint, set a serial number and revision to see whether an old repair applies, and pick a sector. |
+| Industries | Seven manufacturing sectors in `lib/content/sectors.ts`, each with its question, records, gaps, what we build and how to judge it. |
+| Services | Read a project as a shop traveler: operations 10 to 40, each with what we need, what the client gets and who signs it off. |
+| Assessment | Fill in a sentence to estimate what searching costs, slide to see how many working days come back, then print a test to run that week. Nothing typed there is stored or sent. |
+| Insights | Pick the right row on an inspection sheet, play the shop visit film, and open case studies, field guides, reports and posts. |
+| Field guides | Five checks at `/work` a team can run on its own records. |
+| Case studies | Manufacturing studies lead. Studies from other fields stay published under "Earlier work in other fields". |
+| Compare | The Cyient and Quest Global guides, with sources and questions. |
+| Company | The two founders, the commitments and the partners. |
+| Contact and thanks | Describe one case or book a call. |
+| Fact sheet and `/llms.txt` | Built from the same content modules as the pages. |
+| Newsletter, privacy and government | Existing copy. The government site keeps its own layout. |
 
-## Interaction and publishing
+## Content rules
 
-The commercial site reads published studies, reports and blog posts on the server. Production requires `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. The production secret stays out of previews. A preview or local development server missing either variable uses the read-only set of public rows in `lib/content/preview-publications.json`. Refresh this file from published rows if the editorial catalog changes. A configured environment always uses its own data, even if the result is empty.
+- Anything invented for an example is labeled fictional beside the example. The homepage register is in `components/records/lots.ts`; the counts in the text are computed from it.
+- No client, prospect or competitor claims beyond published, permitted work. A sector page describes the sector's problem and does not imply a client in it.
+- Starting figures in the estimate are illustrative and say so.
+- When revisiting a comparison, review the linked vendor material, date the revision and remove unsupported claims.
 
-Run `pnpm check:publications` with server credentials already available to check published rows and their public Storage references. New case-study uploads take precedence over the six legacy covers identified in `lib/content/study-art.ts`.
+## Machines
 
-Each stage has a stable anchor. The service and industry pages share the layer explorer. Users can read, select and rotate illustrations with reduced motion. The homepage and Insights share a single inspection film. Start playback only on request and keep instructional copy in the subtitle track and accessible exercise.
+`components/records/holo.ts` draws the machines in WebGL 2 with no library: a depth pass of glass surfaces, visible edges, hidden edges at a tenth of the light, the record marks, then a soft bloom. `stage.ts` runs it and places labels. To find the part under the pointer it draws part numbers into a small buffer and reads them back a frame later, so pointing matches the surface on screen. Pointing at a part sends for its records, and a click or tap keeps its label open. `MachineStage` starts only when it is nearly in view, because a page can hold three. Each machine is one file of 50 to 370 KB in `public/records/`: named parts, and for each piece its copies, vertices, edges and the direction it moves when the machine comes apart. They are baked from simple geometry:
 
-The 28-second shop visit film is served from the repository. Its serial numbers are illustrative. The Insights hover preview uses the opening of the earlier Kling render. The build caches that preview MP4 at `public/flow/inspection.mp4` and checks its size and container. A local copy takes priority over the remote fallback. Run `node scripts/cache-inspection.mjs` to keep an archival copy when moving the film to permanent storage. The media URL and byte count live in `lib/inspection-film.json`.
+```bash
+node --import tsx scripts/records/bake.mts            # all machines
+node --import tsx scripts/records/bake.mts excavator  # one
+```
 
-Six procedural models serve eight detail routes. The defense page shares the aircraft engine. Public safety shares the field radio. The models illustrate context and are not engineering specifications. If geometry changes, render a 1200 × 840 transparent WebP using the same stage at time zero, default yaw and pitch with the complete model in frame. Test the still with WebGL disabled. Check pointer drag, keyboard rotation and reduced motion with WebGL enabled.
+The geometry is in `scripts/records/machines.ts` and `shapes.ts`. Wrap each group in `named("Fan blades", …)`, and give the same name a fictional record in `components/records/labels.ts`. After changing one, replace its 1200 × 900 still, `public/records/<name>.webp`, which is what browsers without WebGL 2 show, and `<name>-menu.webp`, the machine alone on a transparent ground for the Industries menu. `pnpm test` checks that every machine unpacks, that every part has a record and that the still exists.
 
-Use written permission for named work. Separate design studies from connected systems, engagements through partners from named clients, and recovered time from money collected. Keep all customer records and pricing arrangements out of examples. When revisiting a comparison, review the linked vendor material, date the revision and remove any unsupported claims.
+## Guided scroll
+
+`components/home/GuidedScroll.tsx` moves the homepage one section for each scroll, Page Down or Space, and draws the section bar. Sections are the `CHAPTERS` in `app/(site)/page.tsx`, matched by element id. A section taller than the window gets extra stops, each starting on a whole paragraph or row. Touch uses CSS scroll snapping, and reduced motion jumps without a glide.
+
+## Publishing
+
+The commercial site reads published studies, reports and posts on the server. Production requires `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. The production secret stays out of previews. An environment missing either variable uses the public rows in `lib/content/preview-publications.json`; refresh it if the catalog changes. A configured environment always uses its own data, even if the result is empty.
+
+Run `pnpm check:publications` with server credentials available to check published rows and their Storage references. New case-study uploads take precedence over the covers in `lib/content/study-art.ts`. Case study rows may still carry the tags of retired industry pages; `STUDY_TAGS` lists what is accepted.

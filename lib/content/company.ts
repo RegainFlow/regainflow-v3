@@ -1,21 +1,13 @@
-import type { IconName } from "@/components/Icon";
-
-/**
- * Company positioning and team profiles.
- *
- * `IconName` is a type-only import, so this module still ships no runtime
- * dependency on the component layer — see `components/Icon.tsx` for why the
- * icon is a name here rather than a component.
- */
+/** Company positioning and team profiles. */
 
 export const MISSION =
-  "The person who knows the workaround should be in the room with the engineer who can fix it.";
+  "We make decades of engineering experience available to the next person who needs it.";
 
 export const MISSION_DETAIL =
   "We once spent months building exactly what a team asked for. On Monday, someone went back to their spreadsheet. We started RegainFlow to sit with that person before writing the first line of code.";
 
 export const VISION =
-  "A team should be able to explain what its software did, correct a mistake and change the workflow without calling the people who built it.";
+  "An engineer picks up an old part and can see what happened to it, what was decided, and whether that decision still applies. They don’t have to call anyone to find out.";
 
 export interface TeamMember {
   /**
@@ -61,7 +53,7 @@ export const TEAM: TeamMember[] = [
     slug: "leo-ramirez",
     name: "Leonardo J. Ramirez",
     role: "Co-founder & CEO",
-    bio: "Leonardo works with your operators to trace where a request stalls. He brings a full-stack and applied AI background to the job, from checking a payroll migration to finding the right inspection record for an engine part.",
+    bio: "Leonardo works with your operators to trace where a request stalls. He brings a full-stack and applied AI background to the job, from moving data between old and new systems to finding the right inspection record for an engine part.",
     detail: [
       "Leonardo served as a U.S. Army officer in engineering, signal and cyber warfare roles. His engineering work spans aerospace, defense and enterprise software.",
     ],
@@ -88,44 +80,10 @@ export function authorBySlug(slug: string): TeamMember | undefined {
   return TEAM.find((member) => member.slug === slug);
 }
 
-/**
- * What clients are actually buying, beyond the deliverable.
- *
- * Three parallel principles, not three steps — there is no order here, and the
- * `01/02/03` these used to carry implied one. They take icons instead; see
- * `docs/DESIGN.md` for when each treatment applies.
- */
-export const PRINCIPLES: {
-  icon: IconName;
-  title: string;
-  detail: string;
-}[] = [
-  {
-    icon: "workflow",
-    title: "Strategy through production",
-    detail:
-      "The people who frame the opportunity stay accountable for what ships.",
-  },
-  {
-    icon: "team",
-    title: "Embedded collaboration without hidden handoffs",
-    detail:
-      "We work inside your repositories, your review process, and your delivery rhythm.",
-  },
-  {
-    // The site already says "hand you the keys" in `STAGES`; this is that
-    // sentence's mark.
-    icon: "keys",
-    title:
-      "Flexible ownership: continue together, scale down, or transfer cleanly",
-    detail:
-      "Documentation, runbooks, and working sessions make a handoff a decision rather than a rescue.",
-  },
-];
-
 export const MANIFESTO = [
-  { claim: "Walk through the last case.", detail: "Start with the person everyone calls when work stops. Ask them to show the exception that the procedure leaves out." },
-  { claim: "Say when a smaller fix will do.", detail: "If an approval needs an owner, assigning one may solve the problem. We’ll tell you before we quote a build." },
-  { claim: "Agree on the test first.", detail: "Write down today’s delay, what counts as an error and who will judge the change. Run the same test after rollout." },
-  { claim: "Leave the controls with your team.", detail: "We document the decisions, walk through recovery and let your team run a release. You decide how much support to keep." },
+  { claim: "Start from a real case.", detail: "We begin with a case your team has closed and the engineer who closed it. Ask them about the part the procedure leaves out." },
+  { claim: "Say when a smaller fix will do.", detail: "If an approval only needs an owner, naming one may solve the problem. We’ll tell you before we quote a build." },
+  { claim: "Show what we couldn’t verify.", detail: "A missing page is listed as missing. When two records disagree you see both, and your engineer decides." },
+  { claim: "Agree on the test first.", detail: "Before we build, we write down today’s time, what counts as an error and who will judge. The same test runs at the end, and you see our mistakes too." },
+  { claim: "Leave the controls with your team.", detail: "You get the code, the test cases and a trained owner. How much support you keep is up to you." },
 ];

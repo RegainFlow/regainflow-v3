@@ -2,18 +2,53 @@
 
 ## Commercial site
 
-See [the website plan and page inventory](WEBSITE.md) for the current commercial routes. The diagram and positioning sections below also document earlier layouts retained in the shared system.
+See [the website plan](WEBSITE.md) for routes and intent. These rules apply inside `.marketing`
+(everything in `app/(site)`). The rest of this document covers the government site and the
+shared `.rf-*` classes, which `app/(site)/library.css` resets for the console theme.
 
-Use `app/(site)/marketing.css` and `components/home` for the commercial layout and homepage.
-The `.marketing` wrapper scopes the near-black canvas, Geist type and pill controls to this route group.
-The government site and shared publishing tools retain the base system below.
+- **Colour.** A hologram on a dark ground. Void `#050912` is the ground, Navy `#0a1222` and `--band` carry panels.
+  Flow Blue `#2f6bff` marks what can be pressed or what is selected, always with white text. Blue
+  text uses `--flow-deep`. No other hues, drop shadows or glowing text. Only the machines and the time blocks glow.
+- **Type.** Mona Sans: wide and firm for headings, normal width for reading. B612 Mono, drawn for
+  aircraft cockpit displays, for serials, job numbers and short labels only. Both are open
+  licensed; the licenses sit beside the fonts in `app/(site)/`.
+- **Shape.** Square corners and hairline rules. Tables look like parts lists, a project is a shop
+  traveler. Nothing imitates paper.
+- **Missing records** are a dashed outline, everywhere.
+- **Headings** state the page's content or ask the engineer's question. No label above a heading,
+  no slogan, no icon in a tile.
+- **Motion** explains something: every old record is a mark of light on a dial around the machine,
+  and a part’s marks lift off and sweep into it, a machine comes apart so its parts can be named, lots sort by finding. One scroll on the homepage carries the
+  page to the next section and stops there, and the bar along the bottom shows and jumps to
+  sections. On a touch screen one swipe moves the engine walkthrough exactly one step, however
+  long the swipe is. Reduced motion cuts between the resting points. Without WebGL 2 a still takes its
+  place.
+- **Machines** are blueprints: glass surfaces, thin edges, faint hidden lines. Every piece belongs
+  to a named part, and pointing at a part lights all of it. Turn the light down before adding more
+  lines; they should be easy to look at for a minute.
+- **One screen each.** On a landscape window every homepage section fills one screen. Size its type
+  and padding with `--f`, which follows the tighter side of the window, and check 1366 × 650 and a
+  short, wide window as well as 1440 × 900.
+- **The section bar** gives every homepage section an icon, so the bar still reads when it is narrow and
+  only the current section shows its name.
+- **Wind** around the hero engine is background: a few slow, faint streamlines that go through the fan or
+  close around the nacelle. If you notice it before the headline, turn it down.
+- **Records are light, never paper.** No icons of sheets or files anywhere near a machine.
+- **Menus.** Every header item opens a panel of its pages on a wide screen. Each panel, the header
+  button, the footer and the closing section offer the free assessment, priced at $0. Keep that
+  offer the only solid blue block in view besides buttons.
+- **Readouts are real.** A label names a part and shows a fictional record, and says so. No invented telemetry,
+  coordinates or status lights.
 
-The commercial header and footer use `components/brand/Wordmark.tsx`. The hero pairs
-the original `AsciiField` with `public/flow/glass.webp` or the Three.js particle sculpture.
-Keep both layers connected to the motion control and respect reduced motion on first load.
-The project reel has its own transport. Use technical illustrations in `public/flow` for
-published examples, with source evidence clearly labeled whenever it is fictional.
+| File | Holds |
+|---|---|
+| `app/(site)/site.css` | Tokens, header, footer, homepage, shared table and link styles |
+| `app/(site)/pages.css` | Industries, services, company, assessment, contact, guides |
+| `app/(site)/library.css` | Insights, and the shared `.rf-*` classes in the console theme |
+| `components/records/` | The hologram renderer, part records, the homepage story, the fictional register |
+| `lib/og.tsx` | Social cards: dark ground, the hologram engine, status row along the bottom |
 
+---
 
 This document describes **what the rules are and why they cannot be broken**. The
 [README](../README.md) describes **how the machinery works** — the Bayer matrix behind the
@@ -38,9 +73,9 @@ are **not defined**, and are listed as gaps at the end rather than invented here
 | | |
 |---|---|
 | **Name** | RegainFlow |
-| **Category** | AI engineering partner |
-| **Tagline** | We fix the work your team holds together by hand. |
-| **Audience** | Our main focus is manufacturing, especially aerospace and industrial gas turbines. We also build tools for healthcare teams, franchise operators, distributors, public agencies and energy producers. |
+| **Category** | Historical intelligence for manufacturers |
+| **Tagline** | You’ve spent decades building your expertise. We make it accessible to every engineer who needs it. |
+| **Audience** | Manufacturers of complex equipment: medical devices, aircraft engines, gas turbines, defense systems, semiconductor equipment, heavy equipment and industrial machinery. |
 | **Mission** | Give the people doing the work a direct line to the engineers who can fix it. |
 
 Source of truth: `lib/site.ts` and `lib/content/company.ts`. These are constants, not prose —
@@ -106,7 +141,7 @@ manifesto commits against things. That is what makes the commitments legible.
 
 ## The mark
 
-`app/icon.png` is the source of truth. It is **drawn, not generated** — `lib/ascii/monogram.ts`
+`app/icon.png` is the source of truth. It is **drawn, not generated** — `components/brand/Wordmark.tsx`
 traces it, so the geometry follows the icon and never the other way round.
 
 **Construction.** Interlocked R and F sharing a diagonal, extruded down-and-right. The front
@@ -133,8 +168,7 @@ text-shadows** rather than one, so the offset reads as a solid side instead of a
 |---|---|
 | Header, footer | `.rf-wordmark .rf-wordmark-3d` — the word, extruded |
 | Vector mark | `.rf-mark` with `.rf-mark-face` / `.rf-mark-depth`; 1.375rem tall, 1.5rem from `lg` |
-| Commercial hero | Glass or particle sculpture over the original ASCII field |
-| OG cards | The same two dot layers, 380px of a 1200px card |
+| Commercial header, footer | `components/brand/Wordmark.tsx`: light face, blue depth, on Void |
 | Footer watermark | `REGAINFLOW` as SVG `text` with `textLength` |
 
 The watermark is SVG rather than styled text because CSS `font-size` cannot guarantee the fit —
@@ -142,8 +176,7 @@ width depends on font metrics. `textLength="1000"` pins it to the container at a
 `lengthAdjust="spacing"` absorbs the difference in tracking instead of distorting the glyphs.
 
 **Never:** recolor the face or the depth; add a drop shadow or glow beyond the defined
-extrusion; place the mark on a light ground (none is defined); stretch it — the ASCII cell must
-stay square or the letterform distorts.
+extrusion; stretch it.
 
 ## Iconography
 
@@ -286,16 +319,11 @@ So:
   isometric drawings read as ghosts; `rf-line` is 2.6:1 — legible, still well under Flow Blue,
   so the accent leads.
 
-### Dark only
+### Dark base, light wrappers
 
-The site is dark. `color-scheme: dark` is set on `:root`, `themeColor` matches Void, and
-`colorScheme: "dark"` is declared in the viewport export. Building a light theme means defining
-a second full palette with its own measured ratios — it is not a matter of inverting these.
-
-There is exactly one light palette, and it is scoped: it redefines the eight tokens on a wrapper,
-never on `:root`. Two wrappers use it — `.rf-gov` (light by default) and `.rf-read`, the blog
-post's reading mode (dark by default, light on request). See [Articles](#articles). Do not add a
-third wrapper without measuring its surfaces against the palette.
+The shared tokens in `app/globals.css` are dark. Two wrappers redefine them as light: `.rf-gov`
+and `.rf-read`, which the blog post sets to `data-theme="light"`. The commercial site sets its
+own ground in `site.css`. Do not add another wrapper without measuring its contrast.
 
 ### Surface hierarchy
 
@@ -367,8 +395,7 @@ than scanning. Its rules come from `docs/blogs_seo/blog_ui_ux.md`; the reasoning
 - **Contrast, measured.** Dark body `#bcc4d0` on Void 11.0:1; light body `#2b3445` on
   `#f6f7fa` 11.7:1. Slate 6.7:1 dark, 7.0:1 light. Flow Soft links 7.4:1 dark, 6.2:1 light —
   and underlined, so colour is never the only cue.
-- **Reading mode.** `ReadingModeToggle` sets `data-theme` on `.rf-read`; an inline script
-  applies a saved choice before paint. The site header and footer stay dark.
+- **Theme.** Posts are always dark, on the same ground as the rest of the commercial site.
 - **First screen.** Breadcrumb, H1, deck, byline with published and updated dates, then key
   takeaways. A cover image, where there is one, sits below the takeaways, never above the title.
 - **Navigation.** Posts with three or more sections get a sticky TOC rail at lg and an
@@ -390,10 +417,6 @@ than scanning. Its rules come from `docs/blogs_seo/blog_ui_ux.md`; the reasoning
   `16 Sep, 2026 / Topic`, the title and a two-line excerpt, separated by space, not rules.
   Topic and author pages use the same pills and rows. No hairlines between sections; one
   Navy newsletter panel is the only tonal step.
-- **Softness, Insights only.** Approved by the owner: `.rf-soft` on every Insights page (the
-  hub, the blog, reports and case studies) rounds avatars, pills and tags fully and gives
-  images, cards, panels, figures, fields and controls a 6–8px radius. The rest of the site
-  stays square; do not extend `.rf-soft` beyond Insights without asking.
 - **One shape across Insights.** Report and case study pages follow the post: breadcrumb
   (`Crumbs`), H1, the summary as the deck, then Share and Explore with AI. A report's
   findings use the same numbered panel as a post's TL;DR (`Findings`). Each ends with
@@ -522,12 +545,6 @@ inherit both — see [Adding a form](#10-adding-a-form).
 have none. This is a system of hairlines and right angles — a rounded card reads as borrowed
 from another system.
 
-**The one exception is Insights.** The blog, report, case study and hub pages sit in
-`.rf-soft`, which the owner approved in September 2026 (blog first, then all of Insights):
-round avatars, pills and tags, and a 6–8px radius on images, cards, panels, figures, fields
-and controls. See [Articles](#articles). It stays scoped to Insights; extending it anywhere
-else is a brand decision, not a styling one.
-
 **The route stub.** `.rf-cta-primary::before` is a 14px Flow Blue rule that extends to 24px on
 interaction. It is the same 14px mark the disclosure marker opens with and the same tick the
 marquee rows carry — one vocabulary, three places.
@@ -579,42 +596,9 @@ interactive.
 
 ## 5. Adding a diagram
 
-One projection for every model, so they read as a set: `+a` right-and-down, `+b` left-and-down,
-`+c` straight up. The primitives are in `components/stage-models/iso.tsx`; the projection math
-and **the port/route rule** are documented in the [README](../README.md#the-isometric-models)
-and are not repeated here.
-
-The stroke vocabulary is the design half, and each class means something:
-
-| Class | Meaning |
-|---|---|
-| `.rf-iso-line` | Structure. `rf-line`, 1px. Navy fill so overlapping solids occlude. |
-| `.rf-iso-accent` | The subject. Flow Blue, 1.5px. |
-| `.rf-iso-route` | Flow between solids. Flow Blue, 1.5px. |
-| `.rf-iso-dim` | Considered and not chosen. Hairline. Still there, no longer the subject. |
-| `.rf-iso-ghost` | Absent or implied. Slate, dashed. |
-| `.rf-iso-grid` / `.rf-iso-ground` | The plane the model sits on. Recedes. |
-| `.rf-iso-node` / `.rf-iso-node-muted` | Route terminals — filled, or outlined. |
-| `.rf-iso-pulse` | Traffic. Flow Soft, `stroke-dasharray: 3 22`. |
-| `.rf-iso-spine` | The through-line of a stack. Drawn *before* the plates so each occludes it. |
-| `.rf-iso-scan` / `.rf-iso-select` | The sweep that searches, and the cell that survives it. |
-| `.rf-iso-thin` | Slate 1px — light structure that is not part of a solid. |
-| `.rf-iso-dot` / `.rf-iso-dot-muted` | Points that are not route terminals. |
-
-The framed container adds `.rf-iso-caption` above the drawing, with `.rf-iso-state` (Flow Soft)
-for its right-hand status. Below `lg`, `.rf-model-pin` sticks the model under the header while
-its rows are tapped — otherwise a tap changes a drawing that has already scrolled away.
-
-`ClosingCTA` uses a flatter set for its converging-routes glyph: `.rf-route`, `.rf-head`,
-`.rf-cta-pulse`, with `.rf-annotation` for labels. `.rf-route-tick` is the standalone version —
-an 18px Flow Blue rule with a square terminal, used to introduce a response line.
-
-**Every route gets a node at each end.** That is what makes a line read as attached rather than
-as lying across the drawing. A terminal must never land on a dimmed solid.
-
-Diagram labels use `.rf-plane-label` (Flow Soft) and `.rf-plane-name` (Slate, uppercase); both
-go Warm when their plane is active. Unlabelled slabs tell the reader nothing — a diagram that
-names nothing is doing no work.
+The isometric models were retired with the January 2027 redesign. On the commercial site, show a
+real document form (an inspection sheet, a parts list, a traveler) before drawing a diagram.
+Case study artifacts still use the shared classes described above.
 
 ## 6. Adding motion
 
@@ -665,21 +649,9 @@ These are floors, not guidelines. The site currently meets all of them.
 - **Pointer-aware copy.** "Hover a layer" is wrong on a phone. Both words ship and CSS picks
   via `.rf-on-pointer` / `.rf-on-touch`, so it stays correct with JS off.
 
-## 8. The wave — a closed list
+## 8. The wave
 
-The wave motif appears in **three places and no more**:
-
-1. The RF monogram — nav and vector mark
-2. The hero ASCII field
-3. `.rf-ascii-echo`, one still, near-imperceptible reprise in `ProofStrip`
-
-That is the whole list. Wavy section rules and wave bullets were built and removed: repeated at
-every boundary, the wave read as decoration rather than as identity. **Section rules are plain
-hairlines.** Past the hero, the halftone carries through two devices only — `DitherReveal` and
-the `ProofStrip` field.
-
-Adding a fourth appearance is the most likely way to dilute the identity, and it will look
-locally reasonable every time.
+Retired from the commercial site with the January 2027 redesign. Do not reintroduce it.
 
 ## 9. Changing a token
 
@@ -793,11 +765,10 @@ and a route out when nothing is published, rather than an empty grid.
 | `app/layout.tsx` | Font loading, `themeColor`, `colorScheme`, metadata |
 | `app/icon.png` | The mark — source of truth |
 | `lib/site.ts` | Positioning, tagline, audience, contact, profiles, nav tree |
-| `lib/content/` | All copy: stages, layers, case studies, company, reports |
+| `lib/content/` | All copy: sectors, stages, case studies, company, reports |
 | `lib/forms.ts` | Field limits and validators. **No imports** — read by client and server both |
 | `lib/supabase.ts` | The secret-key client. Server only |
 | `supabase/migrations/` | The two tables the forms write to, their grants, and their RLS posture |
 | `lib/og.tsx` | The OG card **and a hand-mirrored copy of the palette** |
-| `lib/ascii/monogram.ts` | The mark's geometry, traced from the icon |
+| `components/brand/Wordmark.tsx` | The mark, traced from the icon |
 | `components/Icon.tsx` | The icon set. **The only module that may import `lucide-react`** |
-| `components/stage-models/iso.tsx` | Isometric primitives |

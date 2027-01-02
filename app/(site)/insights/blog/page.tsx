@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { PAGE_SIZE, PostList, TopicChips } from "@/components/BlogArchive";
 import { BlogFeatured } from "@/components/BlogCard";
-import ClosingCTA from "@/components/ClosingCTA";
+import CaseCall from "@/components/CaseCall";
 import DitherReveal from "@/components/DitherReveal";
 import NewsletterSignup from "@/components/NewsletterSignup";
 import PageHeader from "@/components/PageHeader";
@@ -47,10 +47,8 @@ export default async function BlogPage() {
   const featured = posts.filter((post) => post.featured).slice(0, FEATURED_SLOTS);
 
   return (
-    <div className="rf-soft">
+    <div>
       <PageHeader
-        open
-        eyebrow="Insights"
         title="Blog"
         lead="Short notes from our engineers on the decisions, tests and tradeoffs behind the systems we build."
         meta={
@@ -132,7 +130,7 @@ export default async function BlogPage() {
         </>
       )}
 
-      <ClosingCTA />
+      <CaseCall />
 
       <script
         type="application/ld+json"

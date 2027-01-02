@@ -23,7 +23,7 @@ export default function NavItemLink({
   children,
 }: {
   item: NavLink;
-  className: string;
+  className?: string;
   /** Panel dismissal, where the surface has a panel to dismiss. */
   onClick?: () => void;
   children: ReactNode;

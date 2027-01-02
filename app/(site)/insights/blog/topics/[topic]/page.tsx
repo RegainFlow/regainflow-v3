@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { PostList, TopicChips } from "@/components/BlogArchive";
-import ClosingCTA from "@/components/ClosingCTA";
+import CaseCall from "@/components/CaseCall";
 import PageHeader from "@/components/PageHeader";
 import { getPosts } from "@/lib/blog.server";
 import { BLOG_TOPICS, topicBySlug } from "@/lib/content/blog-topics";
@@ -66,8 +66,8 @@ export default async function TopicPage({
   const ordered = pillar ? [pillar, ...posts.filter((post) => post !== pillar)] : posts;
 
   return (
-    <div className="rf-soft">
-      <PageHeader open eyebrow="Blog" title={topic.name} lead={topic.intro} />
+    <div>
+      <PageHeader title={topic.name} lead={topic.intro} />
 
       <section className="rf-section rf-section-open" aria-labelledby="in-topic">
         <div className="rf-shell rf-blog-archive">
@@ -96,7 +96,7 @@ export default async function TopicPage({
         </div>
       </section>
 
-      <ClosingCTA />
+      <CaseCall />
 
       <script
         type="application/ld+json"

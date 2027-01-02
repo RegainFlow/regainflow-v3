@@ -1,5 +1,5 @@
-import { marketList } from "@/lib/content/markets";
-import { RF_EVENTS, type RfEvent } from "@/lib/analytics/events";
+import type { RfEvent } from "@/lib/analytics/events";
+import { SECTORS } from "@/lib/content/sectors";
 
 export const SITE_NAME = "RegainFlow";
 
@@ -61,6 +61,9 @@ export const GOV_PREVIEWS = {
 /** The canonical contact route. Every contact CTA on the site points here. */
 export const CONTACT_PATH = "/contact";
 
+/** What the free assessment is and how to book it. Every "Free assessment" button opens this, below the estimate. */
+export const ASSESSMENT_PATH = "/assessment#assessment";
+
 /**
  * The `mailto:`, kept as a pre-structured draft so an email arrives with the
  * three things we need in order to reply usefully.
@@ -72,7 +75,7 @@ export const CONTACT_PATH = "/contact";
  * as a fact and happens to be clickable — `/contact`, `/company#contact`, and
  * `/llm-info`. Do not route a button here.
  */
-export const CONTACT_HREF = `mailto:${CONTACT_EMAIL}?subject=AI%20transformation%20inquiry&body=Organization%3A%0AWhat%20are%20you%20trying%20to%20move%20into%20production%3F%0ATimeline%3A`;
+export const CONTACT_HREF = `mailto:${CONTACT_EMAIL}?subject=One%20case%20from%20our%20records&body=What%20someone%20had%20to%20find%3A%0AWhere%20they%20looked%3A%0AWho%20was%20waiting%3A`;
 
 /**
  * The two CTAs, each named for where it goes.
@@ -122,25 +125,21 @@ export const LOCATION = "Orlando, Florida";
 /** Year and month the company was founded, as schema.org `foundingDate`. */
 export const FOUNDED = "2025-01";
 
-/**
- * Cased for use mid-sentence as well as in the eyebrow, which is why "AI" is
- * capitalized and nothing else is. Two call sites drop it into running prose —
- * `app/llm-info/page.tsx` and the reports OG card — and both used to lowercase
- * it, which turned the term into "ai engineering" and left one of them reading
- * "a ai". Render this constant as written; the eyebrow's own CSS handles caps.
- */
-export const POSITIONING = "Software & AI engineering";
+/** Rendered as written, so keep it usable mid-sentence. */
+export const POSITIONING = "Historical intelligence for manufacturers";
 
-export const TAGLINE = "We fix the work your team holds together by hand.";
+export const TAGLINE = "You’ve spent decades building your expertise. We make it accessible to every engineer who needs it.";
 
 export const AUDIENCE =
-  "Our main focus is manufacturing, especially aerospace and industrial gas turbines. We also build tools for healthcare teams and franchise operators.";
+  "We work with manufacturers of complex equipment: medical devices, aircraft engines, gas turbines, defense systems, semiconductor tools, heavy equipment and industrial machinery.";
 
 export interface NavLink {
   label: string;
   href: string;
   /** One line, shown in the dropdown. Says what the section is for. */
   hint: string;
+  /** A still shown above the label in the desktop menu. */
+  picture?: string;
   /** Set only where the items genuinely are a sequence. */
   index?: string;
   /** Renders below a rule, as a secondary route out of the panel. */
@@ -165,129 +164,43 @@ export interface NavGroup {
   items: NavLink[];
 }
 
-/** Shared across the desktop menu, phone menu and footer. */
+/** Shared across the header, phone menu and footer. */
 export const NAV: NavGroup[] = [
-  {
-    label: "Services",
-    href: "/services",
-    items: [
-      {
-        index: "01",
-        label: "Discover",
-        href: "/services#discover",
-        hint: "Trace a case and measure the delay",
-      },
-      {
-        index: "02",
-        label: "Build",
-        href: "/services#build",
-        hint: "Connect the records and test the fix",
-      },
-      {
-        index: "03",
-        label: "Implement",
-        href: "/services#implement",
-        hint: "Roll out the change with your team",
-      },
-      {
-        index: "04",
-        label: "Handoff",
-        href: "/services#scale",
-        hint: "Verify the result and transfer ownership",
-      },
-      {
-        label: "Free assessment",
-        featured: "assessment",
-        href: "/assessment",
-        hint: "Estimate time lost and get a written plan",
-        secondary: true,
-      },
-    ],
-  },
   {
     label: "Industries",
     href: "/industries",
+    items: SECTORS.map(({ slug, name, makes, machine }) => ({ label: name, href: `/industries/${slug}`, hint: makes, picture: `/records/${machine}-menu.webp` })),
+  },
+  {
+    label: "How we work",
+    href: "/services",
     items: [
-      ...marketList.map(({ slug, name, hint }) => ({
-        label: name,
-        href: `/industries/${slug}`,
-        hint,
-      })),
-      {
-        label: "Government contracting",
-        featured: "government",
-        href: GOV_SITE_URL,
-        hint: "Capability statement and past performance",
-        external: true,
-        secondary: true,
-        event: RF_EVENTS.capabilityStatementOpened,
-      },
+      { label: "Walk through a case", href: "/services#discover", hint: "Follow the last one from complaint to answer" },
+      { label: "Build the history", href: "/services#build", hint: "Recover the records and connect them" },
+      { label: "Run both methods", href: "/services#implement", hint: "Compare against cases with known answers" },
+      { label: "Hand it over", href: "/services#scale", hint: "Your team repeats the review without us" },
+      { label: "Cost calculator", href: "/assessment", hint: "Estimate what the searching costs today" },
     ],
   },
   {
     label: "Insights",
     href: "/insights",
     items: [
-      {
-        label: "Case studies",
-        href: "/insights/case-studies",
-        hint: "What we built and how we checked it",
-      },
-      {
-        label: "Field guides",
-        href: "/work",
-        hint: "Practical checks to try on your own systems",
-      },
-      {
-        label: "Comparisons",
-        href: "/compare",
-        hint: "RegainFlow, Cyient and Quest Global",
-      },
-      {
-        label: "Reports",
-        href: "/insights/reports",
-        hint: "Research, with an audio version",
-      },
-      {
-        label: "Blog",
-        href: "/insights/blog",
-        hint: "Shorter notes from the work",
-      },
+      { label: "Case studies", href: "/insights/case-studies", hint: "What we built and how we checked it" },
+      { label: "Field guides", href: "/work", hint: "Checks to try on your own records" },
+      { label: "Reports", href: "/insights/reports", hint: "Research, with an audio version" },
+      { label: "Blog", href: "/insights/blog", hint: "Shorter notes from the work" },
+      { label: "Comparisons", href: "/compare", hint: "RegainFlow, Cyient and Quest Global" },
     ],
   },
   {
     label: "Company",
     href: "/company",
     items: [
-      {
-        label: "About",
-        href: "/company#about",
-        hint: "Who you would be working with",
-      },
-      // An anchor rather than a route. The section is short enough to live on
-      // `/company`, and a fifth top-level group is not available anyway — see
-      // `components/SiteNav.tsx` on why four groups plus the CTA already force
-      // the `lg` breakpoint.
-      {
-        label: "Partner network",
-        href: "/company#partners",
-        hint: "Who we bring in, and why",
-      },
-      {
-        label: "Manifesto",
-        href: "/company#manifesto",
-        hint: "What we will and will not do",
-      },
-      // Its own route rather than the `/company#contact` anchor it used to be.
-      // The form is the destination now, and an anchor into the middle of
-      // another page is a weak thing to point every contact CTA at.
-      {
-        label: "Contact",
-        href: CONTACT_PATH,
-        hint: "Tell us what you are building",
-      },
-      // No gov item here. gov.regainflow.com is the featured last item under
-      // Industries, which is where a government buyer self-selects.
+      { label: "Founders", href: "/company#founders", hint: "Who you would be working with" },
+      { label: "Commitments", href: "/company#manifesto", hint: "What you can hold us to" },
+      { label: "Partners", href: "/company#partners", hint: "Who we bring in, and why" },
+      { label: "Contact", href: CONTACT_PATH, hint: "Tell us about a case" },
     ],
   },
 ];

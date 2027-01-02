@@ -3,7 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 
 import { PostList } from "@/components/BlogArchive";
-import ClosingCTA from "@/components/ClosingCTA";
+import CaseCall from "@/components/CaseCall";
 import { getPosts } from "@/lib/blog.server";
 import { TEAM, authorBySlug } from "@/lib/content/company";
 import {
@@ -61,7 +61,7 @@ export default async function AuthorPage({
   const path = `/insights/blog/authors/${member.slug}`;
 
   return (
-    <div className="rf-soft">
+    <div>
       <section className="rf-section rf-section-open">
         <div className="rf-shell rf-band-lead rf-grid gap-y-10">
           <div className="col-span-full lg:col-span-3">
@@ -133,7 +133,7 @@ export default async function AuthorPage({
         </div>
       </section>
 
-      <ClosingCTA />
+      <CaseCall />
 
       <script
         type="application/ld+json"

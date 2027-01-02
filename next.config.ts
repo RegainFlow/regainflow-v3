@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import film from "./lib/inspection-film.json";
 
 /**
  * PostHog ingestion is proxied through this origin so it is first-party.
@@ -77,14 +76,12 @@ const nextConfig: NextConfig = {
       "security-testing-automation",
     ];
 
-    // Two industry groups were renamed with the repositioning, and the slugs
-    // moved with the names rather than being left to describe the old ones.
-    // These two go to their own new page, not to the hub — the reader was
-    // asking for a specific sector and that sector still exists.
-    const renamedIndustries: Record<string, string> = {
-      "government-administration": "federal-state-local",
-      "defense-manufacturing": "defense-aerospace",
-    };
+    // The site covers manufacturing only since January 2027. The other
+    // industry pages go to the hub, temporarily: a sector could come back.
+    const leftIndustries = [
+      "manufacturing", "healthcare", "franchises", "distribution", "federal-state-local",
+      "public-safety", "infrastructure-utilities", "government-administration",
+    ];
 
     return [
       ...retiredStudies.map((slug) => ({
@@ -92,11 +89,9 @@ const nextConfig: NextConfig = {
         destination: "/insights",
         permanent: true,
       })),
-      ...Object.entries(renamedIndustries).map(([from, to]) => ({
-        source: `/industries/${from}`,
-        destination: `/industries/${to}`,
-        permanent: true,
-      })),
+      { source: "/industries/defense-manufacturing", destination: "/industries/defense-aerospace", permanent: true },
+      ...leftIndustries.map(slug => ({ source: `/industries/${slug}`, destination: "/industries", permanent: false })),
+      { source: "/insights/studio-prototype", destination: "/insights", permanent: false },
     ];
   },
 
@@ -133,9 +128,6 @@ const nextConfig: NextConfig = {
 
   async rewrites() {
     return [
-      // The static build copy takes precedence. Local dev can play the
-      // same render before the first build, without an extra origin in HTML.
-      { source: "/flow/inspection.mp4", destination: film.source },
       {
         source: "/relay/static/:path*",
         destination: "https://us-assets.i.posthog.com/static/:path*",

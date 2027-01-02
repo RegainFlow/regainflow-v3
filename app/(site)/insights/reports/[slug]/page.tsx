@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 
-import ClosingCTA from "@/components/ClosingCTA";
+import CaseCall from "@/components/CaseCall";
 import Crumbs from "@/components/Crumbs";
 import ExploreWithAI from "@/components/ExploreWithAI";
 import Findings from "@/components/Findings";
@@ -126,7 +126,7 @@ export default async function ReportPage({
   ].filter(Boolean);
 
   return (
-    <div className="rf-soft">
+    <div>
       <article className="rf-article">
         <header className="rf-section rf-section-open">
           <div className="rf-shell rf-post-head">
@@ -205,7 +205,7 @@ export default async function ReportPage({
 
       <RelatedReading items={related} />
 
-      <ClosingCTA />
+      <CaseCall />
 
       <script
         type="application/ld+json"
