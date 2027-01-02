@@ -1,6 +1,6 @@
 /**
- * Draws machines as holograms: inked edges over a dark glass body, pages of old
- * records lifting off the floor and flying into the part they describe.
+ * Draws machines as holograms: inked edges over a dark glass body, marks of light
+ * for old records that stream into the part they describe.
  *
  * Raw WebGL 2, no library. The scene is drawn into a multisampled buffer
  * (floor, body, visible lines, hidden lines, page trails, pages), then copied to
@@ -180,8 +180,9 @@ void main(){
 }`;
 
 /**
- * Old records stand in file drawers around the machine, one or more drawers to
- * a part. A part's records leave in a stream, and `sent` says how far along it is.
+ * The archive is a dial of light around the machine: every mark is one record,
+ * and each part owns the marks beside it. When a part is asked about, its marks
+ * lift off as sparks and sweep around into it. `sent` says how far along they are.
  */
 const flight = /* glsl */`
 layout(location=1) in vec4 home; layout(location=2) in vec3 target; layout(location=3) in vec3 away; layout(location=4) in vec2 lot; layout(location=5) in float status; layout(location=6) in vec3 tag;
@@ -189,23 +190,28 @@ uniform float feed, gather, columns; uniform vec4 cell; uniform float tilt, read
 float course(){ return (sent[int(tag.x+.5)]-home.w*.55)/.5; }
 float aloft(){ float u = clamp(course(),0.,1.); return u*u*(3.-2.*u); }
 vec3 along(float u){
-  vec3 t = placed(target,away,tag.y,tag.x), a = vec3(home.x*.94,home.y+2.4,home.z*.94), b = t+normalize(t*vec3(.35,1.,1.)+vec3(0.,-.4,.02))*1.5;
+  // Lifted a third of the way around the machine, so a stream sweeps in instead of jumping.
+  vec2 w = mat2(.45,.89,-.89,.45)*home.xz;
+  vec3 t = placed(target,away,tag.y,tag.x), a = vec3(w.x*1.02,home.y+1.5+.5*home.w,w.y*1.02), b = t+normalize(t*vec3(.35,1.,1.)+vec3(0.,-.4,.02))*1.5;
   float i = 1.-u; return home.xyz*i*i*i + a*3.*i*i*u + b*3.*i*u*u + t*u*u*u;
 }`;
 const pageVertex = /* glsl */`${head}
 layout(location=0) in vec2 corner;${flight}
 uniform float count, quiet;
-// Keeps pages off the headline: the lower left, or the whole foot of a tall screen.
+// Keeps records off the headline: the lower left, or the whole foot of a tall screen.
 float hush(vec2 on){ return quiet>1. ? (quiet-1.)*(1.-smoothstep(-.32,.02,on.y))*.95 : lens.x>1.05 ? quiet*(1.-smoothstep(-.12,.12,on.x))*(1.-smoothstep(0.,.3,on.y))*.93 : 0.; }
-out vec2 uv; out float glow, block, sweep; flat out float mark, look;
+out vec2 uv; out float glow, block, sweep, spark; flat out float mark;
 void main(){
-  float u = aloft()*feed, back = smoothstep(1.5,1.95,sent[int(tag.x+.5)]);
+  float back = smoothstep(1.5,1.95,sent[int(tag.x+.5)]), u = back>0. ? 0. : aloft()*feed;
   // The lots are laid down in a wave, left to right.
   float m = clamp(gather*1.6-(lot.x/columns+.5)*.5-home.w*.1,0.,1.); m = m*m*m*(m*(m*6.-15.)+10.);
   vec2 q = corner-.5;
-  float s = mix(.3,.4,smoothstep(0.,.35,u))*mix(1.,.2,smoothstep(.6,1.,u));
-  vec3 stand = vec3(-sin(tag.z)*q.x*.77,q.y+.5,cos(tag.z)*q.x*.77);
-  vec3 p = turn*along(u) + mix(turn*stand, vec3(q.x*.77,q.y,0.), smoothstep(0.,.3,u))*s;
+  float ring = length(home.xz), swell = .5+.5*sin(tag.z*5.+ring*2.)*sin(tag.z*3.-ring);
+  float asked = lit[int(tag.x+.5)], gone = aloft()>0.&&back<1. ? back : 1.;
+  float tall = (.1+.34*swell*swell+.1*home.w)*(1.+.5*asked)*feed*gone;
+  spark = smoothstep(0.,.1,u);
+  vec3 mark3 = turn*vec3(0.,(q.y+.5)*tall,0.)+vec3(q.x*.034,0.,0.);
+  vec3 p = turn*along(u) + mix(mark3, vec3(q*mix(.1,.17,home.w),0.), spark);
   // In the register every page stands for one lot.
   vec2 g = lot*cell.xy; float st = sin(tilt), ct = cos(tilt);
   float across = (lot.x*cell.x+cell.z)/(cell.x*16.)*.5+.5;
@@ -217,25 +223,23 @@ void main(){
   p = mix(p,r,m)+air*vec3(0.,.5+.3*home.w,1.3+.5*home.w);
   gl_Position = project(p);
   if(float(gl_InstanceID)>=count && gather<.001) gl_Position = vec4(2.,2.,2.,1.);
-  uv = corner; block = m; mark = status; look = floor(fract(home.w*31.)*3.);
+  uv = corner; block = m; mark = status;
   vec2 on = gl_Position.xy/gl_Position.w;
-  float still = mix(.13,.5,smoothstep(-5.,4.,p.z));
+  float still = mix(.3,.95,smoothstep(-5.,4.,p.z))*(1.+.9*asked);
   float seen = u<=0. ? still : mix(still,1.,smoothstep(0.,.12,u))*(1.-smoothstep(.95,1.,u));
-  seen = max(seen, still*back)*(1.-hush(on));
+  seen = seen*(1.-hush(on));
   glow = mix(seen*feed, 1., m);
 }`;
 const pageFragment = /* glsl */`#version 300 es
 precision highp float;
-in vec2 uv; in float glow, block, sweep; flat in float mark, look; uniform vec3 flow, soft, ice; uniform float pick, amount; flat in float id; out vec4 color;
+in vec2 uv; in float glow, block, sweep, spark; flat in float mark; uniform vec3 flow, soft, ice; uniform float pick, amount; flat in float id; out vec4 color;
 void main(){
   vec2 w = fwidth(uv), d = min(uv,1.-uv)/max(w,1e-5);
   float edge = 1.-smoothstep(.7,1.7,min(d.x,d.y));
-  float rows = look<.5?7.:look<1.5?5.:9., y = (1.-uv.y)*rows, k = floor(y);
-  float len = .35+.5*fract(sin(k*12.9+look*7.)*43.7);
-  float text = step(.14,uv.x)*step(uv.x,.14+len*.74)*smoothstep(.5-w.y*rows,.5,fract(y))*step(.5,k)*step(k,rows-1.5);
-  text *= 1.-smoothstep(.25,.6,w.y*rows);
-  vec3 page = mix(flow,ice,.35+.4*glow)*(edge*.9+text*.5+.06);
-  vec3 tile = flow*(edge*.75+text*.35+.05);
+  float beam = (1.-pow(abs(uv.x*2.-1.),2.))*mix(.18,1.,uv.y*uv.y), r = length(uv*2.-1.);
+  float ember = exp(-r*r*5.)*smoothstep(1.,.6,r)*.8+exp(-r*r*40.)*.8;
+  vec3 page = mix(mix(flow,ice,.25+.45*glow)*beam, mix(soft,ice,.6)*ember, spark);
+  vec3 tile = flow*(edge*.75+.1);
   if(mark<.5) tile = mix(tile, flow*(edge*.42+.03), sweep);
   else if(mark<1.5) tile = mix(tile, ice*(.9+edge*.1), sweep);
   else if(mark<2.5) tile = mix(tile, ice*max(edge,step(uv.x+.0,uv.y)*.72), sweep);
@@ -246,7 +250,7 @@ void main(){
 }`;
 const trailVertex = /* glsl */`${head}${flight}
 uniform vec2 size; uniform float count, quiet;
-// Keeps pages off the headline: the lower left, or the whole foot of a tall screen.
+// Keeps records off the headline: the lower left, or the whole foot of a tall screen.
 float hush(vec2 on){ return quiet>1. ? (quiet-1.)*(1.-smoothstep(-.32,.02,on.y))*.95 : lens.x>1.05 ? quiet*(1.-smoothstep(-.12,.12,on.x))*(1.-smoothstep(0.,.3,on.y))*.93 : 0.; }
 out float level, side;
 void main(){
@@ -254,7 +258,7 @@ void main(){
   vec4 a = project(turn*along(s)), b = project(turn*along(s+.01));
   vec2 dir = normalize((b.xy/b.w-a.xy/a.w)*size+1e-5);
   a.xy += vec2(-dir.y,dir.x)*e*1.5/size*a.w*2.; gl_Position = a; side = e*1.5;
-  level = smoothstep(u-.55,u,s)*.5*(1.-gather)*smoothstep(.01,.08,u)*(1.-smoothstep(.9,1.25,go));
+  level = pow(smoothstep(u-.5,u,s),1.6)*.95*(1.-gather)*smoothstep(.01,.08,u)*(1.-smoothstep(.9,1.25,go));
   level *= 1.-hush(a.xy/a.w);
   if(u<.005||go>1.25||gather>.9||float(gl_InstanceID)>=count) gl_Position = vec4(2.,2.,2.,1.);
 }`;
@@ -302,21 +306,21 @@ float glow(float s, vec2 on){
 const threadVertex = /* glsl */`${head}${stream}
 out float level, side;
 void main(){
-  float k = float(gl_VertexID/2)/40., e = gl_VertexID%2==0?-1.:1., run = seed.z*.3+.16;
-  float front = fract(seed.w+time*(.05+.03*seed.z))*(2.2+run)-1., s = front-run*(1.-k);
+  float k = float(gl_VertexID/2)/40., e = gl_VertexID%2==0?-1.:1., run = seed.z*.35+.35;
+  float front = fract(seed.w+time*(.022+.012*seed.z))*(2.2+run)-1., s = front-run*(1.-k);
   vec4 a = part_(project(wind(s))), b = part_(project(wind(s+.006)));
   vec2 dir = normalize((b.xy/b.w-a.xy/a.w)*size+1e-5);
   a.xy += vec2(-dir.y,dir.x)*e*1.5/size*a.w*2.; gl_Position = a; side = e*1.5;
-  level = glow(s,a.xy/a.w)*k*k*(1.-smoothstep(.97,1.,k))*mix(.2,.78,fract(seed.z*7.3));
+  level = glow(s,a.xy/a.w)*k*k*(1.-smoothstep(.97,1.,k))*mix(.05,.24,fract(seed.z*7.3));
 }`;
 const moteVertex = /* glsl */`${head}
 layout(location=0) in vec2 corner;${stream}
 out vec2 uv; out float level;
 void main(){
-  float s = fract(seed.w*3.7+seed.z+time*(.05+.035*fract(seed.z*5.1)))*2.2-1., kind = fract(seed.z*17.), big = kind>.93 ? 6. : kind>.6 ? 3. : 2.;
+  float s = fract(seed.w*3.7+seed.z+time*(.022+.014*fract(seed.z*5.1)))*2.2-1., kind = fract(seed.z*17.), big = kind>.6 ? 2.6 : 1.9;
   vec4 a = part_(project(wind(s))); vec2 on = a.xy/a.w;
   a.xy += (corner-.5)*big*max(1.,size.y/900.)*2./size*a.w; gl_Position = a; uv = corner*2.-1.;
-  level = glow(s,on)*(kind>.93 ? .42 : .95)*(.55+.45*sin(time*1.3+seed.x*90.));
+  level = glow(s,on)*.34*(.55+.45*sin(time*1.3+seed.x*90.));
 }`;
 const moteFragment = /* glsl */`#version 300 es
 precision highp float; in vec2 uv; in float level; uniform vec3 soft, ice; out vec4 color;
@@ -381,7 +385,7 @@ export interface Frame {
   /** Pages flying to parts, pages gathered into the lot register, lots read. */
   feed: number; gather: number; verdict: number;
   cell: [number, number, number, number]; tilt: number;
-  /** Light on each part, records on their way to each part (0 at rest to 2 back in the drawer), and how far the rest is dimmed. */
+  /** Light on each part, records on their way to each part (0 at rest to 2 back in its place on the dial), and how far the rest is dimmed. */
   lit: readonly number[]; sent: readonly number[]; focus: number; lot: number; lotAmount: number; pages: number; quiet: number; calm: boolean;
   /** How much wind runs through the picture, 0 to 1, and where the pointer parts it. */
   flood: number; point: readonly [number, number];
@@ -418,7 +422,7 @@ export function createHolo(canvas: HTMLCanvasElement) {
       },
     };
   };
-  const withId = (v: string) => v.replace("flat out float mark, look;", "flat out float mark, look, id;").replace("void main(){\n  float u = aloft()*feed, back", "void main(){\n  id = float(gl_InstanceID);\n  float u = aloft()*feed, back");
+  const withId = (v: string) => v.replace("flat out float mark;", "flat out float mark, id;").replace("void main(){\n  float back", "void main(){\n  id = float(gl_InstanceID);\n  float back");
   const body = build(bodyVertex, bodyFragment), line = build(lineVertex, lineFragment), page = build(withId(pageVertex), pageFragment);
   const thread = build(threadVertex, trailFragment), mote = build(moteVertex, moteFragment), trail = build(trailVertex, trailFragment), floor = build(floorVertex, floorFragment), screen = build(screenVertex, screenFragment), picker = build(pickVertex, pickFragment);
   if (!body || !line || !page || !thread || !mote || !trail || !floor || !screen || !picker) return null;
@@ -433,7 +437,7 @@ export function createHolo(canvas: HTMLCanvasElement) {
   let seed = 9;
   const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   /** One seed a thread or mote: angle and distance from the axis, character, and when it sets off. */
-  const THREADS = 620, MOTES = 2600, air = gl.createVertexArray();
+  const THREADS = 190, MOTES = 420, air = gl.createVertexArray();
   gl.bindVertexArray(air); gl.bindBuffer(gl.ARRAY_BUFFER, corners); attribute(0, 2, gl.FLOAT, false, 0, 0);
   const seeds = upload(new Float32Array(Array.from({ length: MOTES }, (_, i) => [(i * .754878) % 1, (i * .56984) % 1, random(), (i * .618034 + random() * .01) % 1]).flat())); attribute(1, 4, gl.FLOAT, false, 16, 0, 1);
   const lots = gl.createBuffer(); let columns = 0;
@@ -455,9 +459,11 @@ export function createHolo(canvas: HTMLCanvasElement) {
     gl.bindVertexArray(lineArray);
     const strokes = upload(model.lines); attribute(0, 3, gl.FLOAT, false, 40, 0, 1); attribute(1, 3, gl.FLOAT, false, 40, 12, 1); attribute(2, 3, gl.FLOAT, false, 40, 24, 1); attribute(3, 4, gl.UNSIGNED_BYTE, true, 40, 36, 1);
     const spots = model.parts.map(() => [] as number[]); for (let i = 0; i < model.samples.length; i += 8) spots[model.samples[i + 6]].push(i);
-    const count = model.parts.length, drawers = count * Math.ceil(12 / count), deep = PAGES / drawers, data = new Float32Array(PAGES * 13);
-    for (let i = 0; i < PAGES; i++) {
-      const drawer = i % drawers, part = drawer % count, a = (drawer + .5) / drawers * Math.PI * 2, r = 3.15 + Math.floor(i / drawers) / deep * 2.1;
+    // Three rings of marks. Each part has two stretches of the dial, on opposite sides.
+    const count = model.parts.length, data = new Float32Array(PAGES * 13), rings = [[80, 3.35], [100, 3.85], [120, 4.35]];
+    for (let i = 0, ring = 0, start = 0; i < PAGES; i++) {
+      if (i - start >= rings[ring][0]) start += rings[ring++][0];
+      const turnAt = (i - start) / rings[ring][0], a = turnAt * Math.PI * 2, r = rings[ring][1], part = Math.floor(turnAt * count * 2) % count;
       const on = spots[part], o = on[Math.floor(random() * on.length)] ?? 0;
       data.set([Math.cos(a) * r, FLOOR, Math.sin(a) * r, random(), ...model.samples.subarray(o, o + 6), part, model.samples[o + 7], a], i * 13);
     }
@@ -536,7 +542,7 @@ export function createHolo(canvas: HTMLCanvasElement) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, multi); gl.viewport(0, 0, w, h);
       gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(false);
-      floor.use({ ...common, fade: 1 - f.gather }); gl.bindVertexArray(ground); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      floor.use({ ...common, fade: (1 - f.gather) * f.feed }); gl.bindVertexArray(ground); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (f.form > .002) {
         gl.depthMask(true); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3);
         body.use(common); gl.bindVertexArray(scene.body); gl.drawElements(gl.TRIANGLES, scene.triangles, gl.UNSIGNED_INT, 0);
@@ -560,7 +566,7 @@ export function createHolo(canvas: HTMLCanvasElement) {
       gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, picture); gl.generateMipmap(gl.TEXTURE_2D);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
-      screen.use({ size: [w, h], centre: f.shift, aspect, haze: 1 - f.gather * .6 }); gl.bindVertexArray(blank); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      screen.use({ size: [w, h], centre: f.shift, aspect, haze: (1 - f.gather * .6) * f.feed }); gl.bindVertexArray(blank); gl.drawArrays(gl.TRIANGLES, 0, 3);
       return true;
     },
     /** Screen position of a sampled vertex, in -1…1 units, and how near it is. */

@@ -4,7 +4,7 @@
 
 **Historical intelligence for manufacturers.** A visitor should see within one screen that we work on old inspection, repair, test and service records, and that the answer to today's problem is often in them. The site speaks to manufacturing only. Sectors within manufacturing each get a page; the industries we left in January 2027 redirect to `/industries`.
 
-The look is a hologram blueprint on a dark ground. Old records stand in file drawers around the machine and stream into the part they describe, and the machine comes apart to show its parts. See [DESIGN.md](DESIGN.md#commercial-site) for the rules.
+The look is a hologram blueprint on a dark ground. Old records are marks of light on a dial around the machine and sweep into the part they describe, and the machine comes apart to show its parts. See [DESIGN.md](DESIGN.md#commercial-site) for the rules.
 
 ## Page inventory and intent
 
@@ -32,14 +32,14 @@ The look is a hologram blueprint on a dark ground. Old records stand in file dra
 
 ## Machines
 
-`components/records/holo.ts` draws the machines in WebGL 2 with no library: a depth pass of glass surfaces, visible edges, hidden edges at a tenth of the light, the record pages, then a soft bloom. `stage.ts` runs it and places labels. To find the part under the pointer it draws part numbers into a small buffer and reads them back a frame later, so pointing matches the surface on screen. Pointing at a part sends for its records, and a click or tap keeps its label open. `MachineStage` starts only when it is nearly in view, because a page can hold three. Each machine is one file of 50 to 370 KB in `public/records/`: named parts, and for each piece its copies, vertices, edges and the direction it moves when the machine comes apart. They are baked from simple geometry:
+`components/records/holo.ts` draws the machines in WebGL 2 with no library: a depth pass of glass surfaces, visible edges, hidden edges at a tenth of the light, the record marks, then a soft bloom. `stage.ts` runs it and places labels. To find the part under the pointer it draws part numbers into a small buffer and reads them back a frame later, so pointing matches the surface on screen. Pointing at a part sends for its records, and a click or tap keeps its label open. `MachineStage` starts only when it is nearly in view, because a page can hold three. Each machine is one file of 50 to 370 KB in `public/records/`: named parts, and for each piece its copies, vertices, edges and the direction it moves when the machine comes apart. They are baked from simple geometry:
 
 ```bash
 node --import tsx scripts/records/bake.mts            # all machines
 node --import tsx scripts/records/bake.mts excavator  # one
 ```
 
-The geometry is in `scripts/records/machines.ts` and `shapes.ts`. Wrap each group in `named("Fan blades", …)`, and give the same name a fictional record in `components/records/labels.ts`. After changing one, replace its 1200 × 900 still, `public/records/<name>.webp`, which is what browsers without WebGL 2 show. `pnpm test` checks that every machine unpacks, that every part has a record and that the still exists.
+The geometry is in `scripts/records/machines.ts` and `shapes.ts`. Wrap each group in `named("Fan blades", …)`, and give the same name a fictional record in `components/records/labels.ts`. After changing one, replace its 1200 × 900 still, `public/records/<name>.webp`, which is what browsers without WebGL 2 show, and `<name>-menu.webp`, the machine alone on a transparent ground for the Industries menu. `pnpm test` checks that every machine unpacks, that every part has a record and that the still exists.
 
 ## Guided scroll
 

@@ -16,7 +16,7 @@ test("every machine unpacks into named parts, each with a record, and has a stil
     assert.ok(model.parts.length <= PARTS, `${machine} has more parts than the shaders hold`);
     const sampled = new Set(Array.from({ length: model.samples.length / 8 }, (_, i) => model.samples[i * 8 + 6]));
     assert.equal(sampled.size, model.parts.length, `${machine} has a part no record can fly to`);
-    assert.ok(existsSync(`public/records/${machine}.webp`), machine);
+    for (const still of [machine, `${machine}-menu`]) assert.ok(existsSync(`public/records/${still}.webp`), still);
   }
   for (const sector of SECTORS) assert.ok(MACHINES.includes(sector.machine), sector.slug);
 });

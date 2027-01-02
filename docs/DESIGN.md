@@ -17,8 +17,8 @@ shared `.rf-*` classes, which `app/(site)/library.css` resets for the console th
 - **Missing records** are a dashed outline, everywhere.
 - **Headings** state the page's content or ask the engineer's question. No label above a heading,
   no slogan, no icon in a tile.
-- **Motion** explains something: old records stand in file drawers around a machine and stream
-  into one part at a time, a machine comes apart so its parts can be named, lots sort by finding. One scroll on the homepage carries the
+- **Motion** explains something: every old record is a mark of light on a dial around the machine,
+  and a part’s marks lift off and sweep into it, a machine comes apart so its parts can be named, lots sort by finding. One scroll on the homepage carries the
   page to the next section and stops there, and the bar along the bottom shows and jumps to
   sections. On a touch screen one swipe moves the engine walkthrough exactly one step, however
   long the swipe is. Reduced motion cuts between the resting points. Without WebGL 2 a still takes its
@@ -31,9 +31,9 @@ shared `.rf-*` classes, which `app/(site)/library.css` resets for the console th
   short, wide window as well as 1440 × 900.
 - **The section bar** gives every homepage section an icon, so the bar still reads when it is narrow and
   only the current section shows its name.
-- **Wind** fills the space around the hero engine: fine streamlines and motes that go through the fan or
-  close around the nacelle, and part around the pointer. Don't float record sheets there; records
-  only move between their drawers and a part.
+- **Wind** around the hero engine is background: a few slow, faint streamlines that go through the fan or
+  close around the nacelle. If you notice it before the headline, turn it down.
+- **Records are light, never paper.** No icons of sheets or files anywhere near a machine.
 - **Menus.** Every header item opens a panel of its pages on a wide screen. Each panel, the header
   button, the footer and the closing section offer the free assessment, priced at $0. Keep that
   offer the only solid blue block in view besides buttons.

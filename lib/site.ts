@@ -169,7 +169,7 @@ export const NAV: NavGroup[] = [
   {
     label: "Industries",
     href: "/industries",
-    items: SECTORS.map(({ slug, name, makes, machine }) => ({ label: name, href: `/industries/${slug}`, hint: makes, picture: `/records/${machine}.webp` })),
+    items: SECTORS.map(({ slug, name, makes, machine }) => ({ label: name, href: `/industries/${slug}`, hint: makes, picture: `/records/${machine}-menu.webp` })),
   },
   {
     label: "How we work",
